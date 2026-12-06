@@ -64,6 +64,14 @@ beforeAll(async () => {
   b.tracks[2].clips = [newClip(mediaContent(music.id), 0, 3, { fadeOut: 1 }), newClip(mediaContent(sfx.id), 1, 1)]
   writeFileSync(join(dir, 'landscape.json'), serializeProject(b))
 
+  // 3. A transition: a yellow box wipes in from the left over 1 s.
+  const w = newProject()
+  w.aspect = 'square1x1'
+  w.tracks[0].clips = [newClip(solidContent(rgba(0, 0, 0.6)), 0, 2)]
+  const wb = newShapeLayer('rectangle'); wb.size = { width: 800, height: 800 }; wb.fill = rgba(1, 0.8, 0)
+  w.tracks[1].clips = [newClip(shapeContent(wb), 0, 2, { transitionIn: 'wipeRight', transitionDuration: 1 })]
+  writeFileSync(join(dir, 'wipe.json'), serializeProject(w))
+
   const jobs = {
     jobs: [
       { name: 'portrait', project: join(dir, 'portrait.json'), out: aOut, samples: [{ time: 1, x: 540, y: 960 }, { time: 1, x: 60, y: 1700 }],
@@ -73,6 +81,7 @@ beforeAll(async () => {
         samples: [{ time: 1, x: 960, y: 540 }, { time: 1, x: 100, y: 540 }] },
       // Script to Video with the computer's own voice (say / SAPI), exported.
       { kind: 'script', name: 'script', script: 'Make your first video today.\n\nIt only takes a minute.', project: join(dir, 'script.json'), out: join(dir, 'script.mp4'), samples: [] },
+      { name: 'wipe', project: join(dir, 'wipe.json'), out: join(dir, 'wipe.mp4'), samples: [{ time: 0.3, x: 250, y: 540 }, { time: 0.3, x: 850, y: 540 }, { time: 1.5, x: 850, y: 540 }] },
       { name: 'landscape', project: join(dir, 'landscape.json'), out: join(dir, 'landscape.mp4'), samples: [{ time: 1.5, x: 960, y: 540 }, { time: 1.5, x: 288, y: 540 }, { time: 1.5, x: 40, y: 540 }, { time: 2.5, x: 960, y: 540 }] }
     ]
   }
@@ -94,6 +103,13 @@ function ffprobe(path: string): { streams: { codec_type: string; codec_name: str
 }
 
 describe('MP4 export', () => {
+  it('draws entry transitions (a wipe reveals from the left)', () => {
+    const px = results.wipe.pixels
+    expect(near(px[0].rgba, [255, 204, 0])).toBe(true) // left side already revealed
+    expect(near(px[1].rgba, [0, 0, 153])).toBe(true) // right side still background mid-wipe
+    expect(near(px[2].rgba, [255, 204, 0])).toBe(true) // fully revealed after the transition
+  })
+
   it('makes a video from a script with a built-in voice', () => {
     const r = results.script
     expect(r?.error).toBeUndefined()

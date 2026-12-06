@@ -1,7 +1,8 @@
 // Draws one frame of a project with Canvas 2D. Shared by the preview, MP4 export and PNG/JPG frame export, so what
 // you see is what you export. Mirrors the macOS app's FrameRenderer: same positions, sizes and text animations.
+import { drawWithTransition } from './transitions'
 import type { Clip, ColorAdjust, GradientLayer, MediaItem, Project, ShapeLayer, TextAnimation, TextLayer, Transform } from './model'
-import { canvasSize, contentKind, contentValue } from './model'
+import { canvasSize, contentKind, contentValue, transitionLength } from './model'
 import { ease, stackedClips, transformAt } from './timing'
 import { cssFont } from './fonts'
 import { activeCue, captionStyle, drawCaption } from './captions'
@@ -123,7 +124,8 @@ export class FrameRenderer {
     ctx.save()
     placeLayer(ctx, tr, W, H)
     ctx.filter = colorFilter(clip.color)
-    applyTextAnimation(ctx, anim, t, w, h, () => ctx.drawImage(img!, -w / 2, -h / 2, w, h))
+    drawWithTransition(ctx, clip.transitionIn, t / Math.max(transitionLength(clip), 0.05), w, h, W, H,
+      (c) => applyTextAnimation(c, anim, t, w, h, () => c.drawImage(img!, -w / 2, -h / 2, w, h)))
     ctx.restore()
   }
 
