@@ -30,6 +30,8 @@ export interface MediaItem {
   kind: MediaKind
   duration: number
   cursor?: CursorTrack
+  /** For a cleaned-up or effected voice: the original file's media id, so "Original" can swap it back. */
+  derivedFrom?: UUID
 }
 
 export interface Transform { x: number; y: number; scale: number; rotation: number; opacity: number }
@@ -123,6 +125,8 @@ export interface Clip {
   transitionDuration?: number
   speedRamp?: number[]
   z?: number
+  /** The hook title over the first seconds (replaced when a new hook is chosen). */
+  isHook?: boolean
 }
 
 export type TrackKind = 'visual' | 'audio' | 'caption'
@@ -276,7 +280,8 @@ function parseClip(v: unknown): Clip {
     transitionIn: oneOf(o.transitionIn, TRANSITIONS, 'none'),
     transitionDuration: typeof o.transitionDuration === 'number' ? o.transitionDuration : undefined,
     speedRamp: Array.isArray(o.speedRamp) ? o.speedRamp.map((x) => num(x, 1)) : undefined,
-    z: typeof o.z === 'number' ? o.z : undefined
+    z: typeof o.z === 'number' ? o.z : undefined,
+    isHook: o.isHook === true ? true : undefined
   }
 }
 
@@ -295,7 +300,8 @@ export function parseProject(text: string): Project {
       return {
         id: str(mm.id, uuid()), url: str(mm.url, ''), kind: oneOf(mm.kind, ['video', 'image', 'audio'] as const, 'image'), duration: num(mm.duration, 5),
         cursor: cur ? { samples: arr(cur.samples).map((s) => { const ss = obj(s); return { t: num(ss.t, 0), x: num(ss.x, 0), y: num(ss.y, 0) } }),
-          clicks: arr(cur.clicks).map((s) => { const ss = obj(s); return { id: str(ss.id, uuid()), t: num(ss.t, 0), x: num(ss.x, 0), y: num(ss.y, 0), zoomEnabled: bool(ss.zoomEnabled, true) } }) } : undefined
+          clicks: arr(cur.clicks).map((s) => { const ss = obj(s); return { id: str(ss.id, uuid()), t: num(ss.t, 0), x: num(ss.x, 0), y: num(ss.y, 0), zoomEnabled: bool(ss.zoomEnabled, true) } }) } : undefined,
+        derivedFrom: typeof mm.derivedFrom === 'string' ? mm.derivedFrom : undefined
       }
     }),
     tracks: Array.isArray(o.tracks) ? o.tracks.map((t) => {
