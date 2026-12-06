@@ -1,0 +1,46 @@
+name: Chalchitra
+options:
+  bundleIdPrefix: studio.chalchitra
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_LANGUAGE: en
+packages:
+  WhisperKit:
+    url: https://github.com/argmaxinc/WhisperKit
+    from: "1.1.0"
+targets:
+  Chalchitra:
+    type: application
+    platform: macOS
+    sources:
+      - path: Chalchitra
+    dependencies:
+      - package: WhisperKit
+    info:
+      path: Chalchitra/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Chalchitra Studio
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, bn]
+        LSApplicationCategoryType: public.app-category.video
+        NSMicrophoneUsageDescription: "Chalchitra records your voice for tutorials and voice-overs."
+        NSScreenCaptureUsageDescription: "Chalchitra records your screen for tutorials."
+        NSSpeechRecognitionUsageDescription: "Chalchitra transcribes audio to create captions."
+    entitlements:
+      path: Chalchitra/Resources/Chalchitra.entitlements
+      properties:
+        com.apple.security.app-sandbox: false
+        com.apple.security.device.audio-input: true
+        com.apple.security.files.user-selected.read-write: true
+        com.apple.security.network.client: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: studio.chalchitra.app
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Automatic

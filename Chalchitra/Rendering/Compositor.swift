@@ -1,0 +1,55 @@
+import AVFoundation
+import CoreImage
+
+final class LayerInstruction: NSObject, AVVideoCompositionInstructionProtocol {
+    let timeRange: CMTimeRange
+    let enablePostProcessing = false
+    let containsTweening = true
+    let requiredSourceTrackIDs: [NSValue]?
+    let passthroughTrackID = kCMPersistentTrackID_Invalid
+    let renderer: FrameRenderer
+    let trackMap: [UUID: CMPersistentTrackID]
+
+    init(timeRange: CMTimeRange, renderer: FrameRenderer, trackMap: [UUID: CMPersistentTrackID], extraTrackIDs: [CMPersistentTrackID]) {
+        self.timeRange = timeRange
+        self.renderer = renderer
+        self.trackMap = trackMap
+        self.requiredSourceTrackIDs = (Array(trackMap.values) + extraTrackIDs).map { NSNumber(value: $0) }
+    }
+}
+
+/// Custom AVFoundation compositor that hands every frame to `FrameRenderer`.
+final class LayerCompositor: NSObject, AVVideoCompositing {
+    private static let attrs: [String: Any] = [
+        kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+        kCVPixelBufferMetalCompatibilityKey as String: true,
+    ]
+    var sourcePixelBufferAttributes: [String: Any]? { Self.attrs }
+    var requiredPixelBufferAttributesForRenderContext: [String: Any] { Self.attrs }
+
+    private let ciContext = CIContext(options: [.cacheIntermediates: false])
+    private let queue = DispatchQueue(label: "compositor", qos: .userInteractive)
+
+    func renderContextChanged(_ newRenderContext: AVVideoCompositionRenderContext) {}
+
+    func startRequest(_ request: AVAsynchronousVideoCompositionRequest) {
+        queue.async { [ciContext] in
+            guard let instruction = request.videoCompositionInstruction as? LayerInstruction,
+                  let out = request.renderContext.newPixelBuffer() else {
+                request.finish(with: NSError(domain: "Chalchitra", code: 10)); return
+            }
+            var frames: [UUID: CIImage] = [:]
+            for (clipID, trackID) in instruction.trackMap {
+                if let pb = request.sourceFrame(byTrackID: trackID) {
+                    frames[clipID] = CIImage(cvPixelBuffer: pb)
+                }
+            }
+            let image = instruction.renderer.render(time: request.compositionTime.seconds, sources: frames)
+            ciContext.render(image, to: out, bounds: instruction.renderer.canvasRect,
+                             colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
+            request.finish(withComposedVideoFrame: out)
+        }
+    }
+
+    func cancelAllPendingVideoCompositionRequests() {}
+}

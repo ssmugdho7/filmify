@@ -1,0 +1,123 @@
+import AVFoundation
+
+struct BuiltComposition {
+    let composition: AVMutableComposition
+    let videoComposition: AVMutableVideoComposition
+    let audioMix: AVMutableAudioMix
+    let renderer: FrameRenderer
+
+    func playerItem() -> AVPlayerItem {
+        let item = AVPlayerItem(asset: composition)
+        item.videoComposition = videoComposition
+        item.audioMix = audioMix
+        return item
+    }
+}
+
+/// Turns a `Project` into an AVFoundation composition. Every media clip gets its own composition
+/// track so clips can overlap on different layers; drawing is done by `LayerCompositor`.
+enum CompositionBuilder {
+    static func build(_ project: Project, audioLevels: [UUID: AudioLevels] = [:]) async throws -> BuiltComposition {
+        let comp = AVMutableComposition()
+        let duration = CMTime(seconds: project.duration, preferredTimescale: 600)
+        let mediaByID = Dictionary(uniqueKeysWithValues: project.media.map { ($0.id, $0) })
+        var trackMap: [UUID: CMPersistentTrackID] = [:]
+        var audioParams: [AVMutableAudioMixInputParameters] = []
+
+        // Background "carrier" track so the compositor runs even when there is no video media.
+        let blank = try await BlankVideo.asset()
+        var extraIDs: [CMPersistentTrackID] = []
+        if let src = try await blank.loadTracks(withMediaType: .video).first,
+           let carrier = comp.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid) {
+            let srcDur = try await blank.load(.duration)
+            var t = CMTime.zero
+            while t < duration {
+                let len = min(srcDur, duration - t)
+                try carrier.insertTimeRange(CMTimeRange(start: .zero, duration: len), of: src, at: t)
+                t = t + len
+            }
+            extraIDs.append(carrier.trackID)
+        }
+
+        for track in project.tracks where track.kind != .caption {
+            for clip in track.clips {
+                guard case .media(let mid) = clip.content, let item = mediaByID[mid], item.kind != .image else { continue }
+                let asset = AVURLAsset(url: item.url)
+                let at = CMTime(seconds: clip.start, preferredTimescale: 600)
+                let srcRange = CMTimeRange(start: CMTime(seconds: clip.sourceIn, preferredTimescale: 600),
+                                           duration: CMTime(seconds: clip.duration * clip.speed, preferredTimescale: 600))
+                let target = CMTime(seconds: clip.duration, preferredTimescale: 600)
+
+                if track.kind == .visual, item.kind == .video,
+                   let v = try await asset.loadTracks(withMediaType: .video).first,
+                   let ct = comp.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid) {
+                    try ct.insertTimeRange(srcRange, of: v, at: at)
+                    if clip.speed != 1 { ct.scaleTimeRange(CMTimeRange(start: at, duration: srcRange.duration), toDuration: target) }
+                    ct.preferredTransform = try await v.load(.preferredTransform)
+                    trackMap[clip.id] = ct.trackID
+                }
+                if !track.isMuted, let a = try await asset.loadTracks(withMediaType: .audio).first,
+                   let ct = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
+                    try ct.insertTimeRange(srcRange, of: a, at: at)
+                    if clip.speed != 1 { ct.scaleTimeRange(CMTimeRange(start: at, duration: srcRange.duration), toDuration: target) }
+                    let p = AVMutableAudioMixInputParameters(track: ct)
+                    p.setVolume(clip.volume, at: .zero)
+                    if clip.fadeIn > 0 {
+                        p.setVolumeRamp(fromStartVolume: 0, toEndVolume: clip.volume,
+                                        timeRange: CMTimeRange(start: at, duration: CMTime(seconds: clip.fadeIn, preferredTimescale: 600)))
+                    }
+                    if clip.fadeOut > 0 {
+                        p.setVolumeRamp(fromStartVolume: clip.volume, toEndVolume: 0,
+                                        timeRange: CMTimeRange(start: CMTime(seconds: clip.end - clip.fadeOut, preferredTimescale: 600),
+                                                               duration: CMTime(seconds: clip.fadeOut, preferredTimescale: 600)))
+                    }
+                    audioParams.append(p)
+                }
+            }
+        }
+
+        let renderer = FrameRenderer(project: project)
+        renderer.audioLevels = audioLevels
+        let vc = AVMutableVideoComposition()
+        vc.customVideoCompositorClass = LayerCompositor.self
+        vc.renderSize = project.aspect.size
+        vc.frameDuration = CMTime(value: 1, timescale: CMTimeScale(project.fps))
+        vc.instructions = [LayerInstruction(timeRange: CMTimeRange(start: .zero, duration: duration),
+                                            renderer: renderer, trackMap: trackMap, extraTrackIDs: extraIDs)]
+        let mix = AVMutableAudioMix()
+        mix.inputParameters = audioParams
+        return BuiltComposition(composition: comp, videoComposition: vc, audioMix: mix, renderer: renderer)
+    }
+}
+
+/// A tiny black H.264 clip generated once and cached in Application Support.
+enum BlankVideo {
+    static func asset() async throws -> AVURLAsset {
+        let dir = try FileManager.default.url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+        let url = dir.appendingPathComponent("chalchitra-blank-v1.mov")
+        if FileManager.default.fileExists(atPath: url.path) { return AVURLAsset(url: url) }
+        let writer = try AVAssetWriter(outputURL: url, fileType: .mov)
+        let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
+            AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: 64, AVVideoHeightKey: 64])
+        let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA, kCVPixelBufferWidthKey as String: 64,
+            kCVPixelBufferHeightKey as String: 64])
+        writer.add(input)
+        writer.startWriting()
+        writer.startSession(atSourceTime: .zero)
+        var pb: CVPixelBuffer?
+        CVPixelBufferCreate(nil, 64, 64, kCVPixelFormatType_32BGRA, nil, &pb)
+        if let pb {
+            CVPixelBufferLockBaseAddress(pb, [])
+            memset(CVPixelBufferGetBaseAddress(pb), 0, CVPixelBufferGetDataSize(pb))
+            CVPixelBufferUnlockBaseAddress(pb, [])
+            for i in 0..<30 {
+                while !input.isReadyForMoreMediaData { try await Task.sleep(nanoseconds: 1_000_000) }
+                adaptor.append(pb, withPresentationTime: CMTime(value: CMTimeValue(i), timescale: 30))
+            }
+        }
+        input.markAsFinished()
+        await writer.finishWriting()
+        return AVURLAsset(url: url)
+    }
+}
