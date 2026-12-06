@@ -21,9 +21,9 @@ Chalchitra/ …                the Swift macOS app (unchanged location so its sc
 | Need | Choice | Why |
 |---|---|---|
 | One renderer for preview, export, frame export | Our own scene renderer on `<canvas>` | Same pixels everywhere; no After Effects/Remotion dependency |
-| Video encode | WebCodecs `VideoEncoder` (H.264, hardware: VideoToolbox / Media Foundation) + `mp4-muxer` (MIT) | No GPL encoder in the shipped app; fast |
+| Video encode | WebCodecs `VideoEncoder` (H.264, hardware: VideoToolbox / Media Foundation) + `mediabunny` (MPL-2.0; successor to `mp4-muxer`) | No GPL encoder in the shipped app; fast |
 | Audio mix (volume, fades, ducking) | `OfflineAudioContext` gain automation → `AudioEncoder` (AAC) | Exact sample timing, same code on both OSes |
-| Source video frames | `<video>` seek per frame (M1); WebCodecs + mp4box.js (BSD) decode (M2) | Start simple, then fast |
+| Source video frames | Export: exact frames decoded with WebCodecs through `mediabunny`; preview: `<video>` elements kept in step with the playhead | Frame-accurate export, smooth preview |
 | Anything WebCodecs can't open | FFmpeg **LGPL** build, downloaded per platform at build time (M2) | Licence-safe for a commercial app |
 | Captions | whisper.cpp (MIT) binaries; Metal on Mac, CPU (+Vulkan) on Windows; model downloaded on first use | Bangla + English, word timestamps |
 | Free voices | macOS `say`, Windows SAPI via PowerShell `System.Speech` | Built into each OS |
@@ -34,7 +34,7 @@ Chalchitra/ …                the Swift macOS app (unchanged location so its sc
 
 ## Milestones (each ends in a commit, a push to `ssmugdho7/filmify` and a report)
 
-1. **M1** skeleton app, project model, timeline, preview, export of text/shapes/images/video to MP4 (Mac).
+1. **M1** ✅ skeleton app, project model, timeline, preview, export of text/shapes/images/video to MP4 (Mac). Tested: unit tests, real 9:16 + 16:9 exports with pixels checked, UI smoke test, project files opening in both apps.
 2. **M2** captions (whisper.cpp), voices + AI providers, templates from `shared/`, platform presets, reframing.
 3. **M3** screen recorder + cursor effects, effects/transitions (WebGL), Brand Kit, "Make an ad", stock media, Lottie.
 4. **M4** voice cloning (ElevenLabs + optional local engine, "Personal use only" badges), signed-ready packaging.

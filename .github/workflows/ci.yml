@@ -62,8 +62,17 @@ jobs:
         name: Lint and typecheck
         run: npm run typecheck
       - if: steps.present.outputs.yes == 'true'
-        name: Unit and export tests
+        name: Unit tests
         run: npm test
+      - if: steps.present.outputs.yes == 'true'
+        name: Real MP4 export (9:16 + 16:9, pixels checked) and UI smoke test
+        run: npm run test:export
+      - if: always() && steps.present.outputs.yes == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: export-report-${{ runner.os }}
+          path: apps/desktop/export-report.json
+          if-no-files-found: ignore
       - if: steps.present.outputs.yes == 'true'
         name: Build installer (unsigned)
         run: npm run dist

@@ -30,6 +30,19 @@ own code (`SoundEffects.swift`, `MusicBed.swift`). No third-party samples are us
 | WhisperKit (argmaxinc/WhisperKit) and its dependencies (swift-transformers, swift-argument-parser) | MIT / Apache-2.0 | On-device captions in the macOS app |
 | OpenAI Whisper model weights (downloaded on first use, not bundled) | MIT | Speech-to-text |
 
+### Desktop app (`apps/desktop`, macOS + Windows)
+
+| Library | Licence | Use |
+|---|---|---|
+| Electron (includes Chromium and Node.js; their notices ship inside the app as `LICENSES.chromium.html`) | MIT (+ Chromium's BSD-style licences) | App shell |
+| React, React DOM | MIT | User interface |
+| Zustand | MIT | Editor state |
+| Mediabunny | MPL-2.0 (used unmodified) | MP4 writing and reading, WebCodecs decoding |
+| Development only (not shipped): electron-vite, Vite, TypeScript, Vitest, electron-builder, Playwright (playwright-core) | MIT / Apache-2.0 | Build and tests |
+
+Video is encoded with the operating system's H.264 encoder (VideoToolbox on macOS, Media Foundation on Windows) through
+WebCodecs. Where no hardware encoder exists, Chromium falls back to its built-in OpenH264 software encoder (BSD-2-Clause).
+
 ## Downloaded at the user's request, not bundled
 
 - Stock media from Pexels or Pixabay (when added) are used under those sites' licences with the user's own API key;

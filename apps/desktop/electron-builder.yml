@@ -1,0 +1,32 @@
+appId: studio.chalchitra.desktop
+productName: Chalchitra Studio
+directories:
+  output: release
+  buildResources: resources
+files:
+  - out/**
+  - package.json
+extraResources:
+  - from: ../../shared
+    to: shared
+    filter: ["**/*", "!**/*.md"]
+asar: true
+mac:
+  category: public.app-category.video
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  extendInfo:
+    NSMicrophoneUsageDescription: Chalchitra Studio records your voice for voice-overs and voice cloning.
+    NSCameraUsageDescription: Chalchitra Studio can record your camera in screen recordings.
+dmg:
+  artifactName: Chalchitra-Studio-${version}-${arch}.dmg
+win:
+  target:
+    - target: nsis
+      arch: [x64, arm64]
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  artifactName: Chalchitra-Studio-Setup-${version}-${arch}.exe
+publish: null

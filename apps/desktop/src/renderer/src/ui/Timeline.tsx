@@ -1,0 +1,143 @@
+import { useRef } from 'react'
+import type { Clip } from '@engine/model'
+import { clipEnd, contentKind, cueEnd, cueStart, cueText, projectDuration } from '@engine/model'
+import { clipLabel, findClip, trackName, useEditor } from '../store'
+
+const TRACK_H = 46
+const HEAD_W = 110
+const SNAP_PX = 8
+
+/** Edges clips snap to while dragging: other clips' edges, the playhead and zero. */
+function snapPoints(clips: Clip[], except: string, playhead: number): number[] {
+  return [0, playhead, ...clips.filter((c) => c.id !== except).flatMap((c) => [c.start, clipEnd(c)])]
+}
+
+export function Timeline() {
+  const s = useEditor()
+  const { project, pxPerSecond: px, t } = s
+  const scroller = useRef<HTMLDivElement>(null)
+  const duration = projectDuration(project)
+  const width = Math.max((duration + 10) * px, 800)
+  const allClips = project.tracks.flatMap((tr) => tr.clips)
+
+  const timeAt = (clientX: number) => {
+    const el = scroller.current!
+    return (clientX - el.getBoundingClientRect().left + el.scrollLeft - HEAD_W) / px
+  }
+
+  const snap = (v: number, id: string) => {
+    let best = v, dist = SNAP_PX / px
+    for (const p of snapPoints(allClips, id, s.playhead)) if (Math.abs(p - v) < dist) { best = p; dist = Math.abs(p - v) }
+    return best
+  }
+
+  const scrub = (e: React.PointerEvent) => {
+    const go = (x: number) => useEditor.getState().seek(timeAt(x))
+    go(e.clientX)
+    const move = (ev: PointerEvent) => go(ev.clientX)
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up)
+  }
+
+  /** Drag a clip body to move it (also to another track of the same kind); drag an edge to trim. */
+  const dragClip = (e: React.PointerEvent, clip: Clip, mode: 'move' | 'left' | 'right') => {
+    e.stopPropagation()
+    s.select(clip.id)
+    const startX = e.clientX, startY = e.clientY
+    const orig = { ...clip }
+    const isMedia = contentKind(clip.content) === 'media'
+    const item = isMedia ? project.media.find((m) => m.id === (clip.content as { media: { _0: string } }).media._0) : undefined
+    const maxSource = item && item.kind !== 'image' ? item.duration : Infinity
+    let started = false
+    const move = (ev: PointerEvent) => {
+      const dt = (ev.clientX - startX) / px
+      if (!started) { if (Math.abs(ev.clientX - startX) + Math.abs(ev.clientY - startY) < 3) return; started = true; s.edit(() => undefined) }
+      useEditor.setState((st) => {
+        const p = structuredClone(st.project)
+        const f = findClip(p, clip.id)
+        if (!f) return {}
+        let c = { ...f.clip }
+        if (mode === 'move') {
+          c.start = Math.max(0, snap(orig.start + dt, clip.id))
+          const endSnap = snap(orig.start + dt + orig.duration, clip.id)
+          if (endSnap !== orig.start + dt + orig.duration) c.start = Math.max(0, endSnap - orig.duration)
+          const rowDelta = Math.round((ev.clientY - startY) / TRACK_H)
+          const ti = f.ti + rowDelta
+          if (rowDelta && p.tracks[ti] && p.tracks[ti].kind === f.track.kind && ti !== f.ti) {
+            p.tracks[f.ti].clips.splice(f.ci, 1); p.tracks[ti].clips.push(c)
+            return { project: p, dirty: true }
+          }
+        } else if (mode === 'left') {
+          // Trimming the start keeps the clip's end and moves the source in-point with it.
+          const minStart = isMedia ? orig.start - orig.sourceIn / orig.speed : 0
+          const ns = Math.min(Math.max(snap(orig.start + dt, clip.id), Math.max(0, minStart)), clipEnd(orig) - 0.1)
+          c = { ...c, start: ns, duration: clipEnd(orig) - ns, sourceIn: isMedia ? Math.max(0, orig.sourceIn + (ns - orig.start) * orig.speed) : orig.sourceIn }
+        } else {
+          const maxDur = c.speedRamp ? Infinity : (maxSource - orig.sourceIn) / orig.speed
+          c.duration = Math.min(Math.max(snap(clipEnd(orig) + dt, clip.id) - orig.start, 0.1), maxDur)
+        }
+        p.tracks[f.ti].clips[f.ci] = c
+        return { project: p, dirty: true }
+      })
+    }
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up)
+  }
+
+  const onDrop = (e: React.DragEvent, ti: number) => {
+    const id = e.dataTransfer.getData('application/x-chalchitra-media')
+    const item = project.media.find((m) => m.id === id)
+    if (!item) return
+    e.preventDefault()
+    const kind = project.tracks[ti].kind
+    const fits = (item.kind === 'audio') === (kind === 'audio') && kind !== 'caption'
+    s.addMediaToTimeline(item, Math.max(0, timeAt(e.clientX)), fits ? ti : undefined)
+  }
+
+  const ticks: number[] = []
+  const step = px > 150 ? 0.5 : px > 60 ? 1 : px > 25 ? 5 : 10
+  for (let x = 0; x <= width / px; x += step) ticks.push(x)
+
+  return (
+    <footer className="timeline" data-testid="timeline">
+      <div className="timeline-tools">
+        <button onClick={s.splitAtPlayhead} title="S">✂ {t('menu.split')}</button>
+        <label className="inline">{t('desk.zoom')}<input type="range" min={10} max={400} value={px} onChange={(e) => s.setZoom(Number(e.target.value))} /></label>
+      </div>
+      <div className="tracks" ref={scroller}>
+        <div className="tracks-inner" style={{ width: width + HEAD_W }}>
+          <div className="ruler" onPointerDown={scrub} style={{ marginLeft: HEAD_W }}>
+            {ticks.map((x) => <span key={x} style={{ left: x * px }}>{Number.isInteger(x) ? `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}` : ''}</span>)}
+          </div>
+          {project.tracks.map((track, ti) => (
+            <div className={`track ${track.kind}`} key={track.id} style={{ height: TRACK_H }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => onDrop(e, ti)}>
+              <div className="track-head" style={{ width: HEAD_W }}>
+                <span title={track.name}>{trackName(track.name, t)}</span>
+                <button className="mini" title={track.kind === 'audio' ? 'Mute' : 'Hide'} aria-pressed={track.kind === 'audio' ? track.isMuted : track.isHidden}
+                  onClick={() => s.edit((p) => { const tr = p.tracks[ti]; if (tr.kind === 'audio') tr.isMuted = !tr.isMuted; else tr.isHidden = !tr.isHidden })}>
+                  {track.kind === 'audio' ? (track.isMuted ? '🔇' : '🔊') : track.isHidden ? '◌' : '●'}
+                </button>
+              </div>
+              <div className="lane" onPointerDown={(e) => { if (e.target === e.currentTarget) { s.select(null); scrub(e) } }}>
+                {track.kind === 'caption'
+                  ? project.captions.map((cue) => (
+                    <div key={cue.id} className="clip caption" style={{ left: cueStart(cue) * px, width: Math.max((cueEnd(cue) - cueStart(cue)) * px, 4) }} title={cueText(cue)}>{cueText(cue)}</div>
+                  ))
+                  : track.clips.map((clip) => (
+                    <div key={clip.id} className={`clip ${contentKind(clip.content)} ${s.selectedId === clip.id ? 'selected' : ''}`}
+                      style={{ left: clip.start * px, width: Math.max(clip.duration * px, 6) }}
+                      onPointerDown={(e) => dragClip(e, clip, 'move')} data-testid="clip" title={clipLabel(project, clip, t)}>
+                      <div className="handle left" onPointerDown={(e) => dragClip(e, clip, 'left')} />
+                      <span className="label">{clipLabel(project, clip, t)}</span>
+                      <div className="handle right" onPointerDown={(e) => dragClip(e, clip, 'right')} />
+                    </div>
+                  ))}
+              </div>
+            </div>
+          ))}
+          <div className="playhead" style={{ left: HEAD_W + s.playhead * px }} />
+        </div>
+      </div>
+    </footer>
+  )
+}

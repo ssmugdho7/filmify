@@ -1,0 +1,81 @@
+// Live preview sources: one <video>/<audio> element per media clip, kept in step with the playhead. Export does
+// not use these (it decodes exact frames instead); the drawing code is the same FrameRenderer either way.
+import type { Clip, MediaItem, Project } from '@engine/model'
+import { clipEnd, contentKind, contentValue } from '@engine/model'
+import type { Drawable, FrameSources } from '@engine/render'
+import { audibleClips, gainAt, mergedSpeech, voiceRanges } from '@engine/audio'
+import { hasSpeedRamp, rampSpeed, sourceSpan, sourceTime } from '@engine/timing'
+import { loadImage, mediaURL } from '@engine/media'
+
+export class PreviewSources implements FrameSources {
+  private elements = new Map<string, HTMLMediaElement>()
+  private images = new Map<string, ImageBitmap | 'loading'>()
+  onReady: () => void = () => undefined
+
+  videoFrame(clip: Clip): Drawable | undefined {
+    const el = this.elements.get(clip.id)
+    return el instanceof HTMLVideoElement && el.readyState >= 2 ? el : undefined
+  }
+
+  image(item: MediaItem): Drawable | undefined {
+    const img = this.images.get(item.id)
+    if (img && img !== 'loading') return img
+    if (!img) {
+      this.images.set(item.id, 'loading')
+      loadImage(mediaURL(item)).then((b) => { this.images.set(item.id, b); this.onReady() }).catch(() => this.images.delete(item.id))
+    }
+    return undefined
+  }
+
+  private element(clip: Clip, item: MediaItem): HTMLMediaElement {
+    let el = this.elements.get(clip.id)
+    if (!el) {
+      el = document.createElement(item.kind === 'video' ? 'video' : 'audio')
+      el.crossOrigin = 'anonymous'
+      el.preload = 'auto'
+      if (el instanceof HTMLVideoElement) el.playsInline = true
+      el.src = mediaURL(item)
+      el.addEventListener('seeked', () => this.onReady())
+      el.addEventListener('loadeddata', () => this.onReady())
+      this.elements.set(clip.id, el)
+    }
+    return el
+  }
+
+  /** Puts every media element where the playhead says: playing, paused at the right frame, or stopped. */
+  sync(p: Project, time: number, playing: boolean): void {
+    const media = new Map(p.media.map((m) => [m.id, m]))
+    const live = new Set<string>()
+    const speech = p.duckLevel === undefined ? [] : mergedSpeech(voiceRanges(p))
+    const audible = new Map(audibleClips(p).map((a) => [a.clip.id, a]))
+    const visualVideo = p.tracks.filter((t) => t.kind === 'visual' && !t.isHidden).flatMap((t) => t.clips)
+      .filter((c) => contentKind(c.content) === 'media' && media.get(contentValue(c.content, 'media')!)?.kind === 'video')
+    const clips = new Map<string, Clip>([...visualVideo.map((c) => [c.id, c] as const), ...[...audible.values()].map((a) => [a.clip.id, a.clip] as const)])
+
+    for (const clip of clips.values()) {
+      const item = media.get(contentValue(clip.content, 'media')!)
+      if (!item) continue
+      live.add(clip.id)
+      const el = this.element(clip, item)
+      const active = time >= clip.start && time < clipEnd(clip)
+      // Preload the frame a clip starts on, so cuts don't flash black.
+      const local = active ? time - clip.start : 0
+      const target = Math.min(sourceTime(clip, local), clip.sourceIn + sourceSpan(clip))
+      const a = audible.get(clip.id)
+      el.muted = !a
+      if (a) el.volume = Math.min(Math.max(gainAt(clip, time, speech, a.isMusic ? p.duckLevel : undefined), 0), 1)
+      const rate = hasSpeedRamp(clip) ? rampSpeed(clip.speedRamp!, local / clip.duration) : clip.speed
+      el.playbackRate = Math.min(Math.max(rate, 0.0625), 16)
+      if (playing && active) {
+        if (el.paused) { el.currentTime = target; el.play().catch(() => undefined) }
+        else if (Math.abs(el.currentTime - target) > 0.25) el.currentTime = target
+      } else {
+        if (!el.paused) el.pause()
+        if (Math.abs(el.currentTime - target) > 0.01 && !el.seeking) el.currentTime = target
+      }
+    }
+    for (const [id, el] of this.elements) if (!live.has(id)) { el.pause(); el.removeAttribute('src'); el.load(); this.elements.delete(id) }
+  }
+
+  pauseAll(): void { for (const el of this.elements.values()) el.pause() }
+}

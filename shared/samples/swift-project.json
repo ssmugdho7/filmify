@@ -1,0 +1,523 @@
+{
+  "aspect" : "portrait9x16",
+  "background" : {
+    "a" : 1,
+    "b" : 0,
+    "g" : 0,
+    "r" : 0
+  },
+  "captionStyle" : "karaoke",
+  "captions" : [
+    {
+      "id" : "00000000-0000-4000-8000-000000000030",
+      "words" : [
+        {
+          "end" : 0.5,
+          "start" : 0,
+          "text" : "হ্যালো"
+        },
+        {
+          "end" : 1,
+          "start" : 0.5,
+          "text" : "world"
+        }
+      ]
+    }
+  ],
+  "duckLevel" : 0.25,
+  "fps" : 30,
+  "media" : [
+    {
+      "duration" : 5,
+      "id" : "00000000-0000-4000-8000-000000000001",
+      "kind" : "image",
+      "url" : "file:///tmp/photo.jpg"
+    },
+    {
+      "duration" : 8,
+      "id" : "00000000-0000-4000-8000-000000000002",
+      "kind" : "video",
+      "url" : "file:///tmp/clip%20one.mp4"
+    },
+    {
+      "duration" : 30,
+      "id" : "00000000-0000-4000-8000-000000000003",
+      "kind" : "audio",
+      "url" : "file:///tmp/song.m4a"
+    }
+  ],
+  "name" : "Sample",
+  "tracks" : [
+    {
+      "clips" : [
+        {
+          "baseTransform" : {
+            "opacity" : 1,
+            "rotation" : 0,
+            "scale" : 1,
+            "x" : 0.5,
+            "y" : 0.5
+          },
+          "chromaKey" : {
+            "keyColor" : {
+              "a" : 1,
+              "b" : 0,
+              "g" : 1,
+              "r" : 0
+            },
+            "softness" : 0.1,
+            "tolerance" : 0.25
+          },
+          "color" : {
+            "brightness" : 0,
+            "contrast" : 1,
+            "saturation" : 1
+          },
+          "content" : {
+            "media" : {
+              "_0" : "00000000-0000-4000-8000-000000000002"
+            }
+          },
+          "duration" : 4,
+          "fadeIn" : 0,
+          "fadeOut" : 0,
+          "id" : "00000000-0000-4000-8000-000000000010",
+          "keyframes" : [
+            {
+              "easing" : "easeInOut",
+              "id" : "00000000-0000-4000-8000-000000000020",
+              "time" : 0,
+              "transform" : {
+                "opacity" : 1,
+                "rotation" : 0,
+                "scale" : 1,
+                "x" : 0.5,
+                "y" : 0.5
+              }
+            },
+            {
+              "easing" : "linear",
+              "id" : "00000000-0000-4000-8000-000000000021",
+              "time" : 4,
+              "transform" : {
+                "opacity" : 1,
+                "rotation" : 0,
+                "scale" : 1.2,
+                "x" : 0.4,
+                "y" : 0.5
+              }
+            }
+          ],
+          "sourceIn" : 1,
+          "speed" : 1,
+          "speedRamp" : [
+            1,
+            2,
+            1
+          ],
+          "start" : 0,
+          "transitionDuration" : 0.7,
+          "transitionIn" : "whipPan",
+          "volume" : 1,
+          "z" : 2
+        },
+        {
+          "baseTransform" : {
+            "opacity" : 1,
+            "rotation" : 0,
+            "scale" : 1,
+            "x" : 0.5,
+            "y" : 0.5
+          },
+          "color" : {
+            "brightness" : 0,
+            "contrast" : 1,
+            "filter" : "CIPhotoEffectChrome",
+            "saturation" : 1
+          },
+          "content" : {
+            "media" : {
+              "_0" : "00000000-0000-4000-8000-000000000001"
+            }
+          },
+          "duration" : 3,
+          "fadeIn" : 0.5,
+          "fadeOut" : 0,
+          "id" : "00000000-0000-4000-8000-000000000011",
+          "keyframes" : [
+
+          ],
+          "sourceIn" : 0,
+          "speed" : 1,
+          "start" : 4,
+          "transitionIn" : "none",
+          "volume" : 1
+        }
+      ],
+      "id" : "00000000-0000-4000-8000-000000000100",
+      "isHidden" : false,
+      "isMuted" : false,
+      "kind" : "visual",
+      "name" : "Video 1"
+    },
+    {
+      "clips" : [
+        {
+          "baseTransform" : {
+            "opacity" : 0.9,
+            "rotation" : 0.1,
+            "scale" : 1,
+            "x" : 0.5,
+            "y" : 0.3
+          },
+          "color" : {
+            "brightness" : 0,
+            "contrast" : 1,
+            "saturation" : 1
+          },
+          "content" : {
+            "text" : {
+              "_0" : {
+                "animation" : "slam",
+                "color" : {
+                  "a" : 1,
+                  "b" : 1,
+                  "g" : 1,
+                  "r" : 1
+                },
+                "fontName" : "Hind Siliguri Bold",
+                "fontSize" : 110,
+                "stroke" : {
+                  "a" : 1,
+                  "b" : 0,
+                  "g" : 0,
+                  "r" : 0
+                },
+                "strokeWidth" : 6,
+                "text" : "নতুন অফার! New offer",
+                "wrap" : 0.8
+              }
+            }
+          },
+          "duration" : 3,
+          "fadeIn" : 0,
+          "fadeOut" : 0,
+          "id" : "00000000-0000-4000-8000-000000000012",
+          "keyframes" : [
+
+          ],
+          "sourceIn" : 0,
+          "speed" : 1,
+          "start" : 0.5,
+          "transitionIn" : "none",
+          "volume" : 1
+        },
+        {
+          "baseTransform" : {
+            "opacity" : 1,
+            "rotation" : 0,
+            "scale" : 1,
+            "x" : 0.5,
+            "y" : 0.5
+          },
+          "color" : {
+            "brightness" : 0,
+            "contrast" : 1,
+            "saturation" : 1
+          },
+          "content" : {
+            "shape" : {
+              "_0" : {
+                "fill" : {
+                  "a" : 1,
+                  "b" : 0,
+                  "g" : 0.8,
+                  "r" : 1
+                },
+                "kind" : "star",
+                "size" : {
+                  "height" : 300,
+                  "width" : 300
+                },
+                "stroke" : {
+                  "a" : 1,
+                  "b" : 1,
+                  "g" : 1,
+                  "r" : 1
+                },
+                "strokeWidth" : 4
+              }
+            }
+          },
+          "duration" : 2,
+          "fadeIn" : 0,
+          "fadeOut" : 0,
+          "id" : "00000000-0000-4000-8000-000000000013",
+          "keyframes" : [
+
+          ],
+          "sourceIn" : 0,
+          "speed" : 1,
+          "start" : 1,
+          "transitionIn" : "none",
+          "volume" : 1
+        },
+        {
+          "baseTransform" : {
+            "opacity" : 1,
+            "rotation" : 0,
+            "scale" : 1,
+            "x" : 0.5,
+            "y" : 0.5
+          },
+          "color" : {
+            "brightness" : 0,
+            "contrast" : 1,
+            "saturation" : 1
+          },
+          "content" : {
+            "gradient" : {
+              "_0" : {
+                "angle" : 120,
+                "colors" : [
+                  {
+                    "a" : 1,
+                    "b" : 0.4,
+                    "g" : 0,
+                    "r" : 1
+                  },
+                  {
+                    "a" : 1,
+                    "b" : 1,
+                    "g" : 0,
+                    "r" : 0.2
+                  }
+                ],
+                "drift" : 6
+              }
+            }
+          },
+          "duration" : 2,
+          "fadeIn" : 0,
+          "fadeOut" : 0,
+          "id" : "00000000-0000-4000-8000-000000000014",
+          "keyframes" : [
+
+          ],
+          "sourceIn" : 0,
+          "speed" : 1,
+          "start" : 7,
+          "transitionIn" : "none",
+          "volume" : 1
+        },
+        {
+          "baseTransform" : {
+            "opacity" : 1,
+            "rotation" : 0,
+            "scale" : 1,
+            "x" : 0.5,
+            "y" : 0.5
+          },
+          "color" : {
+            "brightness" : 0,
+            "contrast" : 1,
+            "saturation" : 1
+          },
+          "content" : {
+            "solid" : {
+              "_0" : {
+                "a" : 0.5,
+                "b" : 0.3,
+                "g" : 0.2,
+                "r" : 0.1
+              }
+            }
+          },
+          "duration" : 1,
+          "fadeIn" : 0,
+          "fadeOut" : 0,
+          "id" : "00000000-0000-4000-8000-000000000015",
+          "keyframes" : [
+
+          ],
+          "sourceIn" : 0,
+          "speed" : 1,
+          "start" : 9,
+          "transitionIn" : "none",
+          "volume" : 1
+        },
+        {
+          "baseTransform" : {
+            "opacity" : 1,
+            "rotation" : 0,
+            "scale" : 1,
+            "x" : 0.5,
+            "y" : 0.5
+          },
+          "color" : {
+            "brightness" : 0,
+            "contrast" : 1,
+            "saturation" : 1
+          },
+          "content" : {
+            "logo" : {
+              "_0" : {
+                "corner" : "topRight",
+                "intro" : "pop",
+                "margin" : 0.04,
+                "mediaID" : "00000000-0000-4000-8000-000000000001",
+                "opacity" : 1,
+                "outro" : "fade",
+                "size" : 0.16
+              }
+            }
+          },
+          "duration" : 9,
+          "fadeIn" : 0,
+          "fadeOut" : 0,
+          "id" : "00000000-0000-4000-8000-000000000016",
+          "keyframes" : [
+
+          ],
+          "sourceIn" : 0,
+          "speed" : 1,
+          "start" : 0,
+          "transitionIn" : "none",
+          "volume" : 1
+        },
+        {
+          "baseTransform" : {
+            "opacity" : 1,
+            "rotation" : 0,
+            "scale" : 1,
+            "x" : 0.5,
+            "y" : 0.5
+          },
+          "color" : {
+            "brightness" : 0,
+            "contrast" : 1,
+            "saturation" : 1
+          },
+          "content" : {
+            "carousel" : {
+              "_0" : {
+                "imageIDs" : [
+                  "00000000-0000-4000-8000-000000000001"
+                ],
+                "layout" : "ring",
+                "secondsPerTurn" : 6
+              }
+            }
+          },
+          "duration" : 2,
+          "fadeIn" : 0,
+          "fadeOut" : 0,
+          "id" : "00000000-0000-4000-8000-000000000017",
+          "keyframes" : [
+
+          ],
+          "sourceIn" : 0,
+          "speed" : 1,
+          "start" : 10,
+          "transitionIn" : "none",
+          "volume" : 1
+        },
+        {
+          "baseTransform" : {
+            "opacity" : 1,
+            "rotation" : 0,
+            "scale" : 1,
+            "x" : 0.5,
+            "y" : 0.5
+          },
+          "color" : {
+            "brightness" : 0,
+            "contrast" : 1,
+            "saturation" : 1
+          },
+          "content" : {
+            "visualizer" : {
+              "_0" : {
+                "audioID" : "00000000-0000-4000-8000-000000000003",
+                "color" : {
+                  "a" : 1,
+                  "b" : 1,
+                  "g" : 1,
+                  "r" : 1
+                },
+                "style" : "bars"
+              }
+            }
+          },
+          "duration" : 9,
+          "fadeIn" : 0,
+          "fadeOut" : 0,
+          "id" : "00000000-0000-4000-8000-000000000018",
+          "keyframes" : [
+
+          ],
+          "sourceIn" : 0,
+          "speed" : 1,
+          "start" : 0,
+          "transitionIn" : "none",
+          "volume" : 1
+        }
+      ],
+      "id" : "00000000-0000-4000-8000-000000000101",
+      "isHidden" : false,
+      "isMuted" : false,
+      "kind" : "visual",
+      "name" : "Overlay"
+    },
+    {
+      "clips" : [
+        {
+          "baseTransform" : {
+            "opacity" : 1,
+            "rotation" : 0,
+            "scale" : 1,
+            "x" : 0.5,
+            "y" : 0.5
+          },
+          "color" : {
+            "brightness" : 0,
+            "contrast" : 1,
+            "saturation" : 1
+          },
+          "content" : {
+            "media" : {
+              "_0" : "00000000-0000-4000-8000-000000000003"
+            }
+          },
+          "duration" : 12,
+          "fadeIn" : 0,
+          "fadeOut" : 2,
+          "id" : "00000000-0000-4000-8000-000000000019",
+          "keyframes" : [
+
+          ],
+          "sourceIn" : 0,
+          "speed" : 1,
+          "start" : 0,
+          "transitionIn" : "none",
+          "volume" : 0.8
+        }
+      ],
+      "id" : "00000000-0000-4000-8000-000000000102",
+      "isHidden" : false,
+      "isMuted" : false,
+      "kind" : "audio",
+      "name" : "Music"
+    },
+    {
+      "clips" : [
+
+      ],
+      "id" : "00000000-0000-4000-8000-000000000103",
+      "isHidden" : false,
+      "isMuted" : false,
+      "kind" : "caption",
+      "name" : "Captions"
+    }
+  ]
+}
