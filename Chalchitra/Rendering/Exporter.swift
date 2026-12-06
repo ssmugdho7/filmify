@@ -69,40 +69,101 @@ enum Exporter {
         writer.startSession(atSourceTime: .zero)
 
         let total = max(duration.seconds, 0.01)
-        async let videoDone: Void = pump(output: vOut, input: vIn, queue: "export.video") { t in progress(min(t / total, 0.999)) }
         let audioOut = aOut, audioIn = aIn
-        async let audioDone: Void = pumpIfPresent(output: audioOut, input: audioIn)
-        _ = await (videoDone, audioDone)
+        let pumps = PumpGroup()
+        await withTaskCancellationHandler {
+            async let videoDone: Void = pump(output: vOut, input: vIn, queue: "export.video", group: pumps) { t in progress(min(t / total, 0.999)) }
+            async let audioDone: Void = pumpIfPresent(output: audioOut, input: audioIn, group: pumps)
+            _ = await (videoDone, audioDone)
+        } onCancel: {
+            reader.cancelReading()   // makes copyNextSampleBuffer return nil
+            pumps.abortAll()
+        }
 
-        if reader.status == .failed { writer.cancelWriting(); throw reader.error ?? NSError(domain: "Chalchitra", code: 42) }
+        if Task.isCancelled {
+            writer.cancelWriting()
+            try? FileManager.default.removeItem(at: url)
+            throw CancellationError()
+        }
+        if reader.status == .failed || writer.status == .failed {
+            let err = writer.error ?? reader.error
+            writer.cancelWriting()
+            try? FileManager.default.removeItem(at: url)
+            throw err ?? NSError(domain: "Chalchitra", code: 42)
+        }
         await writer.finishWriting()
-        if writer.status != .completed { throw writer.error ?? NSError(domain: "Chalchitra", code: 43) }
+        if writer.status != .completed {
+            try? FileManager.default.removeItem(at: url)
+            throw writer.error ?? NSError(domain: "Chalchitra", code: 43)
+        }
         progress(1)
     }
 
-    private static func pump(output: AVAssetReaderOutput, input: AVAssetWriterInput, queue: String,
+    /// Moves samples from reader to writer. Finishes when the reader runs dry, when the export is cancelled,
+    /// or when the writer refuses a sample (e.g. disk full). A failure also releases the other pump, whose
+    /// writer input may never ask for more data again, so an export can never hang.
+    private static func pump(output: AVAssetReaderOutput, input: AVAssetWriterInput, queue: String, group: PumpGroup,
                              onTime: @escaping (Double) -> Void) async {
         await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
+            let id = group.add(cont)
             let q = DispatchQueue(label: queue)
             var finished = false
             input.requestMediaDataWhenReady(on: q) {
                 while input.isReadyForMoreMediaData && !finished {
-                    if let sb = output.copyNextSampleBuffer() {
-                        onTime(sb.presentationTimeStamp.seconds)
-                        input.append(sb)
-                    } else {
+                    if group.aborted { finished = true; group.finish(id); return }
+                    guard let sb = output.copyNextSampleBuffer() else {
                         finished = true
                         input.markAsFinished()
-                        cont.resume()
+                        group.finish(id)
+                        return
+                    }
+                    if input.append(sb) {
+                        onTime(sb.presentationTimeStamp.seconds)
+                    } else {
+                        finished = true
+                        group.abortAll()
                     }
                 }
             }
         }
     }
 
-    private static func pumpIfPresent(output: AVAssetReaderOutput?, input: AVAssetWriterInput?) async {
+    private static func pumpIfPresent(output: AVAssetReaderOutput?, input: AVAssetWriterInput?, group: PumpGroup) async {
         guard let output, let input else { return }
-        await pump(output: output, input: input, queue: "export.audio") { _ in }
+        await pump(output: output, input: input, queue: "export.audio", group: group) { _ in }
+    }
+
+    /// Resumes each pump's continuation exactly once, either when it finishes or when the export is aborted.
+    final class PumpGroup: @unchecked Sendable {
+        private let lock = NSLock()
+        private var waiting: [Int: CheckedContinuation<Void, Never>] = [:]
+        private var next = 0
+        private var _aborted = false
+
+        var aborted: Bool { lock.withLock { _aborted } }
+
+        func add(_ c: CheckedContinuation<Void, Never>) -> Int {
+            lock.lock()
+            let id = next; next += 1
+            if _aborted { lock.unlock(); c.resume(); return id }
+            waiting[id] = c
+            lock.unlock()
+            return id
+        }
+
+        func finish(_ id: Int) {
+            let c = lock.withLock { waiting.removeValue(forKey: id) }
+            c?.resume()
+        }
+
+        func abortAll() {
+            let all = lock.withLock { () -> [CheckedContinuation<Void, Never>] in
+                _aborted = true
+                defer { waiting.removeAll() }
+                return Array(waiting.values)
+            }
+            all.forEach { $0.resume() }
+        }
     }
 
     /// Exports several platforms one after another into one folder.
@@ -118,13 +179,20 @@ enum Exporter {
     static func folder(for project: Project) throws -> URL {
         let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
         let dir = downloads.appendingPathComponent("Chalchitra Exports", isDirectory: true)
-            .appendingPathComponent(project.name.isEmpty ? "Untitled" : project.name, isDirectory: true)
+            .appendingPathComponent(safeName(project.name), isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }
 
     static func fileName(_ project: Project, _ preset: PlatformPreset) -> String {
-        "\(project.name)-\(preset.id).mp4".replacingOccurrences(of: "/", with: "-")
+        "\(safeName(project.name))-\(preset.id).mp4"
+    }
+
+    /// Removes characters Finder, FAT/exFAT drives and upload sites trip over.
+    static func safeName(_ s: String) -> String {
+        let bad = CharacterSet(charactersIn: "/\\:*?\"<>|").union(.newlines).union(.controlCharacters)
+        let cleaned = s.components(separatedBy: bad).joined(separator: "-").trimmingCharacters(in: .whitespaces)
+        return cleaned.isEmpty ? "Untitled" : String(cleaned.prefix(80))
     }
 
     enum ImageFormat: String, CaseIterable { case png, jpg }

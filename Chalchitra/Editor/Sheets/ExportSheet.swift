@@ -14,6 +14,7 @@ struct ExportSheet: View {
     @State private var frameFormat: Exporter.ImageFormat = .png
     @State private var suggestions = ""
     @State private var error: String?
+    @State private var exportTask: Task<Void, Never>?
 
     private var chosen: [PlatformPreset] { PlatformPreset.all.filter { selected.contains($0.id) } }
 
@@ -32,8 +33,11 @@ struct ExportSheet: View {
             }
             ForEach(warnings, id: \.self) { Label($0, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange) }
             if running {
-                ProgressView(value: (Double(current) + progress) / Double(max(chosen.count, 1))) {
-                    Text("\(chosen[safe: current]?.name ?? "") (\(current + 1)/\(chosen.count))").font(.caption)
+                HStack {
+                    ProgressView(value: (Double(current) + progress) / Double(max(chosen.count, 1))) {
+                        Text("\(chosen[safe: current]?.name ?? "") (\(current + 1)/\(chosen.count))").font(.caption)
+                    }
+                    Button(l10n.t("common.cancel")) { exportTask?.cancel() }
                 }
             }
             if let error { Text(error).font(.caption).foregroundStyle(.red) }
@@ -67,6 +71,7 @@ struct ExportSheet: View {
             HStack { Spacer(); Button(l10n.t("common.close")) { dismiss() }.keyboardShortcut(.cancelAction) }
         }
         .padding(20).frame(width: 760)
+        .onDisappear { exportTask?.cancel() }
     }
 
     private func presetTile(_ p: PlatformPreset) -> some View {
@@ -97,22 +102,38 @@ struct ExportSheet: View {
         }
     }
 
+    /// Exports each chosen platform in turn. One platform failing does not stop the others;
+    /// every failure is listed at the end. Cancel stops after cleaning up the half-written file.
     private func exportAll() {
         let project = state.project, levels = state.audioLevels, presets = chosen, reframe = reframe
         running = true; error = nil; current = 0; progress = 0
-        Task {
+        exportTask = Task {
+            var failures: [String] = []
             do {
                 let dir = try Exporter.folder(for: project)
                 for (i, p) in presets.enumerated() {
+                    try Task.checkCancellation()
                     current = i; progress = 0
                     let url = dir.appendingPathComponent(Exporter.fileName(project, p))
-                    try await Exporter.exportVideo(project, preset: p, reframe: reframe, to: url, audioLevels: levels) { v in
-                        Task { @MainActor in progress = v }
+                    do {
+                        try await Exporter.exportVideo(project, preset: p, reframe: reframe, to: url, audioLevels: levels) { v in
+                            Task { @MainActor in progress = v }
+                        }
+                        state.exports.insert(ExportedFile(url: url, preset: p.resolved(for: project)), at: 0)
+                    } catch is CancellationError {
+                        throw CancellationError()
+                    } catch {
+                        failures.append("\(p.name): \(error.localizedDescription)")
                     }
-                    state.exports.insert(ExportedFile(url: url, preset: p.resolved(for: project)), at: 0)
                 }
-            } catch { self.error = error.localizedDescription }
+            } catch is CancellationError {
+                failures.append(l10n.t("export.cancelled"))
+            } catch {
+                failures.append(error.localizedDescription)
+            }
+            self.error = failures.isEmpty ? nil : failures.joined(separator: "\n")
             running = false
+            exportTask = nil
         }
     }
 
@@ -121,7 +142,7 @@ struct ExportSheet: View {
         let preset = chosen.first, reframe = reframe
         state.run(l10n.t("common.working")) {
             let dir = try Exporter.folder(for: project)
-            let url = dir.appendingPathComponent("\(project.name)-\(preset?.id ?? "frame")-\(Int(t * 1000)).\(f.rawValue)")
+            let url = dir.appendingPathComponent("\(Exporter.safeName(project.name))-\(preset?.id ?? "frame")-\(Int(t * 1000)).\(f.rawValue)")
             try await Exporter.exportFrame(project, at: t, format: f, preset: preset, reframe: reframe, to: url, audioLevels: levels)
             await MainActor.run { NSWorkspace.shared.activateFileViewerSelecting([url]) }
         }

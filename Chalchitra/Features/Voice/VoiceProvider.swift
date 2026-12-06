@@ -72,24 +72,15 @@ final class GoogleTTSProvider: VoiceProvider {
     }
 
     func synthesize(_ text: String, voice: VoiceOption, rate: Double) async throws -> URL {
-        var comps = URLComponents(string: "https://texttospeech.googleapis.com/v1/text:synthesize")!
-        comps.queryItems = [URLQueryItem(name: "key", value: apiKey)]
-        var req = URLRequest(url: comps.url!)
-        req.httpMethod = "POST"
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         let body: [String: Any] = [
             "input": ["text": text],
             "voice": ["languageCode": voice.languageCode, "name": voice.id],
             "audioConfig": ["audioEncoding": "LINEAR16", "speakingRate": rate, "sampleRateHertz": 24000],
         ]
-        req.httpBody = try JSONSerialization.data(withJSONObject: body)
-        let (data, resp) = try await URLSession.shared.data(for: req)
-        guard (resp as? HTTPURLResponse)?.statusCode == 200,
-              let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let b64 = json["audioContent"] as? String,
-              let audio = Data(base64Encoded: b64) else {
-            throw NSError(domain: "Chalchitra", code: 2, userInfo: [NSLocalizedDescriptionKey:
-                "Google TTS failed: \(String(data: data, encoding: .utf8) ?? "")"])
+        let (_, json) = try await HTTP.json(URL(string: "https://texttospeech.googleapis.com/v1/text:synthesize")!,
+                                            headers: ["x-goog-api-key": apiKey], body: body, provider: displayName)
+        guard let b64 = json["audioContent"] as? String, let audio = Data(base64Encoded: b64) else {
+            throw AIError.badResponse(displayName)
         }
         let url = GeneratedMedia.newURL(ext: "wav")
         try audio.write(to: url)

@@ -62,7 +62,8 @@ struct PlatformPreset: Identifiable, Hashable {
     func resolved(for project: Project) -> PlatformPreset {
         guard id == "master" else { return self }
         var p = self
-        p.width = Int(project.aspect.size.width); p.height = Int(project.aspect.size.height); p.fps = project.fps
+        // Video encoders need even dimensions.
+        p.width = Int(project.aspect.size.width) / 2 * 2; p.height = Int(project.aspect.size.height) / 2 * 2; p.fps = project.fps
         return p
     }
 }

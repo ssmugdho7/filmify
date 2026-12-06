@@ -9,13 +9,9 @@ final class ElevenLabsVoiceProvider: VoiceProvider {
     init(apiKey: String, model: String, baseURL: String) { self.apiKey = apiKey; self.model = model; self.baseURL = baseURL }
 
     func voices() async throws -> [VoiceOption] {
-        var req = URLRequest(url: URL(string: "\(baseURL)/v1/voices")!)
-        req.setValue(apiKey, forHTTPHeaderField: "xi-api-key")
-        let (data, resp) = try await URLSession.shared.data(for: req)
-        guard (resp as? HTTPURLResponse)?.statusCode == 200 else {
-            throw AIError.http(displayName, (resp as? HTTPURLResponse)?.statusCode ?? 0, String(data: data, encoding: .utf8) ?? "")
-        }
-        let obj = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["voices"] as? [[String: Any]] ?? []
+        let (_, o) = try await HTTP.json(URL(string: "\(baseURL)/v1/voices")!, method: "GET", headers: ["xi-api-key": apiKey],
+                                         body: nil, provider: displayName, timeout: 60)
+        let obj = o["voices"] as? [[String: Any]] ?? []
         return obj.compactMap { v in
             guard let id = v["voice_id"] as? String, let name = v["name"] as? String else { return nil }
             let cat = (v["category"] as? String).map { " · \($0)" } ?? ""

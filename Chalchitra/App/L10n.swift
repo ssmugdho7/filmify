@@ -70,6 +70,7 @@ final class L10n: ObservableObject {
         "export.reframe": ("Different shape", "ভিন্ন আকার"),
         "reframe.blurFill": ("Blur background", "ঝাপসা ব্যাকগ্রাউন্ড"), "reframe.fit": ("Black bars", "কালো বার"), "reframe.fill": ("Crop to fill", "ক্রপ করে ভরাট"),
         "export.tooLong": ("video is %ds, platform limit is %ds", "ভিডিও %d সেকেন্ড, প্ল্যাটফর্মের সীমা %d সেকেন্ড"),
+        "export.cancelled": ("Export cancelled.", "এক্সপোর্ট বাতিল করা হয়েছে।"),
         "settings.general": ("General", "সাধারণ"), "settings.ai": ("AI Providers", "এআই প্রোভাইডার"),
         "settings.providers": ("Providers", "প্রোভাইডার"), "settings.defaults": ("Use for", "কোন কাজে"),
         "settings.apiKey": ("API key", "API কী"), "settings.optional": ("Optional", "ঐচ্ছিক"),

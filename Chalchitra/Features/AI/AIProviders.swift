@@ -119,10 +119,29 @@ final class AIProviderStore: ObservableObject {
 
     func setConfig(_ p: ProviderID, _ c: ProviderConfig) { configs[p] = c }
 
-    func key(_ p: ProviderID) -> String? { Keychain.get(p.keychainKey).flatMap { $0.isEmpty ? nil : $0 } }
-    func setKey(_ p: ProviderID, _ k: String) { Keychain.set(k.trimmingCharacters(in: .whitespacesAndNewlines), for: p.keychainKey); objectWillChange.send() }
+    /// Keychain reads are cached; views ask for keys on every redraw.
+    private var keyCache: [ProviderID: String] = [:]
 
-    func isReady(_ p: ProviderID) -> Bool { !p.keyRequired || key(p) != nil }
+    func key(_ p: ProviderID) -> String? {
+        if let k = keyCache[p] { return k.isEmpty ? nil : k }
+        let k = Keychain.get(p.keychainKey) ?? ""
+        keyCache[p] = k
+        return k.isEmpty ? nil : k
+    }
+
+    func setKey(_ p: ProviderID, _ k: String) {
+        let clean = k.trimmingCharacters(in: .whitespacesAndNewlines)
+        Keychain.set(clean, for: p.keychainKey)
+        keyCache[p] = clean
+        // Removing a key also stops routing jobs to that provider.
+        if clean.isEmpty && p.keyRequired { for c in AICapability.allCases where routing[c] == p { routing[c] = nil } }
+        objectWillChange.send()
+    }
+
+    /// Keyed providers need a key; the custom OpenAI-compatible endpoint counts once it has been saved in Settings.
+    func isReady(_ p: ProviderID) -> Bool {
+        p.keyRequired ? key(p) != nil : !(configs[p]?.baseURL ?? "").isEmpty
+    }
 
     func readyProviders(for c: AICapability) -> [ProviderID] {
         ProviderID.allCases.filter { $0.capabilities.contains(c) && isReady($0) }
@@ -134,10 +153,14 @@ final class AIProviderStore: ObservableObject {
         guard let p = p ?? routing.voice, isReady(p) else { return SystemVoiceProvider() }
         let cfg = config(p), key = self.key(p) ?? ""
         switch p {
-        case .elevenLabs: return ElevenLabsVoiceProvider(apiKey: key, model: cfg.models[.voice] ?? "eleven_v4", baseURL: cfg.baseURL)
-        case .googleTTS: return GoogleTTSProvider(apiKey: key)
+        case .elevenLabs:
+            return ChunkedVoiceProvider(ElevenLabsVoiceProvider(apiKey: key, model: cfg.models[.voice] ?? "eleven_v4", baseURL: cfg.baseURL),
+                                        limit: .characters(2_500))
+        case .googleTTS:
+            return ChunkedVoiceProvider(GoogleTTSProvider(apiKey: key), limit: .utf8Bytes(4_500))   // API limit is 5000 bytes
         case .openAI, .openAICompatible:
-            return OpenAIVoiceProvider(name: p.displayName, apiKey: key, baseURL: cfg.baseURL, model: cfg.models[.voice] ?? "")
+            return ChunkedVoiceProvider(OpenAIVoiceProvider(name: p.displayName, apiKey: key, baseURL: cfg.baseURL, model: cfg.models[.voice] ?? ""),
+                                        limit: .characters(4_000))   // API limit is 4096 characters
         default: return SystemVoiceProvider()
         }
     }
@@ -174,30 +197,100 @@ enum AIError: LocalizedError {
     case http(String, Int, String)
     case badResponse(String)
     case notConfigured(String)
+    case network(String, String)
     var errorDescription: String? {
         switch self {
-        case .http(let p, let code, let body): "\(p) returned HTTP \(code): \(body.prefix(400))"
-        case .badResponse(let p): "\(p) returned a response Chalchitra could not read."
-        case .notConfigured(let what): "Set up \(what) in Settings › AI Providers first."
+        case .http(let p, let code, let body):
+            let detail = AIError.message(from: body)
+            switch code {
+            case 401: return "\(p): the API key was rejected. Check it in Settings › AI Providers. \(detail)"
+            case 402: return "\(p): payment required. Your plan or credit balance does not cover this request. \(detail)"
+            case 403: return "\(p): this key is not allowed to use that model or feature. \(detail)"
+            case 404: return "\(p): not found. The model name or base URL may be wrong. \(detail)"
+            case 413: return "\(p): the file or text is too large for this service. \(detail)"
+            case 429: return "\(p): rate limit or quota reached. Wait a moment or check your plan. \(detail)"
+            case 500...599: return "\(p) is having problems right now (HTTP \(code)). Try again shortly. \(detail)"
+            default: return "\(p) returned HTTP \(code). \(detail)"
+            }
+        case .badResponse(let p): return "\(p) returned a response Chalchitra could not read."
+        case .notConfigured(let what): return "Set up \(what) in Settings › AI Providers first."
+        case .network(let p, let why): return "Could not reach \(p): \(why)"
         }
+    }
+
+    /// Pulls the human-readable message out of the usual JSON error shapes.
+    static func message(from body: String) -> String {
+        guard let obj = (try? JSONSerialization.jsonObject(with: Data(body.utf8))) as? [String: Any] else {
+            return String(body.prefix(300))
+        }
+        if let e = obj["error"] as? [String: Any], let m = e["message"] as? String { return m }
+        if let m = obj["error"] as? String { return m }
+        if let d = obj["detail"] as? [String: Any], let m = d["message"] as? String { return m }   // ElevenLabs
+        if let m = obj["detail"] as? String { return m }
+        if let m = obj["message"] as? String { return m }
+        return String(body.prefix(300))
     }
 }
 
 enum HTTP {
-    static func json(_ url: URL, method: String = "POST", headers: [String: String], body: Any?, provider: String,
-                     timeout: TimeInterval = 120) async throws -> (Data, [String: Any]) {
+    /// Status codes worth retrying: timeouts, conflicts, rate limits, server errors and overload (529).
+    static func isRetryable(_ code: Int) -> Bool { [408, 409, 425, 429].contains(code) || code >= 500 }
+
+    /// Sends a request, retrying transient failures with exponential backoff (honours Retry-After).
+    /// Non-2xx responses that are not retryable throw `AIError.http` with the provider's own message.
+    static func send(_ req: URLRequest, provider: String, upload: Data? = nil, attempts: Int = 4) async throws -> Data {
+        var delay: Double = 1
+        for attempt in 1...attempts {
+            try Task.checkCancellation()
+            do {
+                let (data, resp): (Data, URLResponse)
+                if let upload { (data, resp) = try await URLSession.shared.upload(for: req, from: upload) }
+                else { (data, resp) = try await URLSession.shared.data(for: req) }
+                let http = resp as? HTTPURLResponse
+                let code = http?.statusCode ?? 0
+                if (200..<300).contains(code) { return data }
+                if attempt < attempts, isRetryable(code) {
+                    let wait = http?.value(forHTTPHeaderField: "Retry-After").flatMap(Double.init) ?? delay
+                    try await Task.sleep(nanoseconds: UInt64(min(wait, 30) * 1_000_000_000))
+                    delay *= 2
+                    continue
+                }
+                throw AIError.http(provider, code, String(data: data, encoding: .utf8) ?? "")
+            } catch let e as URLError where e.code != .cancelled {
+                let transient: Set<URLError.Code> = [.timedOut, .networkConnectionLost, .notConnectedToInternet,
+                                                      .cannotConnectToHost, .dnsLookupFailed, .cannotFindHost]
+                guard attempt < attempts, transient.contains(e.code) else { throw AIError.network(provider, e.localizedDescription) }
+                try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                delay *= 2
+            }
+        }
+        throw AIError.badResponse(provider)
+    }
+
+    static func request(_ url: URL, method: String = "POST", headers: [String: String], timeout: TimeInterval) -> URLRequest {
         var req = URLRequest(url: url, timeoutInterval: timeout)
         req.httpMethod = method
         for (k, v) in headers { req.setValue(v, forHTTPHeaderField: k) }
+        return req
+    }
+
+    static func json(_ url: URL, method: String = "POST", headers: [String: String], body: Any?, provider: String,
+                     timeout: TimeInterval = 120) async throws -> (Data, [String: Any]) {
+        var req = request(url, method: method, headers: headers, timeout: timeout)
         if let body {
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.httpBody = try JSONSerialization.data(withJSONObject: body)
         }
-        let (data, resp) = try await URLSession.shared.data(for: req)
-        let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
-        guard (200..<300).contains(code) else { throw AIError.http(provider, code, String(data: data, encoding: .utf8) ?? "") }
+        let data = try await send(req, provider: provider)
         let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
         return (data, obj)
+    }
+
+    /// GET that returns a top-level JSON array (some providers list models that way).
+    static func jsonArray(_ url: URL, headers: [String: String], provider: String) async throws -> [[String: Any]] {
+        let data = try await send(request(url, method: "GET", headers: headers, timeout: 60), provider: provider)
+        guard let arr = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] else { throw AIError.badResponse(provider) }
+        return arr
     }
 
     /// multipart/form-data upload (for speech-to-text endpoints).
@@ -213,26 +306,19 @@ enum HTTP {
         add("Content-Type: application/octet-stream\r\n\r\n")
         body.append(try Data(contentsOf: fileURL))
         add("\r\n--\(boundary)--\r\n")
-        var req = URLRequest(url: url, timeoutInterval: 600)
-        req.httpMethod = "POST"
-        for (k, v) in headers { req.setValue(v, forHTTPHeaderField: k) }
+        var req = request(url, headers: headers, timeout: 600)
         req.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-        let (data, resp) = try await URLSession.shared.upload(for: req, from: body)
-        let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
-        guard (200..<300).contains(code) else { throw AIError.http(provider, code, String(data: data, encoding: .utf8) ?? "") }
+        let data = try await send(req, provider: provider, upload: body)
         guard let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw AIError.badResponse(provider) }
         return obj
     }
 
     static func download(_ url: URL, headers: [String: String], body: Any, provider: String, ext: String) async throws -> URL {
-        var req = URLRequest(url: url, timeoutInterval: 300)
-        req.httpMethod = "POST"
-        for (k, v) in headers { req.setValue(v, forHTTPHeaderField: k) }
+        var req = request(url, headers: headers, timeout: 300)
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = try JSONSerialization.data(withJSONObject: body)
-        let (data, resp) = try await URLSession.shared.data(for: req)
-        let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
-        guard (200..<300).contains(code) else { throw AIError.http(provider, code, String(data: data, encoding: .utf8) ?? "") }
+        let data = try await send(req, provider: provider)
+        guard !data.isEmpty else { throw AIError.badResponse(provider) }
         let out = GeneratedMedia.newURL(ext: ext)
         try data.write(to: out)
         return out
@@ -253,13 +339,13 @@ enum ModelLister {
                                              headers: ["x-goog-api-key": key], body: nil, provider: p.displayName)
             return (o["models"] as? [[String: Any]] ?? []).compactMap { ($0["name"] as? String)?.replacingOccurrences(of: "models/", with: "") }
         case .elevenLabs:
-            var req = URLRequest(url: URL(string: "\(baseURL)/v1/models")!)
-            req.setValue(key, forHTTPHeaderField: "xi-api-key")
-            let (data, _) = try await URLSession.shared.data(for: req)
-            let arr = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] ?? []
+            let arr = try await HTTP.jsonArray(URL(string: "\(baseURL)/v1/models")!, headers: ["xi-api-key": key], provider: p.displayName)
             return arr.compactMap { $0["model_id"] as? String } + ["scribe_v3", "scribe_v2"]
         case .googleTTS:
-            return try await GoogleTTSProvider(apiKey: key).voices().map(\.id)
+            let (_, o) = try await HTTP.json(URL(string: "https://texttospeech.googleapis.com/v1/voices")!, method: "GET",
+                                             headers: ["x-goog-api-key": key], body: nil, provider: p.displayName)
+            return (o["voices"] as? [[String: Any]] ?? []).compactMap { $0["name"] as? String }
+                .filter { $0.hasPrefix("bn") || $0.hasPrefix("en") }.sorted()
         case .openAI, .groq, .openAICompatible:
             var headers: [String: String] = [:]
             if !key.isEmpty { headers["Authorization"] = "Bearer \(key)" }
