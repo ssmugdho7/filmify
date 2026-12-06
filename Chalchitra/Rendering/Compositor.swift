@@ -44,8 +44,8 @@ final class LayerCompositor: NSObject, AVVideoCompositing {
                     frames[clipID] = CIImage(cvPixelBuffer: pb)
                 }
             }
-            let image = instruction.renderer.render(time: request.compositionTime.seconds, sources: frames)
-            ciContext.render(image, to: out, bounds: instruction.renderer.canvasRect,
+            let image = instruction.renderer.renderOutput(time: request.compositionTime.seconds, sources: frames)
+            ciContext.render(image, to: out, bounds: instruction.renderer.outputRect,
                              colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
             request.finish(withComposedVideoFrame: out)
         }

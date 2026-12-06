@@ -12,6 +12,12 @@ final class AppState: ObservableObject {
     @Published var errorMessage: String?
     @Published var activeSheet: Sheet?
     @Published var projectURL: URL?
+    /// Preview the project as it will look on a platform (reframed + safe zones). nil = project canvas.
+    @Published var previewPreset: PlatformPreset? { didSet { scheduleRebuild() } }
+    @Published var previewReframe: ReframeMode = .blurFill { didSet { scheduleRebuild() } }
+    @Published var showSafeZones = true
+    @Published var exports: [ExportedFile] = []
+    @Published var playingExport: ExportedFile?
 
     enum Sheet: String, Identifiable { case script, caption, voice, record, reels, music, export, settings; var id: String { rawValue } }
 
@@ -142,7 +148,11 @@ final class AppState: ObservableObject {
             try? await Task.sleep(nanoseconds: 150_000_000)
             guard let self, !Task.isCancelled else { return }
             do {
-                let built = try await CompositionBuilder.build(self.project, audioLevels: self.audioLevels)
+                let spec = self.previewPreset.map { p -> OutputSpec in
+                    let r = p.resolved(for: self.project)
+                    return OutputSpec(size: r.size, fps: self.project.fps, reframe: self.previewReframe)
+                }
+                let built = try await CompositionBuilder.build(self.project, audioLevels: self.audioLevels, output: spec)
                 guard !Task.isCancelled else { return }
                 let item = built.playerItem()
                 self.player.replaceCurrentItem(with: item)
@@ -193,9 +203,16 @@ final class AppState: ObservableObject {
 
     var downloadsURL: URL { FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0] }
 
-    func voiceProvider(forLanguage code: String) -> VoiceProvider {
-        if code.hasPrefix("bn"), let key = Keychain.get("googleTTS"), !key.isEmpty { return GoogleTTSProvider(apiKey: key) }
-        return SystemVoiceProvider()
-    }
+    var previewCanvasSize: CGSize { previewPreset?.resolved(for: project).size ?? project.aspect.size }
+
+    /// Plain text of all captions, for AI titles/hashtags.
+    var transcriptText: String { project.captions.map(\.text).joined(separator: " ") }
 }
 
+
+struct ExportedFile: Identifiable, Hashable {
+    var id = UUID()
+    var url: URL
+    var preset: PlatformPreset
+    var date = Date()
+}

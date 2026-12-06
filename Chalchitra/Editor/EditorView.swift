@@ -32,6 +32,7 @@ struct EditorView: View {
             }
             .environmentObject(state).environmentObject(l10n)
         }
+        .sheet(item: $state.playingExport) { ExportPlayerView(file: $0) }
         .alert("Error", isPresented: Binding(get: { state.errorMessage != nil }, set: { if !$0 { state.errorMessage = nil } })) {
             Button("OK") { state.errorMessage = nil }
         } message: { Text(state.errorMessage ?? "") }
@@ -69,6 +70,7 @@ struct ToolBar: View {
             Picker("", selection: $l10n.languageRaw) {
                 Text("English").tag("en"); Text("বাংলা").tag("bn")
             }.frame(width: 100)
+            Button { state.activeSheet = .settings } label: { Image(systemName: "key.fill") }.help(l10n.t("settings.ai"))
             Button { state.activeSheet = .export } label: { Label(l10n.t("tool.export"), systemImage: "square.and.arrow.up") }
                 .buttonStyle(.borderedProminent)
         }

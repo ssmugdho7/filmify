@@ -17,7 +17,7 @@ struct BuiltComposition {
 /// Turns a `Project` into an AVFoundation composition. Every media clip gets its own composition
 /// track so clips can overlap on different layers; drawing is done by `LayerCompositor`.
 enum CompositionBuilder {
-    static func build(_ project: Project, audioLevels: [UUID: AudioLevels] = [:]) async throws -> BuiltComposition {
+    static func build(_ project: Project, audioLevels: [UUID: AudioLevels] = [:], output: OutputSpec? = nil) async throws -> BuiltComposition {
         let comp = AVMutableComposition()
         let duration = CMTime(seconds: project.duration, preferredTimescale: 600)
         let mediaByID = Dictionary(uniqueKeysWithValues: project.media.map { ($0.id, $0) })
@@ -76,12 +76,12 @@ enum CompositionBuilder {
             }
         }
 
-        let renderer = FrameRenderer(project: project)
+        let renderer = FrameRenderer(project: project, output: output)
         renderer.audioLevels = audioLevels
         let vc = AVMutableVideoComposition()
         vc.customVideoCompositorClass = LayerCompositor.self
-        vc.renderSize = project.aspect.size
-        vc.frameDuration = CMTime(value: 1, timescale: CMTimeScale(project.fps))
+        vc.renderSize = renderer.output.size
+        vc.frameDuration = CMTime(value: 1, timescale: CMTimeScale(renderer.output.fps))
         vc.instructions = [LayerInstruction(timeRange: CMTimeRange(start: .zero, duration: duration),
                                             renderer: renderer, trackMap: trackMap, extraTrackIDs: extraIDs)]
         let mix = AVMutableAudioMix()

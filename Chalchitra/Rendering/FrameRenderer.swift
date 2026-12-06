@@ -13,13 +13,24 @@ final class FrameRenderer {
     private let lock = NSLock()
     var audioLevels: [UUID: AudioLevels] = [:]
 
-    init(project: Project) {
+    /// Final frame size and how the project canvas is fitted into it.
+    let output: OutputSpec
+
+    init(project: Project, output: OutputSpec? = nil) {
         self.project = project
         self.canvasSize = project.aspect.size
+        self.output = output ?? OutputSpec(size: project.aspect.size, fps: project.fps)
         self.mediaByID = Dictionary(uniqueKeysWithValues: project.media.map { ($0.id, $0) })
     }
 
     var canvasRect: CGRect { CGRect(origin: .zero, size: canvasSize) }
+    var outputRect: CGRect { CGRect(origin: .zero, size: output.size) }
+
+    /// Renders the frame in project space, then reframes it into the output size.
+    func renderOutput(time: Double, sources: [UUID: CIImage]) -> CIImage {
+        let frame = render(time: time, sources: sources)
+        return Reframer.reframe(frame, from: canvasSize, to: output.size, mode: output.reframe)
+    }
 
     /// - Parameters:
     ///   - time: timeline time in seconds

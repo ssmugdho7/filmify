@@ -8,13 +8,14 @@ struct PreviewPanel: View {
     var body: some View {
         VStack(spacing: 0) {
             GeometryReader { geo in
-                let canvas = state.project.aspect.size
+                let canvas = state.previewCanvasSize
                 let s = min(geo.size.width / canvas.width, geo.size.height / canvas.height)
                 let size = CGSize(width: canvas.width * s, height: canvas.height * s)
                 ZStack {
                     Color(nsColor: .underPageBackgroundColor)
                     PlayerLayerView(player: state.player)
                         .frame(width: size.width, height: size.height)
+                        .overlay { if state.showSafeZones, let p = state.previewPreset { SafeZoneOverlay(preset: p) } }
                         .gesture(moveGesture(canvasSize: size))
                         .onScrollWheel { delta in nudgeScale(delta) }
                 }
@@ -24,6 +25,16 @@ struct PreviewPanel: View {
                 Button { state.togglePlay() } label: { Image(systemName: state.isPlaying ? "pause.fill" : "play.fill") }
                 Text(timecode(state.playhead) + " / " + timecode(state.project.duration)).monospacedDigit().font(.caption)
                 Spacer()
+                Picker("", selection: $state.previewPreset) {
+                    Text("Canvas").tag(PlatformPreset?.none)
+                    ForEach(PlatformPreset.all.filter { $0.id != "master" }) { Text($0.name).tag(Optional($0)) }
+                }.frame(width: 170).help("Preview as platform")
+                if state.previewPreset != nil {
+                    Picker("", selection: $state.previewReframe) {
+                        ForEach(ReframeMode.allCases) { Text(L10n.shared.t($0.titleKey)).tag($0) }
+                    }.frame(width: 120)
+                    Toggle("Safe zones", isOn: $state.showSafeZones).toggleStyle(.checkbox)
+                }
                 Button("Fit") { setScale(1) }
                 Button("Fill") { fill() }
                 Button("Center") { state.updateSelected { $0.baseTransform.x = 0.5; $0.baseTransform.y = 0.5 } }
@@ -101,4 +112,22 @@ private struct ScrollWheelModifier: ViewModifier {
 
 extension View {
     func onScrollWheel(_ action: @escaping (CGFloat) -> Void) -> some View { modifier(ScrollWheelModifier(action: action)) }
+}
+
+/// Shades the areas a platform covers with its own buttons and captions.
+struct SafeZoneOverlay: View {
+    let preset: PlatformPreset
+    var body: some View {
+        GeometryReader { g in
+            VStack(spacing: 0) {
+                Rectangle().fill(Color.red.opacity(0.18)).frame(height: g.size.height * preset.safeTop)
+                Spacer(minLength: 0)
+                Rectangle().fill(Color.red.opacity(0.18)).frame(height: g.size.height * preset.safeBottom)
+            }
+            .overlay(Rectangle().stroke(Color.yellow.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [4]))
+                .padding(.horizontal, g.size.width * 0.05)
+                .padding(.top, g.size.height * preset.safeTop)
+                .padding(.bottom, g.size.height * preset.safeBottom))
+        }.allowsHitTesting(false)
+    }
 }

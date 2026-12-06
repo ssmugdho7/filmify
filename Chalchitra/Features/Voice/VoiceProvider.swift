@@ -29,8 +29,7 @@ final class SystemVoiceProvider: NSObject, VoiceProvider {
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = AVSpeechSynthesisVoice(identifier: voice.id)
         utterance.rate = Float(rate) * AVSpeechUtteranceDefaultSpeechRate
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent(UUID().uuidString).appendingPathExtension("caf")
+        let url = GeneratedMedia.newURL(ext: "caf")
 
         return try await withCheckedThrowingContinuation { cont in
             var file: AVAudioFile?
@@ -92,8 +91,7 @@ final class GoogleTTSProvider: VoiceProvider {
             throw NSError(domain: "Chalchitra", code: 2, userInfo: [NSLocalizedDescriptionKey:
                 "Google TTS failed: \(String(data: data, encoding: .utf8) ?? "")"])
         }
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent(UUID().uuidString).appendingPathExtension("wav")
+        let url = GeneratedMedia.newURL(ext: "wav")
         try audio.write(to: url)
         return url
     }

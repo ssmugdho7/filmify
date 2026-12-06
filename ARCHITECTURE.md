@@ -18,14 +18,21 @@ One renderer drives preview, video export and frame export:
 3. `FrameRenderer` composites with Core Image, bottom track first: media (aspect-fit), keyframed transform, green screen,
    color, transitions, cursor effects, then captions on top.
 
-Preview = `AVPlayer` + that composition. Export = `AVAssetExportSession` with the same composition at the chosen aspect.
+Every frame is drawn in project space and then reframed into the output size (`Reframer`: blur-fill, black bars or crop),
+so one project exports to any platform shape. Preview = `AVPlayer` + that composition (optionally "preview as" a platform with
+safe-zone guides). Export = `AVAssetReader` → `AVAssetWriter` with per-platform size, fps, codec and bitrate
+(`PlatformPresets.swift`), batch-exported into `~/Downloads/Chalchitra Exports/<project>/`, then played in-app or shared.
 Frame export = `AVAssetImageGenerator` at the playhead → PNG/JPG.
 
 ## Features
 - **Captions:** `WhisperTranscriber` (WhisperKit large-v3 turbo, word timestamps, VAD chunking) → `CaptionChunker` → cues.
   10 styles in `CaptionStyle.swift` (whole line, active-word highlight, word reveal, one-word pop). SRT export.
-- **Voice:** `VoiceProvider` protocol. `GoogleTTSProvider` (REST, bn-IN Wavenet + en-US Neural2) and `SystemVoiceProvider`
-  (AVSpeechSynthesizer, free). More providers (e.g. ElevenLabs with voice cloning) can be added behind the same protocol.
+- **AI providers (`Features/AI`):** `AIProviderStore` keeps per-provider base URL + model names (UserDefaults) and keys (Keychain),
+  and routes each job (voice / transcription / text) to a provider or to the free built-in engine. Three protocols:
+  `VoiceProvider`, `Transcriber`, `TextModel`. Implementations: ElevenLabs (TTS + Scribe), OpenAI-compatible (speech,
+  transcriptions with word timestamps, chat completions; also Groq/OpenRouter/Ollama), Claude Messages API, Gemini
+  generateContent, Google Cloud TTS, macOS voices, WhisperKit. Adding a provider = one enum case + one struct.
+  `AIWriter` holds the prompts for scripts, caption translation and titles/hashtags.
 - **Script to Video:** splits the script into scenes (paragraphs, or sentences ending in . ! ? ।), voices each scene,
   lays out visuals (user media with Ken Burns, else color backgrounds), and times captions from the known text.
 - **Screen Record:** ScreenCaptureKit → AVAssetWriter (30/60 fps, system audio), mic via AVAudioRecorder, cursor samples

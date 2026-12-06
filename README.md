@@ -5,14 +5,17 @@ A native macOS video maker for YouTube, Facebook Reels, tutorials and ads. Bangl
 | Feature | Where it lives |
 |---|---|
 | Script to Video (auto voice-over, scenes, captions) | `Features/ScriptToVideo` |
-| Auto Caption, 10 styles, Bangla + English, SRT export | `Features/Captions` (Whisper, on-device) |
-| AI Voice (text to voice-over) | `Features/Voice` (Google Cloud TTS for Bangla, macOS voices for English) |
+| Auto Caption, 10 styles, Bangla + English, SRT export, AI translate | `Features/Captions` (on-device Whisper free; ElevenLabs Scribe, OpenAI, Groq with your key) |
+| AI writing: scripts from a topic, caption translation, titles + hashtags | `Features/AI` (Claude, ChatGPT, Gemini, Groq, OpenRouter, Ollama…) |
+| AI Voice (text to voice-over) | `Features/Voice`, `Features/AI` (macOS voices free; ElevenLabs, OpenAI, Google TTS or any OpenAI-compatible server with your key) |
 | Screen Record with cursor highlight, click ripple/pulse, spotlight, auto-zoom | `Features/ScreenRecord` (ScreenCaptureKit) |
 | Draggable text animations | `Rendering/TextRasterizer.swift`, `Editor/PreviewPanel.swift` |
 | Reels templates + sound effects | `Features/Templates` (SFX are generated in code, royalty-free) |
 | Music video (image + audio visualizer) | `Features/Music` |
 | Shapes, green screen, 3D carousel, color filters, transitions | `Features/Effects` |
-| Export video 16:9 / 9:16 / 1:1 / 4:5, export frame PNG/JPG | `Rendering/Exporter.swift` |
+| Export for 16 platform presets (YouTube, Shorts, Reels, TikTok, WhatsApp…), batch export, blur/black-bar/crop reframing, in-app player and share | `Rendering/PlatformPresets.swift`, `Rendering/Exporter.swift` |
+| Preview as any platform with safe-zone guides | `Editor/PreviewPanel.swift` |
+| Export frame PNG/JPG | `Rendering/Exporter.swift` |
 
 ## Build
 
@@ -28,7 +31,24 @@ xcodebuild -project Chalchitra.xcodeproj -scheme Chalchitra -configuration Debug
 First launch: macOS will ask for Screen Recording and Microphone permission when you use the recorder.
 The first Auto Caption run downloads the Whisper model (about 600 MB) and then works offline.
 
-For natural Bangla voices, add a Google Cloud Text-to-Speech API key in Settings (stored in the Keychain).
+## Bring your own AI keys
+
+Everything works free out of the box (Mac voices, on-device Whisper). For more, open **Settings › AI Providers**
+(key icon in the toolbar), paste a key, press **Test key**, and choose which provider handles Voice, Captions and Writing.
+
+| Provider | Voice | Captions | Writing |
+|---|---|---|---|
+| ElevenLabs | ✓ (eleven_v4, Bangla + cloned voices) | ✓ (Scribe) | |
+| OpenAI (ChatGPT) | ✓ | ✓ | ✓ |
+| Anthropic (Claude) | | | ✓ |
+| Google Gemini | | | ✓ |
+| Google Cloud TTS | ✓ (bn-IN Wavenet) | | |
+| Groq | | ✓ | ✓ |
+| Custom OpenAI-compatible (OpenRouter, DeepSeek, Ollama, LM Studio…) | ✓ | ✓ | ✓ |
+
+Keys are stored in the macOS Keychain. Model names are editable and **Fetch available models** lists what your key can use,
+so new models work without an app update. Note: OpenAI has announced `gpt-4o-mini-tts` shuts down on 6 Jan 2027; pick a newer
+speech model in Settings when one is available on `/audio/speech`.
 
 ## Keyboard
 
