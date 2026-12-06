@@ -17,15 +17,32 @@ final class WhisperTranscriber: Transcriber {
     private var pipe: WhisperKit?
     let modelName: String
 
-    init(modelName: String = "openai_whisper-large-v3-v20240930_turbo") {
+    /// Large-v3 Turbo, quantized to about 630 MB: good Bangla and English, fast on Apple silicon.
+    static let defaultModel = "openai_whisper-large-v3-v20240930_turbo_632MB"
+
+    init(modelName: String = WhisperTranscriber.defaultModel) {
         self.modelName = modelName
+    }
+
+    /// Models are kept in Application Support rather than the default ~/Documents/huggingface.
+    static var modelFolder: URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let dir = base.appendingPathComponent("Chalchitra Studio/Models", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
     }
 
     private func loadPipe() async throws -> WhisperKit {
         if let pipe { return pipe }
-        let p = try await WhisperKit(WhisperKitConfig(model: modelName))
-        pipe = p
-        return p
+        do {
+            let p = try await WhisperKit(WhisperKitConfig(model: modelName, downloadBase: Self.modelFolder))
+            pipe = p
+            return p
+        } catch {
+            throw NSError(domain: "Chalchitra", code: 70, userInfo: [NSLocalizedDescriptionKey:
+                "Could not load the on-device caption model (\(modelName)). The first run needs an internet connection " +
+                "to download it (about 630 MB). Details: \(error.localizedDescription)"])
+        }
     }
 
     func transcribeWords(audioURL: URL, language: CaptionLanguage,

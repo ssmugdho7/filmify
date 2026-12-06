@@ -35,9 +35,14 @@ final class SystemVoiceProvider: NSObject, VoiceProvider {
             var file: AVAudioFile?
             var finished = false
             synth.write(utterance) { buffer in
-                guard let pcm = buffer as? AVAudioPCMBuffer else { return }
+                guard !finished, let pcm = buffer as? AVAudioPCMBuffer else { return }
                 if pcm.frameLength == 0 {
-                    if !finished { finished = true; cont.resume(returning: url) }
+                    finished = true
+                    // Close the file before handing it on, so its header and length are complete.
+                    let wrote = file != nil
+                    file = nil
+                    if wrote { cont.resume(returning: url) }
+                    else { cont.resume(throwing: VoiceError.noAudio(voice.name)) }
                     return
                 }
                 do {
@@ -48,9 +53,22 @@ final class SystemVoiceProvider: NSObject, VoiceProvider {
                     }
                     try file?.write(from: pcm)
                 } catch {
-                    if !finished { finished = true; cont.resume(throwing: error) }
+                    finished = true
+                    file = nil
+                    cont.resume(throwing: error)
                 }
             }
+        }
+    }
+}
+
+enum VoiceError: LocalizedError {
+    case noAudio(String)
+    var errorDescription: String? {
+        switch self {
+        case .noAudio(let name):
+            return "The voice \"\(name)\" produced no audio. It may not be installed: add it in System Settings › " +
+                "Accessibility › Spoken Content › System Voice › Manage Voices, or pick another voice."
         }
     }
 }

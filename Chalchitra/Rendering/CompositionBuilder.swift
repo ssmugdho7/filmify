@@ -22,6 +22,7 @@ enum CompositionBuilder {
         let duration = CMTime(seconds: project.duration, preferredTimescale: 600)
         let mediaByID = Dictionary(uniqueKeysWithValues: project.media.map { ($0.id, $0) })
         var trackMap: [UUID: CMPersistentTrackID] = [:]
+        var orientations: [UUID: CGImagePropertyOrientation] = [:]
         var audioParams: [AVMutableAudioMixInputParameters] = []
 
         // Background "carrier" track so the compositor runs even when there is no video media.
@@ -53,8 +54,10 @@ enum CompositionBuilder {
                    let ct = comp.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid) {
                     try ct.insertTimeRange(srcRange, of: v, at: at)
                     if clip.speed != 1 { ct.scaleTimeRange(CMTimeRange(start: at, duration: srcRange.duration), toDuration: target) }
-                    ct.preferredTransform = try await v.load(.preferredTransform)
+                    let transform = try await v.load(.preferredTransform)
+                    ct.preferredTransform = transform
                     trackMap[clip.id] = ct.trackID
+                    orientations[clip.id] = CGImagePropertyOrientation(videoTransform: transform)
                 }
                 if !track.isMuted, let a = try await asset.loadTracks(withMediaType: .audio).first,
                    let ct = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
@@ -83,7 +86,8 @@ enum CompositionBuilder {
         vc.renderSize = renderer.output.size
         vc.frameDuration = CMTime(value: 1, timescale: CMTimeScale(renderer.output.fps))
         vc.instructions = [LayerInstruction(timeRange: CMTimeRange(start: .zero, duration: duration),
-                                            renderer: renderer, trackMap: trackMap, extraTrackIDs: extraIDs)]
+                                            renderer: renderer, trackMap: trackMap,
+                                            orientations: orientations, extraTrackIDs: extraIDs)]
         let mix = AVMutableAudioMix()
         mix.inputParameters = audioParams
         return BuiltComposition(composition: comp, videoComposition: vc, audioMix: mix, renderer: renderer)
@@ -119,5 +123,19 @@ enum BlankVideo {
         input.markAsFinished()
         await writer.finishWriting()
         return AVURLAsset(url: url)
+    }
+}
+
+extension CGImagePropertyOrientation {
+    /// Phone videos are stored sideways with a rotation in `preferredTransform`; the custom compositor
+    /// receives the raw (unrotated) frames, so the rotation has to be applied when drawing.
+    init(videoTransform t: CGAffineTransform) {
+        switch (t.a.rounded(), t.b.rounded(), t.c.rounded(), t.d.rounded()) {
+        case (0, 1, -1, 0): self = .right          // portrait (rotated 90° clockwise)
+        case (0, -1, 1, 0): self = .left           // portrait upside down
+        case (-1, 0, 0, -1): self = .down          // landscape, rotated 180°
+        case (-1, 0, 0, 1): self = .upMirrored
+        default: self = .up
+        }
     }
 }

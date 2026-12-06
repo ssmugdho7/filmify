@@ -113,7 +113,7 @@ enum Fixtures {
     /// An H.264 movie whose frame i is filled with a gray level of (i % 30) * 8, so the source frame
     /// shown at any moment can be read back from a pixel. Optional green background with a red square.
     static func numberedVideo(_ name: String, seconds: Double, fps: Int = 30, size: CGSize = CGSize(width: 320, height: 240),
-                              greenScreen: Bool = false) async throws -> URL {
+                              greenScreen: Bool = false, portraitPhone: Bool = false) async throws -> URL {
         let url = try folder("media").appendingPathComponent("\(name).mov")
         try? FileManager.default.removeItem(at: url)
         let writer = try AVAssetWriter(outputURL: url, fileType: .mov)
@@ -122,6 +122,7 @@ enum Fixtures {
         let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
             kCVPixelBufferWidthKey as String: Int(size.width), kCVPixelBufferHeightKey as String: Int(size.height)])
+        if portraitPhone { input.transform = CGAffineTransform(rotationAngle: .pi / 2) }   // like an iPhone held upright
         writer.add(input)
         writer.startWriting()
         writer.startSession(atSourceTime: .zero)

@@ -9,11 +9,14 @@ final class LayerInstruction: NSObject, AVVideoCompositionInstructionProtocol {
     let passthroughTrackID = kCMPersistentTrackID_Invalid
     let renderer: FrameRenderer
     let trackMap: [UUID: CMPersistentTrackID]
+    let orientations: [UUID: CGImagePropertyOrientation]
 
-    init(timeRange: CMTimeRange, renderer: FrameRenderer, trackMap: [UUID: CMPersistentTrackID], extraTrackIDs: [CMPersistentTrackID]) {
+    init(timeRange: CMTimeRange, renderer: FrameRenderer, trackMap: [UUID: CMPersistentTrackID],
+         orientations: [UUID: CGImagePropertyOrientation] = [:], extraTrackIDs: [CMPersistentTrackID]) {
         self.timeRange = timeRange
         self.renderer = renderer
         self.trackMap = trackMap
+        self.orientations = orientations
         self.requiredSourceTrackIDs = (Array(trackMap.values) + extraTrackIDs).map { NSNumber(value: $0) }
     }
 }
@@ -41,7 +44,9 @@ final class LayerCompositor: NSObject, AVVideoCompositing {
             var frames: [UUID: CIImage] = [:]
             for (clipID, trackID) in instruction.trackMap {
                 if let pb = request.sourceFrame(byTrackID: trackID) {
-                    frames[clipID] = CIImage(cvPixelBuffer: pb)
+                    var frame = CIImage(cvPixelBuffer: pb)
+                    if let o = instruction.orientations[clipID], o != .up { frame = frame.oriented(o) }
+                    frames[clipID] = frame
                 }
             }
             let image = instruction.renderer.renderOutput(time: request.compositionTime.seconds, sources: frames)

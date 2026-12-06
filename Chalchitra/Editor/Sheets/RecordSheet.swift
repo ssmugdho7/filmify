@@ -13,6 +13,7 @@ struct RecordSheet: View {
     @State private var fps = 30
     @State private var mic = true
     @State private var system = true
+    @State private var permissionError: String?
 
     var body: some View {
         SheetFrame(title: l10n.t("tool.record"), primary: l10n.t("record.start"), primaryAction: start) {
@@ -34,13 +35,21 @@ struct RecordSheet: View {
             Toggle(l10n.t("record.system"), isOn: $system)
             Text("Clicks and cursor movement are saved so you can add highlight, ripple, spotlight and auto-zoom afterwards.")
                 .font(.caption).foregroundStyle(.secondary)
+            if let permissionError {
+                VStack(alignment: .leading, spacing: 6) {
+                    Label(permissionError, systemImage: "lock.shield").font(.callout).foregroundStyle(.orange)
+                    Button("Open Privacy Settings") { ScreenRecorder.openScreenRecordingSettings() }
+                }
+            }
         }
         .task {
             do {
                 try await recorder.refreshSources()
                 displayID = recorder.displays.first?.displayID
                 windowID = recorder.windows.first?.windowID
-            } catch { state.errorMessage = "Allow Screen Recording in System Settings › Privacy & Security, then reopen." }
+            } catch {
+                permissionError = error.localizedDescription
+            }
         }
     }
 
@@ -48,7 +57,10 @@ struct RecordSheet: View {
         let target: ScreenRecorder.Target
         if useWindow, let w = recorder.windows.first(where: { $0.windowID == windowID }) { target = .window(w) }
         else if let d = recorder.displays.first(where: { $0.displayID == displayID }) { target = .display(d) }
-        else { return }
+        else {
+            state.errorMessage = permissionError ?? ScreenRecorder.RecorderError.nothingToRecord.localizedDescription
+            return
+        }
         recorder.fps = fps; recorder.recordMic = mic; recorder.recordSystemAudio = system
         let rec = recorder
         let dir = (try? FileManager.default.url(for: .moviesDirectory, in: .userDomainMask, appropriateFor: nil, create: true))
@@ -56,8 +68,12 @@ struct RecordSheet: View {
         Task { @MainActor in
             do {
                 try await rec.start(target: target, outputDir: dir)
+                dismiss()
                 StopBar.show(recorder: rec) { result in
-                    Task { await state.addRecording(result) }
+                    switch result {
+                    case .success(let r): Task { await state.addRecording(r) }
+                    case .failure(let e): state.errorMessage = e.localizedDescription
+                    }
                 }
             } catch { state.errorMessage = error.localizedDescription }
         }
@@ -69,7 +85,7 @@ struct RecordSheet: View {
 enum StopBar {
     private static var panel: NSPanel?
 
-    static func show(recorder: ScreenRecorder, onFinish: @escaping (ScreenRecorder.Result) -> Void) {
+    static func show(recorder: ScreenRecorder, onFinish: @escaping (Result<ScreenRecorder.Result, Error>) -> Void) {
         let p = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 200, height: 44),
                         styleMask: [.nonactivatingPanel, .hudWindow, .utilityWindow], backing: .buffered, defer: false)
         p.level = .floating
@@ -77,7 +93,7 @@ enum StopBar {
         p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         p.contentView = NSHostingView(rootView: StopBarView(recorder: recorder) {
             Task { @MainActor in
-                if let r = try? await recorder.stop() { onFinish(r) }
+                do { onFinish(.success(try await recorder.stop())) } catch { onFinish(.failure(error)) }
                 panel?.close(); panel = nil
             }
         })

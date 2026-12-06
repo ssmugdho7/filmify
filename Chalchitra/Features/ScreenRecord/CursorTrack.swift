@@ -49,29 +49,45 @@ enum CursorFXRenderer {
         if fx.highlight != .none, let pos = track.position(at: t) {
             let c = px(pos)
             let color = CIColor(cgColor: fx.highlightColor.cgColor)
-            let ring = CIFilter(name: "CIRadialGradient", parameters: [
-                "inputCenter": CIVector(cgPoint: c),
-                "inputRadius0": fx.highlight == .glow ? 0 : r * 0.8, "inputRadius1": r * 1.4,
-                "inputColor0": color, "inputColor1": CIColor(red: 0, green: 0, blue: 0, alpha: 0),
-            ])!.outputImage!.cropped(to: CGRect(x: c.x - r * 2, y: c.y - r * 2, width: r * 4, height: r * 4))
-            out = ring.composited(over: out)
+            let mark = fx.highlight == .glow
+                ? disc(center: c, radius: r * 1.4, color: color)               // soft filled glow
+                : ring(center: c, inner: r * 0.8, outer: r * 1.4, color: color) // ring, cursor stays visible
+            out = mark.composited(over: out)
         }
         if fx.click == .ripple || fx.click == .pulse {
             for click in track.clicks where t >= click.t && t < click.t + 0.6 {
                 let p = (t - click.t) / 0.6
                 let c = px(CGPoint(x: click.x, y: click.y))
                 let radius = fx.click == .ripple ? r * (1 + 3 * p) : r * (1.5 + 0.5 * sin(p * .pi * 4))
-                let alpha = 1 - p
-                let g = CIFilter(name: "CIRadialGradient", parameters: [
-                    "inputCenter": CIVector(cgPoint: c), "inputRadius0": radius * 0.85, "inputRadius1": radius,
-                    "inputColor0": CIColor(red: 1, green: 1, blue: 1, alpha: 0),
-                    "inputColor1": CIColor(red: 1, green: 1, blue: 1, alpha: alpha),
-                ])!.outputImage!.cropped(to: CGRect(x: c.x - radius, y: c.y - radius, width: radius * 2, height: radius * 2))
-                out = g.composited(over: out)
+                let white = CIColor(red: 1, green: 1, blue: 1, alpha: 1 - p)
+                out = ring(center: c, inner: radius * 0.8, outer: radius, color: white).composited(over: out)
             }
         }
         if fx.autoZoom { out = autoZoom(out, fx: fx, track: track, t: t) }
         return out.cropped(to: e)
+    }
+
+    /// A soft-edged ring: transparent inside and outside, `color` between `inner` and `outer`.
+    static func ring(center c: CGPoint, inner: Double, outer: Double, color: CIColor) -> CIImage {
+        let mid = (inner + outer) / 2
+        let clear = CIColor(red: color.red, green: color.green, blue: color.blue, alpha: 0)
+        let rise = CIFilter(name: "CIRadialGradient", parameters: [
+            "inputCenter": CIVector(cgPoint: c), "inputRadius0": inner, "inputRadius1": mid,
+            "inputColor0": clear, "inputColor1": color])!.outputImage!
+        let fall = CIFilter(name: "CIRadialGradient", parameters: [
+            "inputCenter": CIVector(cgPoint: c), "inputRadius0": mid, "inputRadius1": outer,
+            "inputColor0": CIColor(red: 1, green: 1, blue: 1, alpha: 1), "inputColor1": CIColor(red: 1, green: 1, blue: 1, alpha: 0)])!.outputImage!
+        let box = CGRect(x: c.x - outer, y: c.y - outer, width: outer * 2, height: outer * 2)
+        // Keep the rising edge only where the falling mask is opaque.
+        return rise.applyingFilter("CISourceInCompositing", parameters: [kCIInputBackgroundImageKey: fall]).cropped(to: box)
+    }
+
+    /// A filled disc that fades out at the edge.
+    static func disc(center c: CGPoint, radius: Double, color: CIColor) -> CIImage {
+        CIFilter(name: "CIRadialGradient", parameters: [
+            "inputCenter": CIVector(cgPoint: c), "inputRadius0": radius * 0.3, "inputRadius1": radius,
+            "inputColor0": color, "inputColor1": CIColor(red: color.red, green: color.green, blue: color.blue, alpha: 0)])!
+            .outputImage!.cropped(to: CGRect(x: c.x - radius, y: c.y - radius, width: radius * 2, height: radius * 2))
     }
 
     /// Zooms toward recent clicks: ease in over 0.4s, hold 1.2s while following the cursor, ease out over 0.5s.

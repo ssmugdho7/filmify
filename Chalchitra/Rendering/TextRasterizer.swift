@@ -38,7 +38,13 @@ enum TextRasterizer {
     static func image(_ str: NSAttributedString, box: RGBA?, maxWidth: Double, cornerRadius: Double = 16) -> CIImage {
         let bounds = str.boundingRect(with: NSSize(width: maxWidth, height: 10_000),
                                       options: [.usesLineFragmentOrigin, .usesFontLeading])
-        let pad: CGFloat = box == nil ? 12 : 28
+        var maxStroke: CGFloat = 0
+        str.enumerateAttribute(.strokeWidth, in: NSRange(location: 0, length: str.length)) { v, range, _ in
+            guard let w = (v as? NSNumber)?.doubleValue,
+                  let f = str.attribute(.font, at: range.location, effectiveRange: nil) as? NSFont else { return }
+            maxStroke = max(maxStroke, abs(w) / 100 * f.pointSize)
+        }
+        let pad: CGFloat = (box == nil ? 12 : 28) + maxStroke
         let size = CGSize(width: ceil(bounds.width + pad * 2), height: ceil(bounds.height + pad * 2))
         guard size.width > 1, size.height > 1,
               let ctx = CGContext(data: nil, width: Int(size.width), height: Int(size.height), bitsPerComponent: 8,
@@ -51,11 +57,45 @@ enum TextRasterizer {
             box.nsColor.setFill()
             NSBezierPath(roundedRect: CGRect(origin: .zero, size: size), xRadius: cornerRadius, yRadius: cornerRadius).fill()
         }
-        str.draw(with: CGRect(x: pad, y: pad, width: bounds.width, height: bounds.height),
-                 options: [.usesLineFragmentOrigin, .usesFontLeading])
+        let rect = CGRect(x: pad, y: pad, width: bounds.width, height: bounds.height)
+        let (strokePass, fillPass) = outlinePasses(str)
+        if let strokePass {
+            // Outline first, fill on top, so thick outlines never eat into the letters,
+            // and round joins so sharp corners (M, V, A) don't grow spikes.
+            ctx.setLineJoin(.round); ctx.setLineCap(.round)
+            strokePass.draw(with: rect, options: [.usesLineFragmentOrigin, .usesFontLeading])
+        }
+        fillPass.draw(with: rect, options: [.usesLineFragmentOrigin, .usesFontLeading])
         NSGraphicsContext.restoreGraphicsState()
         guard let cg = ctx.makeImage() else { return .empty() }
         return CIImage(cgImage: cg)
+    }
+}
+
+extension TextRasterizer {
+    /// Splits text with an outline into an outline-only pass (twice the width, so the half outside
+    /// the glyph has the requested thickness) and a fill pass without outline. Text without an
+    /// outline returns (nil, original).
+    static func outlinePasses(_ str: NSAttributedString) -> (NSAttributedString?, NSAttributedString) {
+        let all = NSRange(location: 0, length: str.length)
+        var hasStroke = false
+        str.enumerateAttribute(.strokeWidth, in: all) { v, _, _ in
+            if let w = (v as? NSNumber)?.doubleValue, w != 0 { hasStroke = true }
+        }
+        guard hasStroke else { return (nil, str) }
+        let stroke = NSMutableAttributedString(attributedString: str)
+        let fill = NSMutableAttributedString(attributedString: str)
+        str.enumerateAttribute(.strokeWidth, in: all) { v, range, _ in
+            guard let w = (v as? NSNumber)?.doubleValue, w != 0 else {
+                stroke.addAttribute(.foregroundColor, value: NSColor.clear, range: range)   // no outline here
+                return
+            }
+            stroke.addAttribute(.strokeWidth, value: abs(w) * 2, range: range)          // positive = outline only
+            fill.removeAttribute(.strokeWidth, range: range)
+            fill.removeAttribute(.strokeColor, range: range)
+            fill.removeAttribute(.shadow, range: range)                                  // the outline casts it
+        }
+        return (stroke, fill)
     }
 }
 

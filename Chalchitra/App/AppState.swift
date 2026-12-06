@@ -186,9 +186,27 @@ final class AppState: ObservableObject {
 
     func open(_ url: URL) {
         do {
-            project = try JSONDecoder().decode(Project.self, from: Data(contentsOf: url))
+            let loaded = try JSONDecoder().decode(Project.self, from: Data(contentsOf: url))
+            audioLevels = [:]
+            project = loaded
             projectURL = url; undoStack.removeAll(); redoStack.removeAll()
+            Task { await analyzeVisualizerAudio() }
         } catch { errorMessage = error.localizedDescription }
+    }
+
+    /// Audio levels for music visualizers are not saved in the project file; rebuild them after opening.
+    func analyzeVisualizerAudio() async {
+        let ids = Set(project.tracks.flatMap(\.clips).compactMap { clip -> UUID? in
+            if case .visualizer(let v) = clip.content { return v.audioID }
+            return nil
+        })
+        var changed = false
+        for item in project.media where ids.contains(item.id) && audioLevels[item.id] == nil {
+            if let levels = try? await AudioLevels.analyze(url: item.url, fps: Double(project.fps)) {
+                audioLevels[item.id] = levels; changed = true
+            }
+        }
+        if changed { scheduleRebuild() }
     }
 
     // MARK: - Long tasks

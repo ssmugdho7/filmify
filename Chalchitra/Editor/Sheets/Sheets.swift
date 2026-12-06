@@ -85,15 +85,7 @@ struct MusicVideoSheet: View {
             let dur = try await AVURLAsset(url: audioURL).load(.duration).seconds
             let levels = try await AudioLevels.analyze(url: audioURL)
             await MainActor.run {
-                var p = Project(); p.aspect = aspect; p.name = audioURL.deletingPathExtension().lastPathComponent
-                let img = MediaItem(url: imageURL, kind: .image, duration: dur)
-                let aud = MediaItem(url: audioURL, kind: .audio, duration: dur)
-                p.media = [img, aud]
-                var bg = Clip(content: .media(img.id), start: 0, duration: dur)
-                bg.keyframes = [Keyframe(time: 0, transform: Transform(scale: 1)), Keyframe(time: dur, transform: Transform(scale: 1.15), easing: .linear)]
-                p.tracks[0].clips = [bg]
-                p.tracks[1].clips = [Clip(content: .visualizer(VisualizerLayer(audioID: aud.id, style: style)), start: 0, duration: dur)]
-                p.tracks[2].clips = [Clip(content: .media(aud.id), start: 0, duration: dur, fadeIn: 1, fadeOut: 2)]
+                let (p, aud) = MusicVideo.project(image: imageURL, audio: audioURL, duration: dur, style: style, aspect: aspect)
                 state.audioLevels[aud.id] = levels
                 state.edit { $0 = p }
             }
@@ -101,3 +93,20 @@ struct MusicVideoSheet: View {
     }
 }
 
+
+enum MusicVideo {
+    /// Photo with a slow zoom, an audio visualizer on top, and the song with fades.
+    static func project(image imageURL: URL, audio audioURL: URL, duration dur: Double,
+                        style: VisualizerLayer.Style, aspect: AspectPreset) -> (Project, MediaItem) {
+        var p = Project(); p.aspect = aspect; p.name = audioURL.deletingPathExtension().lastPathComponent
+        let img = MediaItem(url: imageURL, kind: .image, duration: dur)
+        let aud = MediaItem(url: audioURL, kind: .audio, duration: dur)
+        p.media = [img, aud]
+        var bg = Clip(content: .media(img.id), start: 0, duration: dur)
+        bg.keyframes = [Keyframe(time: 0, transform: Transform(scale: 1)), Keyframe(time: dur, transform: Transform(scale: 1.15), easing: .linear)]
+        p.tracks[0].clips = [bg]
+        p.tracks[1].clips = [Clip(content: .visualizer(VisualizerLayer(audioID: aud.id, style: style)), start: 0, duration: dur)]
+        p.tracks[2].clips = [Clip(content: .media(aud.id), start: 0, duration: dur, fadeIn: 1, fadeOut: 2)]
+        return (p, aud)
+    }
+}

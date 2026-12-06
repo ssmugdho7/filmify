@@ -33,13 +33,49 @@ final class ScreenRecorder: NSObject, ObservableObject {
 
     struct Result { var videoURL: URL; var micURL: URL?; var cursor: CursorTrack }
 
+    enum RecorderError: LocalizedError {
+        case screenPermission, micPermission, nothingToRecord, notRecording
+        var errorDescription: String? {
+            switch self {
+            case .screenPermission:
+                return "Chalchitra Studio needs permission to record the screen. Open System Settings › Privacy & Security › " +
+                    "Screen & System Audio Recording, turn on Chalchitra Studio, then quit and reopen the app."
+            case .micPermission:
+                return "Microphone access is off. Turn on Chalchitra Studio in System Settings › Privacy & Security › " +
+                    "Microphone, or record without the microphone."
+            case .nothingToRecord:
+                return "No display or window is available to record. If you just allowed screen recording, quit and reopen Chalchitra Studio."
+            case .notRecording:
+                return "The recording did not start, so there is nothing to save."
+            }
+        }
+    }
+
+    /// Opens System Settings at the Screen Recording page.
+    static func openScreenRecordingSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
     func refreshSources() async throws {
-        let content = try await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)
+        // Ask macOS first: without permission ScreenCaptureKit fails with an unhelpful error.
+        if !CGPreflightScreenCaptureAccess() {
+            _ = CGRequestScreenCaptureAccess()     // shows the system prompt once
+            throw RecorderError.screenPermission
+        }
+        let content: SCShareableContent
+        do { content = try await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true) }
+        catch { throw RecorderError.screenPermission }
         displays = content.displays
         windows = content.windows.filter { ($0.title?.isEmpty == false) && $0.owningApplication?.bundleIdentifier != Bundle.main.bundleIdentifier }
     }
 
     func start(target: Target, outputDir: URL) async throws {
+        if recordMic {
+            let allowed = await AVCaptureDevice.requestAccess(for: .audio)
+            if !allowed { throw RecorderError.micPermission }
+        }
         let content = try await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)
         // Exclude our own app so the floating stop bar never appears in the recording.
         let ownApps = content.applications.filter { $0.bundleIdentifier == Bundle.main.bundleIdentifier }
@@ -82,9 +118,16 @@ final class ScreenRecorder: NSObject, ObservableObject {
         let stream = SCStream(filter: filter, configuration: config, delegate: nil)
         try stream.addStreamOutput(self, type: .screen, sampleHandlerQueue: sampleQueue)
         if recordSystemAudio { try stream.addStreamOutput(self, type: .audio, sampleHandlerQueue: sampleQueue) }
-        try await stream.startCapture()
+        do {
+            try await stream.startCapture()
+        } catch {
+            writer.cancelWriting(); self.writer = nil
+            try? FileManager.default.removeItem(at: url)
+            throw CGPreflightScreenCaptureAccess() ? error : RecorderError.screenPermission
+        }
         self.stream = stream
 
+        micRecorder = nil
         if recordMic {
             let micURL = outputDir.appendingPathComponent(url.deletingPathExtension().lastPathComponent + "-mic.m4a")
             micRecorder = try AVAudioRecorder(url: micURL, settings: [
@@ -101,9 +144,14 @@ final class ScreenRecorder: NSObject, ObservableObject {
         try await stream?.stopCapture()
         micRecorder?.stop()
         videoInput?.markAsFinished(); audioInput?.markAsFinished()
-        await writer?.finishWriting()
         isRecording = false
-        guard let url = writer?.outputURL else { throw NSError(domain: "Chalchitra", code: 30) }
+        guard let writer, sessionStarted else {
+            self.writer?.cancelWriting()
+            throw RecorderError.notRecording
+        }
+        await writer.finishWriting()
+        if writer.status != .completed { throw writer.error ?? RecorderError.notRecording }
+        let url = writer.outputURL
         return Result(videoURL: url, micURL: micRecorder?.url, cursor: cursor)
     }
 
