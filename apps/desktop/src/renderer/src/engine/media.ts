@@ -15,6 +15,53 @@ export async function loadImage(url: string): Promise<ImageBitmap> {
   return createImageBitmap(blob, { imageOrientation: 'from-image' })
 }
 
+/** An animated GIF, WebP or APNG, decoded to frames: `at(t)` gives the frame at t seconds (looping). */
+export class AnimatedPicture {
+  readonly total: number
+  constructor(readonly frames: ImageBitmap[], readonly starts: number[], total: number) { this.total = Math.max(total, 0.01) }
+  at(t: number): ImageBitmap {
+    const u = ((t % this.total) + this.total) % this.total
+    let i = 0
+    while (i + 1 < this.starts.length && this.starts[i + 1] <= u) i++
+    return this.frames[i]
+  }
+  close(): void { for (const f of this.frames) f.close() }
+}
+export type Picture = ImageBitmap | AnimatedPicture
+export const pictureAt = (p: Picture, t: number): ImageBitmap => (p instanceof AnimatedPicture ? p.at(t) : p)
+
+const ANIMATABLE: Record<string, string> = { gif: 'image/gif', webp: 'image/webp', png: 'image/png', apng: 'image/apng' }
+type Decoder = { tracks: { ready: Promise<void>; selectedTrack: { animated: boolean; frameCount: number } | null }; decode(o: { frameIndex: number }): Promise<{ image: VideoFrame }>; close(): void }
+
+/** Stills load as one bitmap; GIF/WebP/APNG with more than one frame load every frame (up to 600). */
+export async function loadPicture(url: string): Promise<Picture> {
+  const ext = decodeURIComponent(url).split('.').pop()?.toLowerCase() ?? ''
+  const type = ANIMATABLE[ext]
+  const Ctor = (globalThis as unknown as { ImageDecoder?: new (o: { data: ArrayBuffer; type: string }) => Decoder }).ImageDecoder
+  if (!type || !Ctor) return loadImage(url)
+  const data = await (await fetch(url)).arrayBuffer()
+  let dec: Decoder | null = null
+  try {
+    dec = new Ctor({ data, type: type === 'image/apng' ? 'image/png' : type })
+    await dec.tracks.ready
+    const track = dec.tracks.selectedTrack
+    if (!track?.animated || track.frameCount < 2) throw new Error('still')
+    const frames: ImageBitmap[] = [], starts: number[] = []
+    let t = 0
+    for (let i = 0; i < Math.min(track.frameCount, 600); i++) {
+      const { image } = await dec.decode({ frameIndex: i })
+      starts.push(t)
+      // Frames with no delay are shown for 0.1 s, as browsers do.
+      t += image.duration && image.duration > 10_000 ? image.duration / 1e6 : 0.1
+      frames.push(await createImageBitmap(image))
+      image.close()
+    }
+    return new AnimatedPicture(frames, starts, t)
+  } catch {
+    return createImageBitmap(new Blob([data]), { imageOrientation: 'from-image' })
+  } finally { dec?.close() }
+}
+
 export async function decodeAudio(item: MediaItem, ctx: BaseAudioContext): Promise<AudioBuffer | null> {
   const res = await fetch(mediaURL(item))
   if (!res.ok) return null
@@ -24,7 +71,7 @@ export async function decodeAudio(item: MediaItem, ctx: BaseAudioContext): Promi
 /** Facts about a file, read when it is imported. */
 export async function probeMedia(path: string): Promise<{ kind: 'video' | 'audio' | 'image'; duration: number; width?: number; height?: number } | null> {
   const ext = path.split('.').pop()?.toLowerCase() ?? ''
-  if (['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'heic', 'avif'].includes(ext)) return { kind: 'image', duration: 5 }
+  if (['png', 'apng', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'heic', 'avif'].includes(ext)) return { kind: 'image', duration: 5 }
   const input = new Input({ formats: ALL_FORMATS, source: new UrlSource(mediaURL(path)) })
   try {
     const video = await input.getPrimaryVideoTrack()
@@ -40,7 +87,7 @@ export async function probeMedia(path: string): Promise<{ kind: 'video' | 'audio
  * with mediabunny (WebCodecs underneath).
  */
 export class ExportSources implements FrameSources {
-  private images = new Map<string, ImageBitmap>()
+  private images = new Map<string, Picture>()
   private inputs = new Map<string, Input>()
   private iterators = new Map<string, AsyncGenerator<{ canvas: Drawable } | null, void, unknown>>()
   private current = new Map<string, Drawable>()
@@ -57,7 +104,7 @@ export class ExportSources implements FrameSources {
 
   async load(): Promise<void> {
     for (const m of this.project.media) {
-      if (m.kind === 'image') { try { this.images.set(m.id, await loadImage(mediaURL(m))) } catch (e) { console.warn('image failed', m.url, e) } }
+      if (m.kind === 'image') { try { this.images.set(m.id, await loadPicture(mediaURL(m))) } catch (e) { console.warn('image failed', m.url, e) } }
     }
     for (const id of visualizerAudio(this.project)) {
       const item = this.media.get(id)
@@ -98,7 +145,7 @@ export class ExportSources implements FrameSources {
   }
 
   videoFrame(clip: Clip): Drawable | undefined { return this.current.get(clip.id) }
-  image(item: MediaItem): Drawable | undefined { return this.images.get(item.id) }
+  image(item: MediaItem, time = 0): Drawable | undefined { const p = this.images.get(item.id); return p && pictureAt(p, time) }
 
   async dispose(): Promise<void> {
     for (const it of this.iterators.values()) await it.return?.(undefined)

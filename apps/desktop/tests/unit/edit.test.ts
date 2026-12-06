@@ -71,6 +71,9 @@ describe('editing', () => {
     expect(zoomCenter(0.5, 0.5, 2)).toEqual({ x: 0.5, y: 0.5 })
     applyZoom(p, 'C1', 'none')
     expect(locate(p, 'C1')!.clip.keyframes).toHaveLength(0)
+    // Asked for at the very end of the clip, the punch-in starts early enough to be seen.
+    applyZoom(p, 'C2', 'punchIn', 1.5, 99)
+    expect(locate(p, 'C2')!.clip.keyframes.length).toBeGreaterThanOrEqual(3)
   })
 
   it('detaches a video’s sound and inserts a freeze frame', () => {

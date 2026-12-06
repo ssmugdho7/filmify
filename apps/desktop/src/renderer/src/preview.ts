@@ -5,12 +5,12 @@ import { clipEnd, contentKind, contentValue } from '@engine/model'
 import type { Drawable, FrameSources } from '@engine/render'
 import { audibleClips, gainAt, mergedSpeech, voiceRanges } from '@engine/audio'
 import { hasSpeedRamp, rampSpeed, sourceSpan, sourceTime } from '@engine/timing'
-import { levelsFor, loadImage, mediaURL } from '@engine/media'
+import { levelsFor, loadPicture, mediaURL, pictureAt, type Picture } from '@engine/media'
 import type { AudioLevels } from '@engine/effects'
 
 export class PreviewSources implements FrameSources {
   private elements = new Map<string, HTMLMediaElement>()
-  private images = new Map<string, ImageBitmap | 'loading'>()
+  private images = new Map<string, Picture | 'loading'>()
   private spectra = new Map<string, AudioLevels | 'loading'>()
   private project: Project | undefined
   onReady: () => void = () => undefined
@@ -32,12 +32,12 @@ export class PreviewSources implements FrameSources {
     return el instanceof HTMLVideoElement && el.readyState >= 2 ? el : undefined
   }
 
-  image(item: MediaItem): Drawable | undefined {
+  image(item: MediaItem, time = 0): Drawable | undefined {
     const img = this.images.get(item.id)
-    if (img && img !== 'loading') return img
+    if (img && img !== 'loading') return pictureAt(img, time)
     if (!img) {
       this.images.set(item.id, 'loading')
-      loadImage(mediaURL(item)).then((b) => { this.images.set(item.id, b); this.onReady() }).catch(() => this.images.delete(item.id))
+      loadPicture(mediaURL(item)).then((b) => { this.images.set(item.id, b); this.onReady() }).catch(() => this.images.delete(item.id))
     }
     return undefined
   }

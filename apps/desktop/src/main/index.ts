@@ -113,7 +113,7 @@ function registerIPC(): void {
   ipcMain.handle('dialog:openMedia', async (e) => {
     const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender)!, {
       properties: ['openFile', 'multiSelections'],
-      filters: [{ name: 'Media', extensions: ['mp4', 'mov', 'm4v', 'webm', 'mkv', 'mp3', 'm4a', 'wav', 'aac', 'ogg', 'flac', 'png', 'jpg', 'jpeg', 'webp', 'gif'] }]
+      filters: [{ name: 'Media', extensions: ['mp4', 'mov', 'm4v', 'webm', 'mkv', 'mp3', 'm4a', 'wav', 'aac', 'ogg', 'flac', 'png', 'apng', 'jpg', 'jpeg', 'webp', 'gif'] }]
     })
     return r.canceled ? [] : r.filePaths
   })

@@ -1,0 +1,927 @@
+{
+ "version": 1,
+ "tours": [
+  {
+   "id": "editor",
+   "title": {
+    "en": "Editor tour",
+    "bn": "এডিটর ট্যুর"
+   },
+   "features": [
+    "preview",
+    "timeline",
+    "add",
+    "split",
+    "delete",
+    "speed",
+    "zoom",
+    "text",
+    "hooks",
+    "stickers",
+    "transitions",
+    "effects",
+    "audio",
+    "voice",
+    "captions",
+    "filters",
+    "canvas",
+    "background",
+    "undo",
+    "clipbar",
+    "advanced",
+    "export",
+    "help"
+   ]
+  },
+  {
+   "id": "pages",
+   "title": {
+    "en": "All pages",
+    "bn": "সব পাতা"
+   },
+   "features": [
+    "home",
+    "ad",
+    "record",
+    "captionsPage",
+    "voicePage",
+    "music",
+    "brand",
+    "settings",
+    "learn"
+   ]
+  }
+ ],
+ "features": [
+  {
+   "id": "preview",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Preview",
+    "bn": "প্রিভিউ"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=preview-canvas]",
+     "page": "editor",
+     "title": {
+      "en": "Preview",
+      "bn": "প্রিভিউ"
+     },
+     "text": {
+      "en": "Your video as it will look. Drag a selected layer here to move it; Space plays and pauses.",
+      "bn": "ভিডিওটি যেমন দেখাবে। বাছাই করা লেয়ার এখানে টেনে সরান; Space চাপলে চলবে/থামবে।"
+     },
+     "prepare": "sample",
+     "tryIt": "play"
+    }
+   ]
+  },
+  {
+   "id": "timeline",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Timeline",
+    "bn": "টাইমলাইন"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=timeline]",
+     "page": "editor",
+     "title": {
+      "en": "Timeline",
+      "bn": "টাইমলাইন"
+     },
+     "text": {
+      "en": "Clips in order. The top row is magnetic: no gaps. Drag edges to trim, drag clips to reorder, Ctrl/⌘ + scroll to zoom.",
+      "bn": "ক্লিপগুলো ক্রমানুসারে। উপরের সারি চুম্বকের মতো: ফাঁক থাকে না। কিনারা টেনে ট্রিম, ক্লিপ টেনে সাজান, Ctrl/⌘ + স্ক্রল করে জুম।"
+     },
+     "prepare": "sample"
+    }
+   ]
+  },
+  {
+   "id": "add",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Add media",
+    "bn": "মিডিয়া যোগ"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=tool-add]",
+     "page": "editor",
+     "title": {
+      "en": "Add",
+      "bn": "যোগ করুন"
+     },
+     "text": {
+      "en": "Bring in videos, photos, GIFs and music. Videos line up end to end.",
+      "bn": "ভিডিও, ছবি, জিআইএফ ও মিউজিক আনুন। ভিডিওগুলো পরপর বসে।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "split",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Split",
+    "bn": "কাটা (স্প্লিট)"
+   },
+   "tip": {
+    "en": "Tip: press S to split at the playhead.",
+    "bn": "টিপ: প্লেহেডে কাটতে S চাপুন।"
+   },
+   "steps": [
+    {
+     "target": "[data-testid=tool-split]",
+     "page": "editor",
+     "title": {
+      "en": "Split",
+      "bn": "কাটা"
+     },
+     "text": {
+      "en": "Cuts the clip at the playhead (key S). Split twice and delete the middle to remove a part.",
+      "bn": "প্লেহেডে ক্লিপ কাটে (S কী)। দুবার কেটে মাঝের অংশ মুছলে সেটুকু বাদ যায়।"
+     },
+     "prepare": "sample",
+     "tryIt": "split"
+    }
+   ]
+  },
+  {
+   "id": "delete",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Delete",
+    "bn": "মুছুন"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=tool-delete]",
+     "page": "editor",
+     "title": {
+      "en": "Delete",
+      "bn": "মুছুন"
+     },
+     "text": {
+      "en": "Removes the selected clip and closes the gap (ripple delete).",
+      "bn": "বাছাই করা ক্লিপ মুছে ফাঁকটাও বন্ধ করে (রিপল ডিলিট)।"
+     },
+     "prepare": "selectClip"
+    }
+   ]
+  },
+  {
+   "id": "speed",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Speed",
+    "bn": "স্পিড"
+   },
+   "tip": {
+    "en": "Split first to change the speed of just one part.",
+    "bn": "শুধু এক অংশের স্পিড বদলাতে আগে কেটে নিন।"
+   },
+   "steps": [
+    {
+     "target": "[data-testid=tool-speed]",
+     "page": "editor",
+     "title": {
+      "en": "Speed",
+      "bn": "স্পিড"
+     },
+     "text": {
+      "en": "0.5× to 4× in one click, or a speed curve (slow-mo in the middle, fast at the ends).",
+      "bn": "এক ক্লিকে ০.৫× থেকে ৪×, বা স্পিড কার্ভ (মাঝে স্লো-মো, দুই পাশে দ্রুত)।"
+     },
+     "prepare": "selectClip",
+     "panel": "speed",
+     "tryIt": "speed2x"
+    }
+   ]
+  },
+  {
+   "id": "zoom",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Zoom",
+    "bn": "জুম"
+   },
+   "tip": {
+    "en": "“Zoom to here”: click the spot in the preview you want to zoom into.",
+    "bn": "“এখানে জুম”: প্রিভিউতে যেখানে জুম চান সেখানে ক্লিক করুন।"
+   },
+   "steps": [
+    {
+     "target": "[data-testid=tool-zoom]",
+     "page": "editor",
+     "title": {
+      "en": "Zoom",
+      "bn": "জুম"
+     },
+     "text": {
+      "en": "Zoom in, zoom out, Ken Burns, a quick punch-in, or click a spot in the preview to zoom right there.",
+      "bn": "জুম ইন, জুম আউট, কেন বার্নস, দ্রুত পাঞ্চ-ইন, বা প্রিভিউতে ক্লিক করে ঠিক সেখানেই জুম।"
+     },
+     "prepare": "selectClip",
+     "panel": "zoom",
+     "tryIt": "zoomIn"
+    }
+   ]
+  },
+  {
+   "id": "text",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Text",
+    "bn": "লেখা"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=tool-text]",
+     "page": "editor",
+     "title": {
+      "en": "Text",
+      "bn": "লেখা"
+     },
+     "text": {
+      "en": "Add a title, pick a style, and hover the animations to see them move.",
+      "bn": "শিরোনাম যোগ করুন, স্টাইল বাছুন, অ্যানিমেশনের উপর মাউস রাখলে নড়াচড়া দেখবেন।"
+     },
+     "panel": "text",
+     "tryIt": "addText"
+    }
+   ]
+  },
+  {
+   "id": "hooks",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Hook ideas",
+    "bn": "হুক আইডিয়া"
+   },
+   "tip": {
+    "en": "The first 3 seconds decide if people keep watching.",
+    "bn": "প্রথম ৩ সেকেন্ডেই ঠিক হয় মানুষ দেখবে কিনা।"
+   },
+   "steps": [
+    {
+     "target": "[data-testid=tool-hooks]",
+     "page": "editor",
+     "title": {
+      "en": "Hooks",
+      "bn": "হুক"
+     },
+     "text": {
+      "en": "Get five opening lines for your topic (AI if set up, built-in otherwise); one click puts it over the first 3 seconds.",
+      "bn": "বিষয় অনুযায়ী পাঁচটি শুরুর লাইন (এআই থাকলে এআই দিয়ে, না থাকলে অ্যাপের নিজস্ব); এক ক্লিকে প্রথম ৩ সেকেন্ডে বসে যায়।"
+     },
+     "panel": "hooks",
+     "tryIt": "hook"
+    }
+   ]
+  },
+  {
+   "id": "stickers",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Stickers & GIFs",
+    "bn": "স্টিকার ও জিআইএফ"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=tool-stickers]",
+     "page": "editor",
+     "title": {
+      "en": "Stickers & GIFs",
+      "bn": "স্টিকার ও জিআইএফ"
+     },
+     "text": {
+      "en": "Emoji stickers, or import your own animated GIF, WebP or APNG.",
+      "bn": "ইমোজি স্টিকার, বা নিজের অ্যানিমেটেড জিআইএফ, WebP বা APNG আনুন।"
+     },
+     "panel": "stickers",
+     "tryIt": "emoji"
+    }
+   ]
+  },
+  {
+   "id": "transitions",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Transitions",
+    "bn": "ট্রানজিশন"
+   },
+   "tip": {
+    "en": "The + between two clips on the timeline opens transitions for that cut.",
+    "bn": "টাইমলাইনে দুই ক্লিপের মাঝের + চাপলে সেই কাটের ট্রানজিশন খোলে।"
+   },
+   "steps": [
+    {
+     "target": "[data-testid=tool-transitions]",
+     "page": "editor",
+     "title": {
+      "en": "Transitions",
+      "bn": "ট্রানজিশন"
+     },
+     "text": {
+      "en": "Hover to preview, click to use, “Apply to all” for every cut.",
+      "bn": "মাউস রাখলে প্রিভিউ, ক্লিক করলে বসে, “সবগুলোতে” দিলে প্রতিটি কাটে।"
+     },
+     "prepare": "sample",
+     "panel": "transitions",
+     "tryIt": "transitionAll"
+    },
+    {
+     "target": "[data-testid=cut-btn]",
+     "page": "editor",
+     "title": {
+      "en": "Between clips",
+      "bn": "ক্লিপের মাঝে"
+     },
+     "text": {
+      "en": "Or press the + between two clips.",
+      "bn": "অথবা দুই ক্লিপের মাঝের + চাপুন।"
+     },
+     "prepare": "sample"
+    }
+   ]
+  },
+  {
+   "id": "effects",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Motion graphics",
+    "bn": "মোশন গ্রাফিক্স"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=tool-effects]",
+     "page": "editor",
+     "title": {
+      "en": "Motion graphics",
+      "bn": "মোশন গ্রাফিক্স"
+     },
+     "text": {
+      "en": "Ready animated pieces: subscribe button, lower third, sale badge, countdown and more. All editable.",
+      "bn": "তৈরি অ্যানিমেশন: সাবস্ক্রাইব বাটন, নামের ব্যানার, সেল ব্যাজ, কাউন্টডাউন আরও অনেক। সবই এডিট করা যায়।"
+     },
+     "panel": "effects",
+     "tryIt": "motion"
+    }
+   ]
+  },
+  {
+   "id": "audio",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Audio",
+    "bn": "অডিও"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=tool-audio]",
+     "page": "editor",
+     "title": {
+      "en": "Audio",
+      "bn": "অডিও"
+     },
+     "text": {
+      "en": "Music and sound effects, clip volume and fades, and auto-duck: music turns down under the voice.",
+      "bn": "মিউজিক ও সাউন্ড ইফেক্ট, ক্লিপের ভলিউম ও ফেড, আর অটো-ডাক: কথা বললে মিউজিক কমে।"
+     },
+     "panel": "audio"
+    }
+   ]
+  },
+  {
+   "id": "voice",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Voice",
+    "bn": "ভয়েস"
+   },
+   "tip": {
+    "en": "Tick “Clean up” and your recording gets noise reduction and even loudness automatically.",
+    "bn": "“পরিষ্কার করুন” টিক দিলে রেকর্ডিংয়ের নয়েজ কমে ও আওয়াজ সমান হয়।"
+   },
+   "steps": [
+    {
+     "target": "[data-testid=tool-voice]",
+     "page": "editor",
+     "title": {
+      "en": "Voice",
+      "bn": "ভয়েস"
+     },
+     "text": {
+      "en": "Record a voice-over at the playhead (3-2-1), clean it, add an effect (deeper, robot, echo…), or turn text into speech.",
+      "bn": "প্লেহেডে ভয়েস-ওভার রেকর্ড (৩-২-১), পরিষ্কার করুন, ইফেক্ট দিন (গভীর, রোবট, ইকো…), বা লেখা থেকে কণ্ঠ।"
+     },
+     "panel": "voice"
+    },
+    {
+     "target": "[data-testid=voice-record]",
+     "page": "editor",
+     "title": {
+      "en": "Record",
+      "bn": "রেকর্ড"
+     },
+     "text": {
+      "en": "The video plays while you speak, so you can talk over it.",
+      "bn": "আপনি বলার সময় ভিডিও চলে, যাতে ছবির সাথে মিলিয়ে বলতে পারেন।"
+     },
+     "panel": "voice"
+    }
+   ]
+  },
+  {
+   "id": "captions",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Captions",
+    "bn": "ক্যাপশন"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=tool-captions]",
+     "page": "editor",
+     "title": {
+      "en": "Captions",
+      "bn": "ক্যাপশন"
+     },
+     "text": {
+      "en": "Automatic subtitles in Bangla or English, on this computer, and 10 caption styles.",
+      "bn": "এই কম্পিউটারেই বাংলা বা ইংরেজি অটো সাবটাইটেল, আর ১০টি ক্যাপশন স্টাইল।"
+     },
+     "panel": "captions"
+    }
+   ]
+  },
+  {
+   "id": "filters",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Filters",
+    "bn": "ফিল্টার"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=tool-filters]",
+     "page": "editor",
+     "title": {
+      "en": "Filters",
+      "bn": "ফিল্টার"
+     },
+     "text": {
+      "en": "One-click looks, plus brightness, contrast and saturation.",
+      "bn": "এক ক্লিকে লুক, সাথে উজ্জ্বলতা, কন্ট্রাস্ট ও স্যাচুরেশন।"
+     },
+     "prepare": "selectClip",
+     "panel": "filters",
+     "tryIt": "filter"
+    }
+   ]
+  },
+  {
+   "id": "canvas",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Canvas & crop",
+    "bn": "ক্যানভাস ও ক্রপ"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=tool-canvas]",
+     "page": "editor",
+     "title": {
+      "en": "Canvas",
+      "bn": "ক্যানভাস"
+     },
+     "text": {
+      "en": "9:16 for Reels, 16:9 for YouTube, 1:1 or 4:5 for feeds; scale and rotate the clip.",
+      "bn": "রিলসের জন্য ৯:১৬, ইউটিউবে ১৬:৯, ফিডে ১:১ বা ৪:৫; ক্লিপ বড়-ছোট ও ঘোরান।"
+     },
+     "panel": "canvas",
+     "tryIt": "aspect"
+    }
+   ]
+  },
+  {
+   "id": "background",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Background",
+    "bn": "ব্যাকগ্রাউন্ড"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=tool-background]",
+     "page": "editor",
+     "title": {
+      "en": "Background",
+      "bn": "ব্যাকগ্রাউন্ড"
+     },
+     "text": {
+      "en": "Colour or gradient backgrounds, green screen, and background removal for product photos.",
+      "bn": "রঙ বা গ্রেডিয়েন্ট ব্যাকগ্রাউন্ড, গ্রিন স্ক্রিন, আর পণ্যের ছবির ব্যাকগ্রাউন্ড সরানো।"
+     },
+     "panel": "background"
+    }
+   ]
+  },
+  {
+   "id": "undo",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Undo & redo",
+    "bn": "আনডু ও রিডু"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=tool-undo]",
+     "page": "editor",
+     "title": {
+      "en": "Undo",
+      "bn": "আনডু"
+     },
+     "text": {
+      "en": "Every change can be undone (Ctrl/⌘ Z) and redone (Shift Ctrl/⌘ Z).",
+      "bn": "প্রতিটি পরিবর্তন ফেরানো যায় (Ctrl/⌘ Z) ও আবার করা যায় (Shift Ctrl/⌘ Z)।"
+     },
+     "tryIt": "undo"
+    }
+   ]
+  },
+  {
+   "id": "clipbar",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Clip tools",
+    "bn": "ক্লিপ টুল"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=clip-bar]",
+     "page": "editor",
+     "title": {
+      "en": "Clip tools",
+      "bn": "ক্লিপ টুল"
+     },
+     "text": {
+      "en": "Select a clip and its own tools appear here: split, speed, volume, zoom, replace, duplicate, freeze frame — or font and animation for text.",
+      "bn": "ক্লিপ বাছলে তার টুল এখানে আসে: কাটা, স্পিড, ভলিউম, জুম, বদলানো, কপি, ফ্রিজ ফ্রেম — লেখার জন্য ফন্ট ও অ্যানিমেশন।"
+     },
+     "prepare": "selectClip"
+    }
+   ]
+  },
+  {
+   "id": "advanced",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Advanced",
+    "bn": "অ্যাডভান্সড"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=advanced]",
+     "page": "editor",
+     "title": {
+      "en": "Advanced",
+      "bn": "অ্যাডভান্সড"
+     },
+     "text": {
+      "en": "Exact numbers, keyframes, cursor effects and more, folded away until you need them.",
+      "bn": "সঠিক সংখ্যা, কীফ্রেম, কার্সর ইফেক্ট আরও অনেক কিছু, দরকার না হওয়া পর্যন্ত ভাঁজ করা।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "export",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Export",
+    "bn": "এক্সপোর্ট"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=export]",
+     "page": "editor",
+     "title": {
+      "en": "Export",
+      "bn": "এক্সপোর্ট"
+     },
+     "text": {
+      "en": "Save an MP4 for one or several platforms at once. “Frame” saves the current picture as PNG/JPG.",
+      "bn": "এক বা একাধিক প্ল্যাটফর্মের জন্য একসাথে MP4 রাখুন। “ফ্রেম” বর্তমান ছবি PNG/JPG হিসেবে রাখে।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "help",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "Help",
+    "bn": "সাহায্য"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=help-btn]",
+     "page": "editor",
+     "title": {
+      "en": "Help anytime",
+      "bn": "যেকোনো সময় সাহায্য"
+     },
+     "text": {
+      "en": "Replay this tour, see shortcuts, or open Learn to watch any single feature again.",
+      "bn": "এই ট্যুর আবার দেখুন, শর্টকাট দেখুন, বা লার্ন খুলে যেকোনো ফিচার আবার দেখুন।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "home",
+   "group": "pages",
+   "page": "home",
+   "title": {
+    "en": "Start page",
+    "bn": "শুরুর পাতা"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=wish]",
+     "page": "home",
+     "title": {
+      "en": "Say what you want",
+      "bn": "কী চান লিখুন"
+     },
+     "text": {
+      "en": "Type it in your own words, in Bangla or English, and the app suggests how to do it.",
+      "bn": "নিজের ভাষায় লিখুন, বাংলা বা ইংরেজিতে, অ্যাপ বলে দেবে কীভাবে করবেন।"
+     }
+    },
+    {
+     "target": "[data-testid=intent-reel]",
+     "page": "home",
+     "title": {
+      "en": "Or pick a card",
+      "bn": "অথবা একটি কার্ড বাছুন"
+     },
+     "text": {
+      "en": "Each card shows the steps and opens the right page ready to go.",
+      "bn": "প্রতিটি কার্ড ধাপগুলো দেখায় ও ঠিক পাতাটি তৈরি অবস্থায় খোলে।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ad",
+   "group": "pages",
+   "page": "ad",
+   "title": {
+    "en": "Ad Maker",
+    "bn": "অ্যাড মেকার"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": ".stepper",
+     "page": "ad",
+     "title": {
+      "en": "Five steps",
+      "bn": "পাঁচটি ধাপ"
+     },
+     "text": {
+      "en": "Product and photos, template, hook and words, voice and music, then preview and export.",
+      "bn": "পণ্য ও ছবি, টেমপ্লেট, হুক ও লেখা, ভয়েস ও মিউজিক, তারপর প্রিভিউ ও এক্সপোর্ট।"
+     }
+    },
+    {
+     "target": "[data-testid=ad-open-editor]",
+     "page": "ad",
+     "title": {
+      "en": "Open in Editor",
+      "bn": "এডিটরে খুলুন"
+     },
+     "text": {
+      "en": "At any step, open the ad in the Editor to change anything.",
+      "bn": "যেকোনো ধাপে বিজ্ঞাপনটি এডিটরে খুলে যা খুশি বদলান।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "record",
+   "group": "pages",
+   "page": "record",
+   "title": {
+    "en": "Screen Record",
+    "bn": "স্ক্রিন রেকর্ড"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": ".page-card",
+     "page": "record",
+     "title": {
+      "en": "Screen Record",
+      "bn": "স্ক্রিন রেকর্ড"
+     },
+     "text": {
+      "en": "Pick a screen or window; clicks get ripples and automatic zoom. Stop with Ctrl/⌘ + Shift + 9.",
+      "bn": "স্ক্রিন বা উইন্ডো বাছুন; ক্লিকে রিপল ও অটো জুম। Ctrl/⌘ + Shift + 9 দিয়ে থামান।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "captionsPage",
+   "group": "pages",
+   "page": "captions",
+   "title": {
+    "en": "Captions page",
+    "bn": "ক্যাপশন পাতা"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": ".page",
+     "page": "captions",
+     "title": {
+      "en": "Captions",
+      "bn": "ক্যাপশন"
+     },
+     "text": {
+      "en": "Add a video, choose the language, get subtitles you can fix word by word.",
+      "bn": "ভিডিও আনুন, ভাষা বাছুন, সাবটাইটেল পান যা শব্দ ধরে ঠিক করা যায়।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "voicePage",
+   "group": "pages",
+   "page": "voice",
+   "title": {
+    "en": "Voice page",
+    "bn": "ভয়েস পাতা"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": ".page-columns",
+     "page": "voice",
+     "title": {
+      "en": "Voice-over",
+      "bn": "ভয়েস-ওভার"
+     },
+     "text": {
+      "en": "Left: text to speech. Right: record your own voice.",
+      "bn": "বাঁয়ে: লেখা থেকে কণ্ঠ। ডানে: নিজের কণ্ঠ রেকর্ড।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "music",
+   "group": "pages",
+   "page": "music",
+   "title": {
+    "en": "Music Video",
+    "bn": "মিউজিক ভিডিও"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": ".page-card",
+     "page": "music",
+     "title": {
+      "en": "Music Video",
+      "bn": "মিউজিক ভিডিও"
+     },
+     "text": {
+      "en": "A photo, a visualizer and your song, ready for YouTube or Reels.",
+      "bn": "একটি ছবি, ভিজুয়ালাইজার আর আপনার গান, ইউটিউব বা রিলসের জন্য তৈরি।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "brand",
+   "group": "pages",
+   "page": "brand",
+   "title": {
+    "en": "Brand Kit",
+    "bn": "ব্র্যান্ড কিট"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": ".page-card",
+     "page": "brand",
+     "title": {
+      "en": "Brand Kit",
+      "bn": "ব্র্যান্ড কিট"
+     },
+     "text": {
+      "en": "Your logo, colours, phone and website, used by every ad.",
+      "bn": "আপনার লোগো, রং, ফোন ও ওয়েবসাইট, সব বিজ্ঞাপনে ব্যবহার হয়।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "settings",
+   "group": "pages",
+   "page": "settings",
+   "title": {
+    "en": "Settings",
+    "bn": "সেটিংস"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": ".page",
+     "page": "settings",
+     "title": {
+      "en": "Settings",
+      "bn": "সেটিংস"
+     },
+     "text": {
+      "en": "Optional AI services for voices and writing, and “Reset all tips”.",
+      "bn": "ভয়েস ও লেখার জন্য ঐচ্ছিক এআই সার্ভিস, আর “সব টিপ আবার দেখান”।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "learn",
+   "group": "pages",
+   "page": "learn",
+   "title": {
+    "en": "Learn",
+    "bn": "শিখুন"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": ".learn",
+     "page": "learn",
+     "title": {
+      "en": "Learn",
+      "bn": "শিখুন"
+     },
+     "text": {
+      "en": "Every feature as a short tour. Search and press Play.",
+      "bn": "প্রতিটি ফিচারের ছোট ট্যুর। খুঁজুন ও প্লে চাপুন।"
+     }
+    }
+   ]
+  }
+ ]
+}

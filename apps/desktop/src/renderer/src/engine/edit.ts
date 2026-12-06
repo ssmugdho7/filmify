@@ -127,7 +127,8 @@ export function applyZoom(p: Project, id: string, preset: ZoomPreset, amount = 1
     case 'zoomOut': keys = [kf(0, scaled(z, atZ)), kf(d, scaled(1, at0), 'easeInOut')]; break
     case 'kenBurns': keys = [kf(0, scaled(1, zoomCenter(0.45, 0.5, 1))), kf(d, scaled(Math.min(z, 1.2), zoomCenter(0.55, 0.45, Math.min(z, 1.2))), 'linear')]; break
     case 'punchIn': {
-      const t0 = Math.min(Math.max(at, 0), d), t1 = Math.min(t0 + 0.25, d), t2 = Math.min(t1 + hold, d), t3 = Math.min(t2 + 0.3, d)
+      // At (or right by) the end of the clip, start early enough for the zoom to show at all.
+      const t0 = Math.min(Math.max(at, 0), Math.max(0, d - 0.6)), t1 = Math.min(t0 + 0.25, d), t2 = Math.min(t1 + hold, d), t3 = Math.min(t2 + 0.3, d)
       // Keep any zoom already set before this point.
       keys = c.keyframes.filter((k) => k.time < t0 - 0.01)
       keys.push(kf(t0, scaled(1, at0)), kf(t1, scaled(z, atZ)))

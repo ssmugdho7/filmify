@@ -12,6 +12,8 @@ import { join } from 'node:path'
 
 /** Test mode: a synthetic screen (drawn by the window) and one click half a second in, so CI can run the whole flow. */
 const fake = process.env.CHALCHITRA_FAKE_CAPTURE === '1'
+// …and a fake microphone (a beep), so recording a voice-over works on CI machines with no sound card.
+if (fake) { app.commandLine.appendSwitch('use-fake-device-for-media-stream'); app.commandLine.appendSwitch('use-fake-ui-for-media-stream') }
 
 export const STOP_SHORTCUT = 'CommandOrControl+Shift+9'
 

@@ -25,8 +25,8 @@ export function drawableSize(d: Drawable): { width: number; height: number } {
 export interface FrameSources {
   /** The video frame a media clip shows now (already decoded at the right source time). */
   videoFrame(clip: Clip): Drawable | undefined
-  /** A still image by media id. */
-  image(item: MediaItem): Drawable | undefined
+  /** A picture by media id; animated GIF/WebP/APNG show the frame at `time` seconds into the clip. */
+  image(item: MediaItem, time?: number): Drawable | undefined
   /** The spectrum of an audio file, for visualizers. */
   levels?(audioID: string): AudioLevels | undefined
 }
@@ -99,7 +99,7 @@ export class FrameRenderer {
       case 'media': {
         const item = this.media.get(contentValue(clip.content, 'media')!)
         if (!item) return
-        img = item.kind === 'video' ? sources.videoFrame(clip) : item.kind === 'image' ? sources.image(item) : undefined
+        img = item.kind === 'video' ? sources.videoFrame(clip) : item.kind === 'image' ? sources.image(item, sourceTime(clip, t)) : undefined
         // Screen recordings: highlight, click ripples and auto-zoom from the recorded cursor.
         if (img && clip.cursorFX && item.cursor) img = applyCursorFX(img, clip.cursorFX, item.cursor, sourceTime(clip, t))
         fit = true

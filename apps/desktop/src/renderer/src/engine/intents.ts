@@ -4,8 +4,8 @@
 import type { TextModel } from './ai'
 import type { AspectPreset } from './model'
 
-export type Page = 'home' | 'ad' | 'editor' | 'record' | 'captions' | 'voice' | 'music' | 'brand' | 'settings'
-export const PAGES: Page[] = ['home', 'ad', 'editor', 'record', 'captions', 'voice', 'music', 'brand', 'settings']
+export type Page = 'home' | 'ad' | 'editor' | 'record' | 'captions' | 'voice' | 'music' | 'brand' | 'settings' | 'learn'
+export const PAGES: Page[] = ['home', 'ad', 'editor', 'record', 'captions', 'voice', 'music', 'brand', 'settings', 'learn']
 
 export type IntentID = 'ad' | 'reel' | 'youtube' | 'tutorial' | 'music' | 'captions' | 'edit' | 'voiceover'
 type L = { en: string; bn: string }
