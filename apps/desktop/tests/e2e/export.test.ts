@@ -29,7 +29,7 @@ function png(path: string, w: number, h: number, [r, g, b]: number[]) {
   writeFileSync(path, Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(Buffer.concat(Array(h).fill(row)))), chunk('IEND', Buffer.alloc(0))]))
 }
 
-interface Result { name: string; ok: boolean; error?: string; codec: string; audioCodec: string | null; width: number; height: number; duration: number; hasAudio: boolean; ms: number; pixels: { time: number; x: number; y: number; rgba: number[] }[] }
+interface Result { regions: { changed: number }[]; name: string; ok: boolean; error?: string; codec: string; audioCodec: string | null; width: number; height: number; duration: number; hasAudio: boolean; ms: number; pixels: { time: number; x: number; y: number; rgba: number[] }[] }
 let results: Record<string, Result> = {}
 
 const near = (px: number[], rgb: number[], tol = 40) => rgb.every((v, i) => Math.abs(px[i] - v) <= tol)
@@ -44,6 +44,9 @@ beforeAll(async () => {
     newClip(shapeContent(box), 0, 2),
     newClip(textContent(newTextLayer('নতুন অফার · New offer', { fontName: 'Hind Siliguri Bold', fontSize: 90, animation: 'none' })), 0, 2, { baseTransform: { x: 0.5, y: 0.2, scale: 1, rotation: 0, opacity: 1 } })
   ]
+  // Captions (Karaoke style) from 0.2 s to 1.6 s.
+  a.captionStyle = 'karaoke'
+  a.captions = [{ id: uuid(), words: [{ text: 'সহজে', start: 0.2, end: 0.6 }, { text: 'ভিডিও', start: 0.6, end: 1.0 }, { text: 'বানান', start: 1.0, end: 1.6 }] }]
   const aOut = join(dir, 'portrait.mp4')
   writeFileSync(join(dir, 'portrait.json'), serializeProject(a))
 
@@ -63,7 +66,11 @@ beforeAll(async () => {
 
   const jobs = {
     jobs: [
-      { name: 'portrait', project: join(dir, 'portrait.json'), out: aOut, samples: [{ time: 1, x: 540, y: 960 }, { time: 1, x: 60, y: 1700 }] },
+      { name: 'portrait', project: join(dir, 'portrait.json'), out: aOut, samples: [{ time: 1, x: 540, y: 960 }, { time: 1, x: 60, y: 1700 }],
+        regions: [{ time: 1, x: 100, y: 1400, w: 880, h: 200, from: [26, 153, 77] }, { time: 1.9, x: 100, y: 1400, w: 880, h: 200, from: [26, 153, 77] }] },
+      // The 9:16 project as a YouTube 16:9 video with a blurred background.
+      { name: 'reframed', project: join(dir, 'portrait.json'), out: join(dir, 'reframed.mp4'), preset: 'youtube-1080', reframe: 'blurFill',
+        samples: [{ time: 1, x: 960, y: 540 }, { time: 1, x: 100, y: 540 }] },
       { name: 'landscape', project: join(dir, 'landscape.json'), out: join(dir, 'landscape.mp4'), samples: [{ time: 1.5, x: 960, y: 540 }, { time: 1.5, x: 288, y: 540 }, { time: 1.5, x: 40, y: 540 }, { time: 2.5, x: 960, y: 540 }] }
     ]
   }
@@ -94,6 +101,19 @@ describe('MP4 export', () => {
     expect(r.hasAudio).toBe(false)
     expect(near(r.pixels[0].rgba, [255, 204, 0]), `box centre ${r.pixels[0].rgba}`).toBe(true)
     expect(near(r.pixels[1].rgba, [26, 153, 77]), `background ${r.pixels[1].rgba}`).toBe(true)
+    // Caption drawn while it is on, and gone after it ends.
+    expect(r.regions[0].changed).toBeGreaterThan(0.05)
+    expect(r.regions[1].changed).toBeLessThan(0.005)
+  })
+
+  it('reframes 9:16 into a 16:9 platform size with a blurred background', () => {
+    const r = results.reframed
+    expect(r.ok, r.error).toBe(true)
+    expect([r.width, r.height]).toEqual([1920, 1080])
+    expect(near(r.pixels[0].rgba, [255, 204, 0]), `centre ${r.pixels[0].rgba}`).toBe(true)
+    // The side is the blurred, darker green background, not black bars.
+    const [red, green, blue] = r.pixels[1].rgba
+    expect(green > 80 && green > red && green > blue, `side ${r.pixels[1].rgba}`).toBe(true)
   })
 
   it('exports 16:9 with video, photo and mixed sound', () => {

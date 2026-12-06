@@ -71,7 +71,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: export-report-${{ runner.os }}
-          path: apps/desktop/export-report.json
+          path: |
+            apps/desktop/export-report.json
+            apps/desktop/smoke-failure-*
           if-no-files-found: ignore
       - if: steps.present.outputs.yes == 'true'
         name: Build installer (unsigned)

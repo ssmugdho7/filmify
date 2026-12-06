@@ -9,6 +9,7 @@ import { projectDuration } from './model'
 import { FrameRenderer } from './render'
 import { ExportSources, decodeAudio } from './media'
 import { mixAudio } from './audio'
+import { MASTER, reframe, resolvePreset, type PlatformPreset, type ReframeMode } from './presets'
 
 export interface ExportOptions {
   /** Where the file goes: a stream of positioned writes, or omitted to get the bytes back. */
@@ -16,22 +17,31 @@ export interface ExportOptions {
   videoBitrate?: number
   onProgress?: (fraction: number) => void
   signal?: AbortSignal
+  /** Platform size, frame rate and bitrate; default: the project's own canvas. */
+  preset?: PlatformPreset
+  /** How the project is fitted into a different shape. */
+  reframe?: ReframeMode
 }
 
 export interface ExportResult { hardware: boolean; codec: VideoCodec; audioCodec: string | null; frames: number; seconds: number; bytes?: Uint8Array }
 
 export async function exportMP4(project: Project, opts: ExportOptions = {}): Promise<ExportResult> {
   const renderer = new FrameRenderer(project)
-  const { width, height } = renderer
-  const fps = project.fps
+  const preset = resolvePreset(opts.preset ?? MASTER, project)
+  const { width, height, fps } = preset
+  const sameShape = width === renderer.width && height === renderer.height
   const duration = projectDuration(project)
   const frames = Math.max(1, Math.round(duration * fps))
-  const bitrate = opts.videoBitrate ?? Math.round(width * height * fps * 0.17) // ~10 Mbps at 1080p30
+  const bitrate = opts.videoBitrate ?? (opts.preset ? preset.videoBitrateMbps * 1_000_000 : Math.round(width * height * fps * 0.17)) // ~10 Mbps at 1080p30
 
   // Prefer the system's hardware encoder (VideoToolbox on Mac, Media Foundation on Windows); fall back to software.
-  const hw = await VideoEncoder.isConfigSupported({ codec: 'avc1.640034', width, height, bitrate, framerate: fps, hardwareAcceleration: 'prefer-hardware' }).catch(() => ({ supported: false }))
-  const hardwareAcceleration: 'prefer-hardware' | 'no-preference' = hw.supported ? 'prefer-hardware' : 'no-preference'
-  const codec: VideoCodec | null = hw.supported ? 'avc' : await getFirstEncodableVideoCodec(['avc', 'hevc'], { width, height, bitrate })
+  // 4K presets ask for HEVC; use it when the hardware can, else H.264.
+  const wantHevc = preset.codec === 'hevc'
+  const tryHw = async (c: string) => (await VideoEncoder.isConfigSupported({ codec: c, width, height, bitrate, framerate: fps, hardwareAcceleration: 'prefer-hardware' }).catch(() => ({ supported: false }))).supported
+  const hwHevc = wantHevc && (await tryHw('hvc1.1.6.L153.B0'))
+  const hwAvc = !hwHevc && (await tryHw(width * height > 1920 * 1088 ? 'avc1.640033' : 'avc1.640028'))
+  const hardwareAcceleration: 'prefer-hardware' | 'no-preference' = hwHevc || hwAvc ? 'prefer-hardware' : 'no-preference'
+  const codec: VideoCodec | null = hwHevc ? 'hevc' : hwAvc ? 'avc' : await getFirstEncodableVideoCodec(['avc', 'hevc'], { width, height, bitrate })
   if (!codec) throw new Error('This computer cannot encode H.264 or HEVC video.')
 
   const target = opts.writable ? new StreamTarget(opts.writable, { chunked: true }) : new BufferTarget()
@@ -39,6 +49,9 @@ export async function exportMP4(project: Project, opts: ExportOptions = {}): Pro
 
   const canvas = new OffscreenCanvas(width, height)
   const ctx = canvas.getContext('2d', { alpha: false })!
+  // A different shape is drawn at the project's size first, then reframed into the output.
+  const stage = sameShape ? canvas : new OffscreenCanvas(renderer.width, renderer.height)
+  const stageCtx = sameShape ? ctx : stage.getContext('2d', { alpha: false })!
   const video = new CanvasSource(canvas, { codec, bitrate, keyFrameInterval: 2, latencyMode: 'quality', hardwareAcceleration })
   output.addVideoTrack(video, { frameRate: fps })
 
@@ -60,7 +73,8 @@ export async function exportMP4(project: Project, opts: ExportOptions = {}): Pro
     for (let n = 0; n < frames; n++) {
       if (opts.signal?.aborted) throw new DOMException('Export cancelled', 'AbortError')
       await sources.prepare(n)
-      renderer.render(ctx, n / fps, sources)
+      renderer.render(stageCtx, n / fps, sources)
+      if (!sameShape) reframe(ctx, stage, renderer.width, renderer.height, width, height, opts.reframe ?? 'blurFill')
       await video.add(n / fps, 1 / fps)
       if (n % 5 === 0) opts.onProgress?.((n / frames) * (mix ? 0.95 : 1))
     }

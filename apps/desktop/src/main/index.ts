@@ -82,11 +82,18 @@ function registerIPC(): void {
     return { path: r.filePaths[0], text: await fs.readFile(r.filePaths[0], 'utf8') }
   })
 
-  ipcMain.handle('dialog:save', async (e, defaultName: string, kind: 'project' | 'video' | 'image') => {
-    const filters = kind === 'project' ? [{ name: 'Chalchitra project', extensions: ['json'] }]
-      : kind === 'video' ? [{ name: 'MP4 video', extensions: ['mp4'] }] : [{ name: 'Image', extensions: ['png', 'jpg'] }]
+  ipcMain.handle('dialog:save', async (e, defaultName: string, kind: 'project' | 'video' | 'image' | 'subtitles') => {
+    const filters = {
+      project: [{ name: 'Chalchitra project', extensions: ['json'] }], video: [{ name: 'MP4 video', extensions: ['mp4'] }],
+      image: [{ name: 'Image', extensions: ['png', 'jpg'] }], subtitles: [{ name: 'Subtitles', extensions: ['srt'] }]
+    }[kind]
     const r = await dialog.showSaveDialog(BrowserWindow.fromWebContents(e.sender)!, { defaultPath: join(app.getPath(kind === 'project' ? 'documents' : 'downloads'), defaultName), filters })
     return r.canceled ? null : r.filePath
+  })
+
+  ipcMain.handle('dialog:chooseFolder', async (e) => {
+    const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender)!, { defaultPath: app.getPath('downloads'), properties: ['openDirectory', 'createDirectory'] })
+    return r.canceled ? null : r.filePaths[0]
   })
 
   ipcMain.handle('fs:writeText', (_e, path: string, text: string) => fs.writeFile(path, text, 'utf8'))

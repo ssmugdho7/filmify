@@ -5,8 +5,10 @@ import { parseProject } from '@engine/model'
 import { exportMP4 } from '@engine/exporter'
 import { mediaURL } from '@engine/media'
 import { fileWritable } from './actions'
+import { PLATFORMS, type ReframeMode } from '@engine/presets'
 
-interface Job { name: string; project: string; out: string; samples: { time: number; x: number; y: number }[] }
+interface Region { time: number; x: number; y: number; w: number; h: number; from: number[] }
+interface Job { name: string; project: string; out: string; preset?: string; reframe?: ReframeMode; samples: { time: number; x: number; y: number }[]; regions?: Region[] }
 
 export async function runExportJobs(): Promise<void> {
   const spec = (await window.api.testJobs()) as { jobs: Job[] } | null
@@ -17,7 +19,7 @@ export async function runExportJobs(): Promise<void> {
     try {
       const project = parseProject(await window.api.readText(job.project))
       const file = await fileWritable(job.out)
-      const r = await exportMP4(project, { writable: file.writable })
+      const r = await exportMP4(project, { writable: file.writable, preset: PLATFORMS.find((p) => p.id === job.preset), reframe: job.reframe })
       await file.close()
       const input = new Input({ formats: ALL_FORMATS, source: new UrlSource(mediaURL(job.out)) })
       const track = await input.getPrimaryVideoTrack()
@@ -29,7 +31,16 @@ export async function runExportJobs(): Promise<void> {
         const ctx = (c!.canvas as OffscreenCanvas).getContext('2d') as OffscreenCanvasRenderingContext2D
         pixels.push({ ...s, rgba: [...ctx.getImageData(s.x, s.y, 1, 1).data] })
       }
-      results.push({
+      // Share of pixels in each region that differ clearly from a colour (e.g. is a caption drawn there?).
+      const regions: (Region & { changed: number })[] = []
+      for (const r of job.regions ?? []) {
+        const c = await sink.getCanvas(r.time)
+        const d = ((c!.canvas as OffscreenCanvas).getContext('2d') as OffscreenCanvasRenderingContext2D).getImageData(r.x, r.y, r.w, r.h).data
+        let n = 0
+        for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - r.from[0]) + Math.abs(d[i + 1] - r.from[1]) + Math.abs(d[i + 2] - r.from[2]) > 90) n++
+        regions.push({ ...r, changed: n / (d.length / 4) })
+      }
+      results.push({ regions,
         name: job.name, ok: true, hardware: r.hardware, codec: r.codec, audioCodec: r.audioCodec, frames: r.frames, ms: Math.round(performance.now() - started),
         width: await track!.getDisplayWidth(), height: await track!.getDisplayHeight(), duration: await input.computeDuration(),
         hasAudio: !!audio, pixels

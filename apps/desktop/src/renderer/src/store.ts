@@ -9,7 +9,8 @@ import { probeMedia } from '@engine/media'
 import type { Lang } from './i18n'
 import { translate } from './i18n'
 
-export interface ExportState { progress: number; path: string; done: boolean; error?: string; abort?: AbortController }
+export interface ExportJob { presetId: string; name: string; path: string; progress: number; done: boolean; error?: string }
+export interface ExportState { phase: 'choose' | 'running' | 'done'; jobs: ExportJob[]; abort?: AbortController }
 
 interface EditorState {
   project: Project

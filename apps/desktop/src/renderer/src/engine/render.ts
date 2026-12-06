@@ -4,6 +4,7 @@ import type { Clip, ColorAdjust, GradientLayer, MediaItem, Project, ShapeLayer, 
 import { canvasSize, contentKind, contentValue } from './model'
 import { ease, stackedClips, transformAt } from './timing'
 import { cssFont } from './fonts'
+import { activeCue, captionStyle, drawCaption } from './captions'
 
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 export type Drawable = (HTMLCanvasElement | OffscreenCanvas | HTMLImageElement | HTMLVideoElement | ImageBitmap | VideoFrame) & object
@@ -75,6 +76,9 @@ export class FrameRenderer {
     for (const clip of stackedClips(this.project, time)) {
       try { this.drawClip(ctx, clip, time - clip.start, sources) } catch (e) { console.warn('layer failed', clip.id, e) }
     }
+    const captionTrack = this.project.tracks.find((t) => t.kind === 'caption')
+    const cue = captionTrack && !captionTrack.isHidden ? activeCue(this.project.captions, time) : undefined
+    if (cue) drawCaption(ctx, cue, time, captionStyle(this.project.captionStyle), W, H)
     ctx.restore()
   }
 

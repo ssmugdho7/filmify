@@ -53,7 +53,9 @@ export function resolveFont(name: string): ResolvedFont {
 /** A CSS font string with Bangla-capable fallbacks. */
 export function cssFont(name: string, sizePx: number): string {
   const f = resolveFont(name)
-  return `${f.weight} ${sizePx}px "${f.family}", "Hind Siliguri", "Noto Sans Bengali", sans-serif`
+  // Menlo is macOS-only; Windows gets Consolas, then any monospace font.
+  const mono = /menlo|consolas|courier|mono/i.test(f.family) ? ' "Menlo", "Consolas", monospace,' : ''
+  return `${f.weight} ${sizePx}px "${f.family}",${mono} "Hind Siliguri", "Noto Sans Bengali", sans-serif`
 }
 
 let loaded: Promise<void> | undefined

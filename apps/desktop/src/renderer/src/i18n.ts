@@ -32,6 +32,8 @@ const local: Record<string, { en: string; bn: string }> = {
   'desk.layerType': { en: 'Layer', bn: 'লেয়ার' },
   'desk.name': { en: 'Name', bn: 'নাম' },
   'desk.notYet': { en: 'This layer is shown in the next update of the desktop app.', bn: 'এই লেয়ারটি ডেস্কটপ অ্যাপের পরের আপডেটে দেখা যাবে।' },
+  'desk.project': { en: 'Project', bn: 'প্রজেক্ট' },
+  'desk.projectSize': { en: 'Project size', bn: 'প্রজেক্টের মাপ' },
   'desk.fps': { en: 'Frame rate', bn: 'ফ্রেম রেট' }
 }
 

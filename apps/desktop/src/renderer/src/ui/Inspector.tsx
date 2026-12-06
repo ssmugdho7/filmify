@@ -4,6 +4,7 @@ import { SHAPES, TEXT_ANIMATIONS, contentKind, contentValue } from '@engine/mode
 import { FAMILIES } from '@engine/fonts'
 import { findClip, useEditor } from '../store'
 import { translateName } from '../i18n'
+import { ProjectPanel } from './ProjectPanel'
 
 const LOOKS: [string, string | undefined][] = [
   ['none', undefined], ['chrome', 'CIPhotoEffectChrome'], ['fade', 'CIPhotoEffectFade'], ['instant', 'CIPhotoEffectInstant'],
@@ -41,7 +42,7 @@ export function Inspector() {
   const s = useEditor()
   const { t, lang } = s
   const found = findClip(s.project, s.selectedId)
-  if (!found) return <aside className="panel inspector"><p className="hint">{t('desk.noSelection')}</p></aside>
+  if (!found) return <aside className="panel inspector" data-testid="inspector"><p className="hint">{t('desk.noSelection')}</p><ProjectPanel /></aside>
   const clip = found.clip
   const kind = contentKind(clip.content)
   const update = (change: (c: Clip) => Clip) => s.updateClip(clip.id, change)

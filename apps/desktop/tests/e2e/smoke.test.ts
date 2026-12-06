@@ -1,16 +1,33 @@
 // Drives the built app's real window with Playwright: add text, edit it, undo, switch to Bangla, play, and check the
 // preview draws. Run `npm run build` first (`npm run test:export` does it).
 import { resolve } from 'node:path'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { writeFileSync } from 'node:fs'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { _electron as electron, type ElectronApplication, type Page } from 'playwright-core'
 
 let app: ElectronApplication
 let page: Page
+const consoleLines: string[] = []
+const appDir = resolve(__dirname, '../..')
 
 beforeAll(async () => {
   app = await electron.launch({ args: ['.'], cwd: resolve(__dirname, '../..') })
   page = await app.firstWindow()
+  page.on('console', (m) => consoleLines.push(`${m.type()}: ${m.text()}`))
+  page.on('pageerror', (e) => consoleLines.push(`pageerror: ${e}`))
   await page.waitForSelector('[data-testid=preview-canvas]')
+})
+
+// On failure, keep a screenshot and the window's console for CI to upload.
+afterEach(async (ctx) => {
+  if (ctx.task.result?.state !== 'fail' || !page) return
+  const name = ctx.task.name.replace(/\W+/g, '-')
+  await page.screenshot({ path: resolve(appDir, `smoke-failure-${name}.png`) }).catch(() => undefined)
+  const info = await page.evaluate(() => {
+    const c = document.querySelector<HTMLCanvasElement>('[data-testid=preview-canvas]')
+    return { canvas: c ? [c.width, c.height, c.clientWidth, c.clientHeight] : null, time: document.querySelector('.transport .time')?.textContent, window: [innerWidth, innerHeight] }
+  }).catch((e) => String(e))
+  writeFileSync(resolve(appDir, `smoke-failure-${name}.txt`), JSON.stringify(info) + '\n' + consoleLines.join('\n'))
 })
 
 afterAll(async () => { await app?.close() })

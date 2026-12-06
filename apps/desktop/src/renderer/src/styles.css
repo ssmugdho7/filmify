@@ -94,3 +94,25 @@ button.mini { padding: 0 4px; border: none; background: none; }
 .modal .buttons { display: flex; gap: 8px; justify-content: flex-end; }
 .modal .error { color: var(--danger); }
 .toast { position: fixed; bottom: 280px; left: 50%; transform: translateX(-50%); background: #3a1d22; border: 1px solid var(--danger); padding: 8px 14px; border-radius: 8px; cursor: pointer; z-index: 20; max-width: 70%; }
+
+.cues { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 3px; max-height: 320px; overflow-y: auto; }
+.cues li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; align-items: center; padding: 3px 4px; border-radius: 5px; }
+.cues li.current { background: #2a2440; }
+.cues .time { padding: 1px 5px; font-size: 11px; font-variant-numeric: tabular-nums; }
+.cues .text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: text; }
+.cues input { min-width: 0; background: var(--bg); border: 1px solid var(--accent-2); border-radius: 4px; padding: 2px 4px; }
+.cue-tools { display: flex; gap: 0; opacity: .6; }
+.cues li:hover .cue-tools { opacity: 1; }
+.row input:not([type]) { min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+
+.modal.wide { width: 640px; }
+.platforms { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; max-height: 360px; overflow-y: auto; }
+.platform { display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 6px; background: var(--panel-2); border: 1px solid transparent; cursor: pointer; }
+.platform.on { border-color: var(--accent); }
+.platform .psize { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.platform .warn { color: #ffb648; font-size: 11px; }
+.jobs { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; max-height: 420px; overflow-y: auto; }
+.jobs .jhead { display: flex; justify-content: space-between; }
+.jobs .ok { color: var(--ok); }
+.jobs .path { color: var(--muted); word-break: break-all; font-size: 11px; margin: 2px 0 4px; }
+.jobs progress { width: 100%; accent-color: var(--accent); }
