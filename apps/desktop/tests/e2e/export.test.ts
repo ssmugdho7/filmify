@@ -72,6 +72,20 @@ beforeAll(async () => {
   w.tracks[1].clips = [newClip(shapeContent(wb), 0, 2, { transitionIn: 'wipeRight', transitionDuration: 1 })]
   writeFileSync(join(dir, 'wipe.json'), serializeProject(w))
 
+  // 4. Effects layers: a logo (top-right), a 3-photo carousel and a bars visualizer on music.
+  png(join(dir, 'green.png'), 64, 96, [30, 200, 60]); png(join(dir, 'blue.png'), 64, 96, [40, 80, 230])
+  const fx = newProject()
+  fx.aspect = 'landscape16x9'
+  const logo = { id: uuid(), url: pathToFileURL(join(dir, 'red.png')), kind: 'image' as const, duration: 5 }
+  const ph = [logo, { ...logo, id: uuid(), url: pathToFileURL(join(dir, 'green.png')) }, { ...logo, id: uuid(), url: pathToFileURL(join(dir, 'blue.png')) }]
+  const bed = { id: uuid(), url: pathToFileURL(join(shared, 'assets/music/upbeat.m4a')), kind: 'audio' as const, duration: 64 }
+  fx.media = [...ph, bed]
+  fx.tracks[0].clips = [newClip({ carousel: { _0: { imageIDs: ph.map((m) => m.id), layout: 'ring', secondsPerTurn: 6 } } }, 0, 2)]
+  fx.tracks[1].clips = [newClip({ visualizer: { _0: { audioID: bed.id, style: 'bars', color: rgba(1, 1, 1) } } }, 0, 2)]
+  fx.tracks.splice(2, 0, { ...fx.tracks[1], id: uuid(), name: 'Logo', clips: [newClip({ logo: { _0: { mediaID: logo.id, corner: 'topRight', size: 0.15, margin: 0.04, opacity: 1, intro: 'pop', outro: 'fade' } } }, 0, 2)] })
+  fx.tracks[3].clips = [newClip(mediaContent(bed.id), 0, 2)]
+  writeFileSync(join(dir, 'effects.json'), serializeProject(fx))
+
   const jobs = {
     jobs: [
       { name: 'portrait', project: join(dir, 'portrait.json'), out: aOut, samples: [{ time: 1, x: 540, y: 960 }, { time: 1, x: 60, y: 1700 }],
@@ -82,6 +96,9 @@ beforeAll(async () => {
       // Script to Video with the computer's own voice (say / SAPI), exported.
       { kind: 'script', name: 'script', script: 'Make your first video today.\n\nIt only takes a minute.', project: join(dir, 'script.json'), out: join(dir, 'script.mp4'), samples: [] },
       { name: 'wipe', project: join(dir, 'wipe.json'), out: join(dir, 'wipe.mp4'), samples: [{ time: 0.3, x: 250, y: 540 }, { time: 0.3, x: 850, y: 540 }, { time: 1.5, x: 850, y: 540 }] },
+      { name: 'effects', project: join(dir, 'effects.json'), out: join(dir, 'effects.mp4'),
+        samples: [{ time: 1, x: 1920 - 43 - 81, y: 43 + 81 }, { time: 1, x: 960, y: 540 }],
+        regions: [{ time: 1, x: 192, y: 1080 - 130 - 300, w: 1536, h: 300, from: [0, 0, 0] }] },
       { name: 'landscape', project: join(dir, 'landscape.json'), out: join(dir, 'landscape.mp4'), samples: [{ time: 1.5, x: 960, y: 540 }, { time: 1.5, x: 288, y: 540 }, { time: 1.5, x: 40, y: 540 }, { time: 2.5, x: 960, y: 540 }] }
     ]
   }
@@ -103,6 +120,14 @@ function ffprobe(path: string): { streams: { codec_type: string; codec_name: str
 }
 
 describe('MP4 export', () => {
+  it('draws the logo, carousel and music visualizer', () => {
+    const r = results.effects
+    expect(r?.error).toBeUndefined()
+    expect(near(r.pixels[0].rgba, [230, 30, 40])).toBe(true) // logo in the top-right corner
+    expect(r.pixels[1].rgba.slice(0, 3).reduce((a, b) => a + b)).toBeGreaterThan(90) // a carousel card in the middle
+    expect(r.regions[0].changed).toBeGreaterThan(0.02) // visualizer bars near the bottom
+  })
+
   it('draws entry transitions (a wipe reveals from the left)', () => {
     const px = results.wipe.pixels
     expect(near(px[0].rgba, [255, 204, 0])).toBe(true) // left side already revealed

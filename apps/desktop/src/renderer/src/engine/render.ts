@@ -1,6 +1,7 @@
 // Draws one frame of a project with Canvas 2D. Shared by the preview, MP4 export and PNG/JPG frame export, so what
 // you see is what you export. Mirrors the macOS app's FrameRenderer: same positions, sizes and text animations.
 import { drawWithTransition } from './transitions'
+import { bandsAt, drawCarousel, drawLogo, drawVisualizer, type AudioLevels } from './effects'
 import type { Clip, ColorAdjust, GradientLayer, MediaItem, Project, ShapeLayer, TextAnimation, TextLayer, Transform } from './model'
 import { canvasSize, contentKind, contentValue, transitionLength } from './model'
 import { ease, stackedClips, transformAt } from './timing'
@@ -24,6 +25,8 @@ export interface FrameSources {
   videoFrame(clip: Clip): Drawable | undefined
   /** A still image by media id. */
   image(item: MediaItem): Drawable | undefined
+  /** The spectrum of an audio file, for visualizers. */
+  levels?(audioID: string): AudioLevels | undefined
 }
 
 export const noSources: FrameSources = { videoFrame: () => undefined, image: () => undefined }
@@ -112,7 +115,30 @@ export class FrameRenderer {
         break
       }
       case 'gradient': img = gradientImage(contentValue(clip.content, 'gradient')!, clip.start + t, W, H); break
-      default: return // carousel, visualizer and logo arrive with the effects milestone
+      case 'carousel': {
+        const c = contentValue(clip.content, 'carousel')!
+        const images = c.imageIDs.flatMap((id) => { const m = this.media.get(id); const d = m && sources.image(m); return d ? [d] : [] })
+        const cv = makeCanvas(W, H)
+        drawCarousel(cv.getContext('2d')!, c, t, images, W, H)
+        img = cv
+        break
+      }
+      case 'visualizer': {
+        const v = contentValue(clip.content, 'visualizer')!
+        const cv = makeCanvas(W, H)
+        drawVisualizer(cv.getContext('2d')!, v, bandsAt(sources.levels?.(v.audioID), clip.sourceIn + t), W, H)
+        img = cv
+        break
+      }
+      case 'logo': {
+        // Logos place themselves in a corner; the clip's transform and transitions don't apply.
+        const l = contentValue(clip.content, 'logo')!
+        const m = this.media.get(l.mediaID)
+        const d = m && sources.image(m)
+        if (d) drawLogo(ctx, l, d, t, clip.duration, W, H)
+        return
+      }
+      default: return
     }
     if (!img) return
     size = drawableSize(img)

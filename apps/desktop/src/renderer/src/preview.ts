@@ -5,12 +5,27 @@ import { clipEnd, contentKind, contentValue } from '@engine/model'
 import type { Drawable, FrameSources } from '@engine/render'
 import { audibleClips, gainAt, mergedSpeech, voiceRanges } from '@engine/audio'
 import { hasSpeedRamp, rampSpeed, sourceSpan, sourceTime } from '@engine/timing'
-import { loadImage, mediaURL } from '@engine/media'
+import { levelsFor, loadImage, mediaURL } from '@engine/media'
+import type { AudioLevels } from '@engine/effects'
 
 export class PreviewSources implements FrameSources {
   private elements = new Map<string, HTMLMediaElement>()
   private images = new Map<string, ImageBitmap | 'loading'>()
+  private spectra = new Map<string, AudioLevels | 'loading'>()
+  private project: Project | undefined
   onReady: () => void = () => undefined
+
+  /** Visualizer spectra are analysed once per audio file, in the background. */
+  levels(audioID: string): AudioLevels | undefined {
+    const l = this.spectra.get(audioID)
+    if (l && l !== 'loading') return l
+    const item = this.project?.media.find((m) => m.id === audioID)
+    if (!l && item) {
+      this.spectra.set(audioID, 'loading')
+      levelsFor(item).then((x) => { if (x) { this.spectra.set(audioID, x); this.onReady() } }).catch(() => this.spectra.delete(audioID))
+    }
+    return undefined
+  }
 
   videoFrame(clip: Clip): Drawable | undefined {
     const el = this.elements.get(clip.id)
@@ -44,6 +59,7 @@ export class PreviewSources implements FrameSources {
 
   /** Puts every media element where the playhead says: playing, paused at the right frame, or stopped. */
   sync(p: Project, time: number, playing: boolean): void {
+    this.project = p
     const media = new Map(p.media.map((m) => [m.id, m]))
     const live = new Set<string>()
     const speech = p.duckLevel === undefined ? [] : mergedSpeech(voiceRanges(p))

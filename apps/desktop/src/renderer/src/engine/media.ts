@@ -1,5 +1,6 @@
 // Loading media in the renderer. Local files are served by the main process over media://local/<path>, which
 // supports byte ranges, so <video> seeking and mediabunny's partial reads both work.
+import { analyzeLevels, type AudioLevels } from './effects'
 import { ALL_FORMATS, CanvasSink, Input, UrlSource } from 'mediabunny'
 import type { Clip, MediaItem, Project } from './model'
 import { clipEnd, contentKind, contentValue, fileURLToPath } from './model'
@@ -52,11 +53,20 @@ export class ExportSources implements FrameSources {
       .filter((c) => contentKind(c.content) === 'media' && this.media.get(contentValue(c.content, 'media')!)?.kind === 'video')
   }
 
+  private spectra = new Map<string, AudioLevels>()
+
   async load(): Promise<void> {
     for (const m of this.project.media) {
       if (m.kind === 'image') { try { this.images.set(m.id, await loadImage(mediaURL(m))) } catch (e) { console.warn('image failed', m.url, e) } }
     }
+    for (const id of visualizerAudio(this.project)) {
+      const item = this.media.get(id)
+      const l = item && await levelsFor(item)
+      if (l) this.spectra.set(id, l)
+    }
   }
+
+  levels(audioID: string): AudioLevels | undefined { return this.spectra.get(audioID) }
 
   /** Decodes the video frames visible in frame `n`. Call once per frame, in order. */
   async prepare(n: number): Promise<void> {
@@ -95,4 +105,19 @@ export class ExportSources implements FrameSources {
     for (const i of this.inputs.values()) i.dispose()
     for (const b of this.images.values()) b.close()
   }
+}
+
+/** Audio files that visualizers in the project draw. */
+export function visualizerAudio(p: Project): string[] {
+  return [...new Set(p.tracks.flatMap((t) => t.clips).flatMap((c) => { const v = contentValue(c.content, 'visualizer'); return v ? [v.audioID] : [] }))]
+}
+
+/** Decodes an audio (or video) file to mono and analyses its spectrum for the visualizer. */
+export async function levelsFor(item: MediaItem): Promise<AudioLevels | undefined> {
+  const ctx = new OfflineAudioContext(1, 1, 44100)
+  const buf = await decodeAudio(item, ctx)
+  if (!buf) return undefined
+  const mono = new Float32Array(buf.length)
+  for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) mono[i] += d[i] / buf.numberOfChannels }
+  return analyzeLevels(mono, buf.sampleRate, 30)
 }
