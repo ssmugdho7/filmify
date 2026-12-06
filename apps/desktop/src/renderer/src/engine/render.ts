@@ -1,5 +1,6 @@
 // Draws one frame of a project with Canvas 2D. Shared by the preview, MP4 export and PNG/JPG frame export, so what
 // you see is what you export. Mirrors the macOS app's FrameRenderer: same positions, sizes and text animations.
+import { applyChromaKey } from './chroma'
 import { drawWithTransition } from './transitions'
 import { bandsAt, drawCarousel, drawLogo, drawVisualizer, type AudioLevels } from './effects'
 import type { Clip, ColorAdjust, GradientLayer, MediaItem, Project, ShapeLayer, TextAnimation, TextLayer, Transform } from './model'
@@ -146,6 +147,11 @@ export class FrameRenderer {
     // Media is fitted inside the canvas first, like the macOS app's aspectFit.
     let w = size.width, h = size.height
     if (fit) { const s = Math.min(W / w, H / h); w *= s; h *= s }
+    // Green screen, keyed at the size it is drawn (capped so a zoomed-in clip stays fast).
+    if (kind === 'media' && clip.chromaKey) {
+      const k = Math.min(1, Math.max(W, H) / Math.max(w, h))
+      img = applyChromaKey(img, w * k, h * k, clip.chromaKey)
+    }
     const tr = transformAt(clip, t)
     ctx.save()
     placeLayer(ctx, tr, W, H)

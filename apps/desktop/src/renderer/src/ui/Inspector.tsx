@@ -174,6 +174,22 @@ export function Inspector() {
         </section>
       )}
 
+      {visual && media && media.kind !== 'audio' && (
+        <section>
+          <h3>{t('insp.greenScreen')}</h3>
+          <Row label={t('insp.greenScreen')}>
+            <input type="checkbox" checked={!!clip.chromaKey} data-testid="chroma-toggle"
+              onChange={(e) => update((c) => ({ ...c, chromaKey: e.target.checked ? { keyColor: { r: 0, g: 1, b: 0, a: 1 }, tolerance: 0.25, softness: 0.1 } : undefined }))} />
+          </Row>
+          {clip.chromaKey && (
+            <>
+              <Row label={t('insp.keyColor')}><Color value={clip.chromaKey.keyColor} onChange={(c) => update((x) => ({ ...x, chromaKey: { ...x.chromaKey!, keyColor: c } }))} /></Row>
+              <Row label={t('insp.tolerance')}><Slider value={clip.chromaKey.tolerance} min={0.02} max={0.6} onChange={(v) => update((x) => ({ ...x, chromaKey: { ...x.chromaKey!, tolerance: v } }))} /></Row>
+              <Row label={t('insp.softness')}><Slider value={clip.chromaKey.softness} min={0} max={0.4} onChange={(v) => update((x) => ({ ...x, chromaKey: { ...x.chromaKey!, softness: v } }))} /></Row>
+            </>
+          )}
+        </section>
+      )}
       {solid && <section><h3>{t('insp.color')}</h3><Row label={t('desk.fill')}><Color value={solid} onChange={(c) => update((x) => ({ ...x, content: { solid: { _0: c } } }))} /></Row></section>}
       {gradient && (
         <section>

@@ -86,6 +86,14 @@ beforeAll(async () => {
   fx.tracks[3].clips = [newClip(mediaContent(bed.id), 0, 2)]
   writeFileSync(join(dir, 'effects.json'), serializeProject(fx))
 
+  // 5. Green screen: a green photo keyed out over a blue background.
+  const gs = newProject(); gs.aspect = 'square1x1'
+  const gimg = { id: uuid(), url: pathToFileURL(join(dir, 'green.png')), kind: 'image' as const, duration: 5 }
+  gs.media = [gimg]
+  gs.tracks[0].clips = [newClip(solidContent(rgba(0, 0, 0.6)), 0, 1)]
+  gs.tracks[1].clips = [newClip(mediaContent(gimg.id), 0, 1, { chromaKey: { keyColor: rgba(0, 1, 0), tolerance: 0.25, softness: 0.1 } })]
+  writeFileSync(join(dir, 'chroma.json'), serializeProject(gs))
+
   const jobs = {
     jobs: [
       { name: 'portrait', project: join(dir, 'portrait.json'), out: aOut, samples: [{ time: 1, x: 540, y: 960 }, { time: 1, x: 60, y: 1700 }],
@@ -106,6 +114,7 @@ beforeAll(async () => {
       { name: 'effects', project: join(dir, 'effects.json'), out: join(dir, 'effects.mp4'),
         samples: [{ time: 1, x: 1920 - 43 - 81, y: 43 + 81 }, { time: 1, x: 960, y: 540 }],
         regions: [{ time: 1, x: 192, y: 1080 - 130 - 300, w: 1536, h: 300, from: [0, 0, 0] }] },
+      { name: 'chroma', project: join(dir, 'chroma.json'), out: join(dir, 'chroma.mp4'), samples: [{ time: 0.5, x: 540, y: 540 }] },
       { name: 'landscape', project: join(dir, 'landscape.json'), out: join(dir, 'landscape.mp4'), samples: [{ time: 1.5, x: 960, y: 540 }, { time: 1.5, x: 288, y: 540 }, { time: 1.5, x: 40, y: 540 }, { time: 2.5, x: 960, y: 540 }] }
     ]
   }
@@ -155,6 +164,12 @@ describe('MP4 export', () => {
     expect(r?.error).toBeUndefined()
     expect([r.width, r.height]).toEqual([1920, 1080])
     expect(r.hasAudio).toBe(true)
+  })
+
+  it('keys out a green screen', () => {
+    const r = results.chroma
+    expect(r?.error).toBeUndefined()
+    expect(near(r.pixels[0].rgba, [0, 0, 153]), `centre ${r.pixels[0].rgba}`).toBe(true)
   })
 
   it('draws entry transitions (a wipe reveals from the left)', () => {
