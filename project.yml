@@ -20,12 +20,17 @@ targets:
     platform: macOS
     sources:
       - path: Chalchitra
+      - path: Assets/AppIcon.icns
+        buildPhase: resources
     dependencies:
       - package: WhisperKit
     info:
       path: Chalchitra/Resources/Info.plist
       properties:
         CFBundleDisplayName: Chalchitra Studio
+        CFBundleName: Chalchitra Studio
+        CFBundleIconFile: AppIcon
+        NSHighResolutionCapable: true
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, bn]
         LSApplicationCategoryType: public.app-category.video

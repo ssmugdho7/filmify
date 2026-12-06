@@ -1,11 +1,25 @@
 #!/usr/bin/env bash
-# Builds Chalchitra.app with only the Command Line Tools (no Xcode needed).
-# Output: build/Chalchitra.app (ad-hoc signed, runs on this Mac).
+# Builds Chalchitra Studio with only the Command Line Tools (no Xcode needed).
+#
+#   ./scripts/build-app.sh            -> build/Chalchitra.app (ad-hoc signed, runs on this Mac)
+#   ./scripts/build-app.sh --install  -> also installs "/Applications/Chalchitra Studio.app"
+#                                        (or ~/Applications if /Applications is not writable),
+#                                        so it shows up in Spotlight, Launchpad and the Dock.
+#   Re-run with --install any time to update the installed copy.
+#
 # With Xcode installed you can use scripts/bootstrap.sh + Chalchitra.xcodeproj instead.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-CONFIG="${1:-release}"
+CONFIG=release
+INSTALL=0
+for arg in "$@"; do
+  case "$arg" in
+    --install) INSTALL=1 ;;
+    debug|release) CONFIG="$arg" ;;
+    *) echo "Unknown option: $arg (use --install, debug or release)"; exit 1 ;;
+  esac
+done
 VERSION="$(awk -F'"' '/MARKETING_VERSION/ {print $2}' project.yml)"
 BUILD_NUM="$(awk -F'"' '/CURRENT_PROJECT_VERSION/ {print $2}' project.yml)"
 
@@ -16,6 +30,7 @@ APP=build/Chalchitra.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Chalchitra"
+cp Assets/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -24,7 +39,9 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <dict>
 	<key>CFBundleDevelopmentRegion</key><string>en</string>
 	<key>CFBundleDisplayName</key><string>Chalchitra Studio</string>
-	<key>CFBundleName</key><string>Chalchitra</string>
+	<key>CFBundleName</key><string>Chalchitra Studio</string>
+	<key>CFBundleIconFile</key><string>AppIcon</string>
+	<key>CFBundleIconName</key><string>AppIcon</string>
 	<key>CFBundleExecutable</key><string>Chalchitra</string>
 	<key>CFBundleIdentifier</key><string>studio.chalchitra.app</string>
 	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
@@ -58,4 +75,33 @@ ENT
 
 codesign --force --sign - --options runtime --entitlements build/Chalchitra.entitlements "$APP"
 codesign --verify --strict "$APP"
-echo "Built $APP (version $VERSION). Open it with: open $APP"
+echo "Built $APP (version $VERSION)."
+
+if [[ $INSTALL == 0 ]]; then
+  echo "Open it with: open $APP    (or install it with: ./scripts/build-app.sh --install)"
+  exit 0
+fi
+
+DEST_DIR=/Applications
+[[ -w "$DEST_DIR" ]] || { DEST_DIR="$HOME/Applications"; mkdir -p "$DEST_DIR"; }
+DEST="$DEST_DIR/Chalchitra Studio.app"
+
+# Quit a running copy so it can be replaced.
+if pgrep -x Chalchitra >/dev/null; then
+  osascript -e 'tell application id "studio.chalchitra.app" to quit' >/dev/null 2>&1 || true
+  for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -x Chalchitra >/dev/null || break; sleep 0.5; done
+fi
+
+rm -rf "$DEST"
+ditto "$APP" "$DEST"
+codesign --force --sign - --options runtime --entitlements build/Chalchitra.entitlements "$DEST"
+xattr -dr com.apple.quarantine "$DEST" 2>/dev/null || true
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+"$LSREGISTER" -f "$DEST"
+mdimport "$DEST" 2>/dev/null || true
+touch "$DEST"
+# Remove the staging copy so Spotlight only lists the installed app.
+"$LSREGISTER" -u "$APP" >/dev/null 2>&1 || true
+rm -rf "$APP"
+echo "Installed $DEST"
+echo "Find it with Spotlight (Cmd-Space, type \"Chalchitra\") or in Launchpad. Update later by re-running: ./scripts/build-app.sh --install"
