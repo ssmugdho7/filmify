@@ -28,6 +28,14 @@ open Chalchitra.xcodeproj       # then press Run
 xcodebuild -project Chalchitra.xcodeproj -scheme Chalchitra -configuration Debug build
 ```
 
+Without Xcode (Command Line Tools only, `xcode-select --install`):
+
+```bash
+./scripts/build-app.sh          # builds and ad-hoc signs build/Chalchitra.app
+open build/Chalchitra.app
+./scripts/test.sh               # runs the tests, including real exports in every aspect ratio
+```
+
 First launch: macOS will ask for Screen Recording and Microphone permission when you use the recorder.
 The first Auto Caption run downloads the Whisper model (about 600 MB) and then works offline.
 

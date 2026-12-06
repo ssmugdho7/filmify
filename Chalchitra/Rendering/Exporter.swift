@@ -82,21 +82,31 @@ enum Exporter {
 
         if Task.isCancelled {
             writer.cancelWriting()
-            try? FileManager.default.removeItem(at: url)
+            removePartial(url)
             throw CancellationError()
         }
         if reader.status == .failed || writer.status == .failed {
             let err = writer.error ?? reader.error
             writer.cancelWriting()
-            try? FileManager.default.removeItem(at: url)
+            removePartial(url)
             throw err ?? NSError(domain: "Chalchitra", code: 42)
         }
         await writer.finishWriting()
         if writer.status != .completed {
-            try? FileManager.default.removeItem(at: url)
+            removePartial(url)
             throw writer.error ?? NSError(domain: "Chalchitra", code: 43)
         }
         progress(1)
+    }
+
+    /// Deletes a failed export and the temporary "<name>.sb-…" files AVAssetWriter leaves beside it.
+    private static func removePartial(_ url: URL) {
+        let fm = FileManager.default
+        try? fm.removeItem(at: url)
+        let dir = url.deletingLastPathComponent(), prefix = url.lastPathComponent + ".sb-"
+        for name in (try? fm.contentsOfDirectory(atPath: dir.path)) ?? [] where name.hasPrefix(prefix) {
+            try? fm.removeItem(at: dir.appendingPathComponent(name))
+        }
     }
 
     /// Moves samples from reader to writer. Finishes when the reader runs dry, when the export is cancelled,

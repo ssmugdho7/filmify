@@ -5,3 +5,5 @@ DerivedData/
 xcuserdata/
 .swiftpm/
 Secrets.xcconfig
+.build/
+Chalchitra/Resources/
