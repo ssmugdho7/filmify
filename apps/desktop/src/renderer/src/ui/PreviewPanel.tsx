@@ -12,6 +12,7 @@ export function PreviewPanel() {
   const playhead = useEditor((s) => s.playhead)
   const playing = useEditor((s) => s.playing)
   const selectedId = useEditor((s) => s.selectedId)
+  const picking = useEditor((s) => s.pickPoint !== null)
   const t = useEditor((s) => s.t)
   const sources = useMemo(() => new PreviewSources(), [])
   const renderer = useMemo(() => new FrameRenderer(project), [project])
@@ -48,6 +49,11 @@ export function PreviewPanel() {
   // Drag the selected layer around the canvas.
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const s = useEditor.getState()
+    if (s.pickPoint) {
+      const r = e.currentTarget.getBoundingClientRect()
+      s.pickPoint((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height)
+      return
+    }
     const f = findClip(s.project, s.selectedId)
     if (!f) return
     const rect = e.currentTarget.getBoundingClientRect()
@@ -80,12 +86,13 @@ export function PreviewPanel() {
 
   return (
     <section className="preview">
-      <div className="stage">
+      <div className={`stage ${picking ? 'picking' : ''}`}>
+        {picking && <div className="pick-hint">{t('ux.zoomHereNow')}</div>}
         <canvas
           ref={canvasRef}
           width={size.width}
           height={size.height}
-          style={{ cursor: selectedId ? 'move' : 'default' }}
+          style={{ cursor: picking ? 'crosshair' : selectedId ? 'move' : 'default' }}
           onPointerDown={onPointerDown}
           data-testid="preview-canvas"
         />

@@ -46,7 +46,7 @@ export function ExportDialog() {
           )}
           <div className="buttons">
             <button onClick={close}>{t('common.cancel')}</button>
-            <button className="primary" disabled={!picked.length} onClick={() => runExports(picked, mode)}>{t('tool.export')} ({picked.length})</button>
+            <button className="primary" disabled={!picked.length} onClick={() => runExports(picked, mode)} data-testid="export-go">{t('tool.export')} ({picked.length})</button>
           </div>
         </div>
       </div>
@@ -76,7 +76,7 @@ export function ExportDialog() {
         </ul>
         <div className="buttons">
           {running && <button onClick={() => st.abort?.abort()}>{t('common.cancel')}</button>}
-          {!running && <button className="primary" onClick={close}>{t('common.close')}</button>}
+          {!running && <button className="primary" onClick={close} data-testid="export-close">{t('common.close')}</button>}
         </div>
       </div>
     </div>

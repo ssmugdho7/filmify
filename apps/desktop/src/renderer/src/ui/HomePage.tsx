@@ -1,0 +1,100 @@
+// Start page: "What do you want to make today?" — type it in your own words or pick a card; the app shows how it is
+// done (steps and tips) and Start opens the right page already set up. Recent projects are underneath.
+import { useEffect, useState } from 'react'
+import { INTENTS, intent, resolveIntent, type IntentID } from '@engine/intents'
+import { textModel } from '@engine/ai'
+import { ASPECTS } from '@engine/model'
+import { useAI } from '../aiState'
+import { useEditor } from '../store'
+import { openProject, openRecent } from '../actions'
+import { Icon } from './Icons'
+
+export function HomePage() {
+  const t = useEditor((s) => s.t), lang = useEditor((s) => s.lang)
+  const recent = useEditor((s) => s.recent)
+  const hasWork = useEditor((s) => s.project.tracks.some((tr) => tr.clips.length > 0))
+  const ai = useAI((s) => s.state), loadAI = useAI((s) => s.load)
+  useEffect(() => { void loadAI() }, [])
+  const [wish, setWish] = useState('')
+  const [picked, setPicked] = useState<IntentID | null>(null)
+  const [thinking, setThinking] = useState(false)
+  const [unsure, setUnsure] = useState(false)
+
+  const ask = async () => {
+    if (!wish.trim()) return
+    setThinking(true); setUnsure(false)
+    const id = await resolveIntent(wish, ai ? textModel(ai) : null)
+    setThinking(false)
+    if (id) setPicked(id); else setUnsure(true)
+  }
+
+  const start = (id: IntentID) => {
+    const i = intent(id), s = useEditor.getState()
+    const empty = s.project.tracks.every((tr) => !tr.clips.length)
+    if (empty && i.page === 'editor') s.setAspect(i.aspect)
+    s.setGuide(id)
+    useEditor.setState({ startAction: i.start ?? null })
+    s.setPage(i.page)
+  }
+
+  const chosen = picked ? intent(picked) : null
+  const other = lang === 'bn' ? 'en' : 'bn'
+  return (
+    <div className="home" data-testid="home">
+      <header className="home-hero">
+        <h1>{t('ux.homeTitle')}</h1>
+        <p className="other-lang" lang={other}>{t(`ux.homeTitle.${other}`)}</p>
+        <form className="wish" onSubmit={(e) => { e.preventDefault(); void ask() }}>
+          <input type="text" value={wish} onChange={(e) => { setWish(e.target.value); setUnsure(false) }} placeholder={t('ux.wishPlaceholder')} aria-label={t('ux.wishPlaceholder')} data-testid="wish" />
+          <button className="primary" type="submit" disabled={!wish.trim() || thinking}>{thinking ? t('common.working') : t('ux.suggest')}</button>
+        </form>
+        {unsure && <p className="hint">{t('ux.wishUnsure')}</p>}
+      </header>
+
+      <div className="home-body">
+        <div className="intent-grid" role="list">
+          {INTENTS.map((i) => (
+            <button key={i.id} role="listitem" className={`intent-card ${picked === i.id ? 'on' : ''}`} onClick={() => setPicked(i.id)} data-testid={`intent-${i.id}`} aria-pressed={picked === i.id}>
+              <Icon name={i.icon} size={30} />
+              <strong>{i.title[lang]}</strong>
+              <span>{i.blurb[lang]}</span>
+            </button>
+          ))}
+        </div>
+
+        <aside className="howto" data-testid="howto" aria-live="polite">
+          {chosen ? (
+            <>
+              <h2><Icon name={chosen.icon} /> {chosen.title[lang]}</h2>
+              <p className="hint">{t('ux.howTo')} · {ASPECTS[chosen.aspect].label}</p>
+              <ol className="steps">{chosen.steps.map((s, k) => <li key={k}>{s[lang]}</li>)}</ol>
+              {chosen.tips.length > 0 && (
+                <div className="tips"><strong>{t('ux.tips')}</strong><ul>{chosen.tips.map((s, k) => <li key={k}>{s[lang]}</li>)}</ul></div>
+              )}
+              <button className="primary big" onClick={() => start(chosen.id)} data-testid="intent-start">{t('ux.start')} →</button>
+            </>
+          ) : (
+            <div className="empty">
+              <Icon name="sparkle" size={36} />
+              <p>{t('ux.pickHint')}</p>
+            </div>
+          )}
+        </aside>
+      </div>
+
+      <section className="recent">
+        <h2>{t('ux.recent')}</h2>
+        <div className="recent-list">
+          {hasWork && <button className="recent-item current" onClick={() => useEditor.getState().setPage('editor')}><Icon name="scissors" /> {t('ux.continue')}</button>}
+          {recent.map((r) => (
+            <button key={r.path} className="recent-item" title={r.path} onClick={async () => { if (await openRecent(r.path)) useEditor.getState().setPage('editor') }}>
+              <Icon name="folder" /> <span>{r.name || r.path.split(/[\\/]/).pop()}</span> <small>{new Date(r.at).toLocaleDateString(lang === 'bn' ? 'bn-BD' : undefined)}</small>
+            </button>
+          ))}
+          <button className="recent-item" onClick={async () => { await openProject(); if (useEditor.getState().path) useEditor.getState().setPage('editor') }}><Icon name="folder" /> {t('ux.openProject')}</button>
+          {!recent.length && !hasWork && <span className="hint">{t('ux.noRecent')}</span>}
+        </div>
+      </section>
+    </div>
+  )
+}

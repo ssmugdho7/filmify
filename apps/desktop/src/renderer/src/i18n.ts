@@ -1,10 +1,12 @@
 // Bangla + English UI. Most strings come from shared/i18n/strings.json (the same ones the macOS app uses);
 // the few only this app needs are below.
 import shared from '@shared/i18n/strings.json'
+import { UX } from './i18n-ux'
 
 export type Lang = 'en' | 'bn'
 
 const local: Record<string, { en: string; bn: string }> = {
+  ...UX,
   'desk.aiFallback': { en: 'The AI storyboard could not be used, so the built-in writer wrote it', bn: 'এআই স্টোরিবোর্ড ব্যবহার করা যায়নি, তাই অ্যাপের নিজস্ব লেখক লিখেছে' },
   'desk.unreadableAudio': { en: 'That audio file could not be read.', bn: 'অডিও ফাইলটি পড়া যায়নি।' },
   'desk.pictures': { en: 'Product photos', bn: 'পণ্যের ছবি' },

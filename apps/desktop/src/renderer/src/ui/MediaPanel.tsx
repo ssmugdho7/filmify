@@ -70,7 +70,7 @@ function MediaList() {
 
 const css = (c: RGBA | null | undefined) => (c ? `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${c.a})` : undefined)
 
-function TextPresets() {
+export function TextPresets() {
   const { t, lang, addLayer, playhead } = useEditor()
   return (
     <div className="tab-body">
@@ -89,7 +89,7 @@ function TextPresets() {
   )
 }
 
-function ReelsList() {
+export function ReelsList() {
   const { t, lang } = useEditor()
   return (
     <div className="tab-body">
@@ -108,7 +108,7 @@ function ReelsList() {
 }
 
 let sharedPath = ''
-function SoundList() {
+export function SoundList() {
   const { t, addSound } = useEditor()
   const [ready, setReady] = useState(!!sharedPath)
   const [playing, setPlaying] = useState<HTMLAudioElement | null>(null)

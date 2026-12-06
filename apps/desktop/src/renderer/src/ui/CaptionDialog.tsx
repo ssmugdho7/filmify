@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { captionStyle, chunkCues } from '@engine/captions'
 import { Cancelled, cancelTranscription, projectAudio16k, transcribe, type Quality, type TranscribeProgress } from '@engine/transcribe'
 import { useEditor } from '../store'
+import { Modal } from './AIDialogs'
 
 type Lang = 'bengali' | 'english' | 'auto'
 
@@ -47,9 +48,7 @@ export function CaptionDialog({ onClose }: { onClose: () => void }) {
     : t('common.working')
 
   return (
-    <div className="modal-backdrop">
-      <div className="modal" role="dialog" aria-modal="true" aria-label={t('tool.caption')}>
-        <h2>{t('tool.caption')}</h2>
+    <Modal title={t('tool.caption')} onClose={() => { if (!busy) onClose() }}>
         <p className="hint">{t('desk.captionHelp')}</p>
         <label className="row"><span>{t('common.language')}</span>
           <select value={lang} disabled={busy} onChange={(e) => setLang(e.target.value as Lang)}>
@@ -77,7 +76,6 @@ export function CaptionDialog({ onClose }: { onClose: () => void }) {
           <button onClick={() => { if (busy) cancelTranscription(); setBusy(false); onClose() }}>{t('common.cancel')}</button>
           <button className="primary" disabled={busy} onClick={run}>{t('caption.generate')}</button>
         </div>
-      </div>
-    </div>
+    </Modal>
   )
 }

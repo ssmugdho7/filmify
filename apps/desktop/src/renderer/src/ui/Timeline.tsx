@@ -1,4 +1,5 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
+import { cutPoints, isMainTrack, packMain, reorderMain } from '@engine/edit'
 import type { Clip } from '@engine/model'
 import { clipEnd, contentKind, cueEnd, cueStart, cueText, projectDuration } from '@engine/model'
 import { clipLabel, findClip, trackName, useEditor } from '../store'
@@ -16,6 +17,20 @@ export function Timeline() {
   const s = useEditor()
   const { project, pxPerSecond: px, t } = s
   const scroller = useRef<HTMLDivElement>(null)
+  // Ctrl/⌘ + scroll (or a trackpad pinch) zooms the timeline around the pointer.
+  useEffect(() => {
+    const el = scroller.current!
+    const wheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return
+      e.preventDefault()
+      const st = useEditor.getState()
+      const at = (e.clientX - el.getBoundingClientRect().left + el.scrollLeft - HEAD_W) / st.pxPerSecond
+      st.setZoom(st.pxPerSecond * Math.exp(-e.deltaY * 0.01))
+      el.scrollLeft = at * useEditor.getState().pxPerSecond - (e.clientX - el.getBoundingClientRect().left - HEAD_W)
+    }
+    el.addEventListener('wheel', wheel, { passive: false })
+    return () => el.removeEventListener('wheel', wheel)
+  }, [])
   const duration = projectDuration(project)
   const width = Math.max((duration + 10) * px, 800)
   const allClips = project.tracks.flatMap((tr) => tr.clips)
@@ -77,10 +92,24 @@ export function Timeline() {
           c.duration = Math.min(Math.max(snap(clipEnd(orig) + dt, clip.id) - orig.start, 0.1), maxDur)
         }
         p.tracks[f.ti].clips[f.ci] = c
+        // The main track stays gap-free while trimming; moving reorders when the drag ends.
+        if (mode !== 'move' && isMainTrack(p, f.ti)) packMain(p)
         return { project: p, dirty: true }
       })
     }
-    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
+    const up = () => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up)
+      if (!started || mode !== 'move') return
+      useEditor.setState((st) => {
+        const p = structuredClone(st.project)
+        const f = findClip(p, clip.id)
+        if (!f || !isMainTrack(p, f.ti)) return {}
+        const mid = f.clip.start + f.clip.duration / 2
+        const others = p.tracks[f.ti].clips.filter((x) => x.id !== clip.id)
+        reorderMain(p, clip.id, others.filter((x) => x.start + x.duration / 2 < mid).length)
+        return { project: p }
+      })
+    }
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up)
   }
 
@@ -101,8 +130,9 @@ export function Timeline() {
   return (
     <footer className="timeline" data-testid="timeline">
       <div className="timeline-tools">
-        <button onClick={s.splitAtPlayhead} title="S">✂ {t('menu.split')}</button>
-        <label className="inline">{t('desk.zoom')}<input type="range" min={10} max={400} value={px} onChange={(e) => s.setZoom(Number(e.target.value))} /></label>
+        <span className="hint">{t('ux.timelineHint')}</span>
+        <span className="spacer" />
+        <label className="inline">{t('desk.zoom')}<input type="range" min={10} max={400} value={px} onChange={(e) => s.setZoom(Number(e.target.value))} aria-label={t('ux.timelineZoom')} /></label>
       </div>
       <div className="tracks" ref={scroller}>
         <div className="tracks-inner" style={{ width: width + HEAD_W }}>
@@ -110,7 +140,7 @@ export function Timeline() {
             {ticks.map((x) => <span key={x} style={{ left: x * px }}>{Number.isInteger(x) ? `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}` : ''}</span>)}
           </div>
           {project.tracks.map((track, ti) => (
-            <div className={`track ${track.kind}`} key={track.id} style={{ height: TRACK_H }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => onDrop(e, ti)}>
+            <div className={`track ${track.kind} ${isMainTrack(project, ti) ? 'main' : ''}`} key={track.id} style={{ height: TRACK_H }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => onDrop(e, ti)}>
               <div className="track-head" style={{ width: HEAD_W }}>
                 <span title={track.name}>{trackName(track.name, t)}</span>
                 <button className="mini" title={track.kind === 'audio' ? 'Mute' : 'Hide'} aria-pressed={track.kind === 'audio' ? track.isMuted : track.isHidden}
@@ -123,7 +153,12 @@ export function Timeline() {
                   ? project.captions.map((cue) => (
                     <div key={cue.id} className="clip caption" style={{ left: cueStart(cue) * px, width: Math.max((cueEnd(cue) - cueStart(cue)) * px, 4) }} title={cueText(cue)}>{cueText(cue)}</div>
                   ))
-                  : track.clips.map((clip) => (
+                  : [...(isMainTrack(project, ti) ? cutPoints(project).map((cut) => (
+                    <button key={`cut-${cut.rightId}`} className={`cut-btn ${cut.kind !== 'none' ? 'has' : ''}`} style={{ left: cut.time * px - 11 }}
+                      title={t('ux.tool.transitions')} aria-label={t('ux.tool.transitions')} data-testid="cut-btn"
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={() => { s.select(cut.rightId); s.setPanel('transitions') }}>{cut.kind !== 'none' ? '⧓' : '+'}</button>
+                  )) : []), ...track.clips.map((clip) => (
                     <div key={clip.id} className={`clip ${contentKind(clip.content)} ${s.selectedId === clip.id ? 'selected' : ''}`}
                       style={{ left: clip.start * px, width: Math.max(clip.duration * px, 6) }}
                       onPointerDown={(e) => dragClip(e, clip, 'move')} data-testid="clip" title={clipLabel(project, clip, t)}>
@@ -131,7 +166,7 @@ export function Timeline() {
                       <span className="label">{clipLabel(project, clip, t)}</span>
                       <div className="handle right" onPointerDown={(e) => dragClip(e, clip, 'right')} />
                     </div>
-                  ))}
+                  ))]}
               </div>
             </div>
           ))}

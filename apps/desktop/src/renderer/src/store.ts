@@ -4,10 +4,15 @@ import {
   clipEnd, contentKind, contentValue, gradientContent, mediaContent, newClip, newProject, newShapeLayer, newTextLayer,
   newTrack, parseProject, pathToFileURL, projectDuration, rgba, serializeProject, shapeContent, solidContent, textContent, uuid
 } from '@engine/model'
-import { splitClip } from '@engine/timing'
+import { deleteClip, isMainTrack, packMain, reorderMain, splitAt } from '@engine/edit'
+import type { IntentID, Page } from '@engine/intents'
+import type { TourPos } from '@engine/tour'
 import { probeMedia } from '@engine/media'
 import type { Lang } from './i18n'
 import { translate } from './i18n'
+
+export type ToolPanel = 'speed' | 'zoom' | 'transitions' | 'text' | 'stickers' | 'effects' | 'audio' | 'voice' | 'captions' | 'filters' | 'canvas' | 'background' | 'hooks' | 'volume'
+export interface RecentProject { path: string; name: string; at: number }
 
 export interface ExportJob { presetId: string; name: string; path: string; progress: number; done: boolean; error?: string }
 export interface ExportState { phase: 'choose' | 'running' | 'done'; jobs: ExportJob[]; abort?: AbortController }
@@ -25,7 +30,22 @@ interface EditorState {
   exportState: ExportState | null
   undoStack: Project[]
   redoStack: Project[]
+  page: Page
+  /** The start-page choice whose steps show beside the editor ("How to do this"). */
+  guide: IntentID | null
+  panel: ToolPanel | null
+  /** While set, a click on the preview picks a point (zoom to here) instead of moving the layer. */
+  pickPoint: ((x: number, y: number) => void) | null
+  recent: RecentProject[]
+  /** What the editor does first when a start-page choice opens it. */
+  startAction: 'import' | 'script' | null
+  /** The guided tour being shown, if any. */
+  tour: TourPos | null
 
+  setPage: (p: Page) => void
+  setGuide: (g: IntentID | null) => void
+  setPanel: (p: ToolPanel | null) => void
+  setPickPoint: (f: ((x: number, y: number) => void) | null) => void
   t: (key: string) => string
   edit: (change: (p: Project) => Project | void) => void
   undo: () => void
@@ -69,6 +89,13 @@ export function findClip(p: Project, id: string | null): { clip: Clip; track: Tr
   return null
 }
 
+const loadRecent = (): RecentProject[] => { try { return JSON.parse(localStorage.getItem('recent') ?? '[]') } catch { return [] } }
+function remember(path: string, name: string): RecentProject[] {
+  const list = [{ path, name, at: Date.now() }, ...loadRecent().filter((r) => r.path !== path)].slice(0, 8)
+  localStorage.setItem('recent', JSON.stringify(list))
+  return list
+}
+
 const savedLang = (localStorage.getItem('lang') as Lang | null) ?? (navigator.language.startsWith('bn') ? 'bn' : 'en')
 
 export const useEditor = create<EditorState>((set, get) => ({
@@ -84,6 +111,18 @@ export const useEditor = create<EditorState>((set, get) => ({
   exportState: null,
   undoStack: [],
   redoStack: [],
+  page: 'home',
+  guide: null,
+  panel: null,
+  pickPoint: null,
+  recent: loadRecent(),
+  startAction: null,
+  tour: null,
+
+  setPage: (page) => set({ page, panel: null, pickPoint: null, playing: false }),
+  setGuide: (guide) => set({ guide }),
+  setPanel: (panel) => set({ panel, pickPoint: null }),
+  setPickPoint: (pickPoint) => set({ pickPoint }),
 
   t: (key) => translate(get().lang, key),
 
@@ -114,10 +153,10 @@ export const useEditor = create<EditorState>((set, get) => ({
   newProject: () => set({ project: newProject(), path: null, dirty: false, selectedId: null, playhead: 0, undoStack: [], redoStack: [] }),
   loadProject: (text, path) => {
     const project = parseProject(text)
-    set({ project, path, dirty: false, selectedId: null, playhead: 0, undoStack: [], redoStack: [] })
+    set({ project, path, dirty: false, selectedId: null, playhead: 0, undoStack: [], redoStack: [], ...(path ? { recent: remember(path, project.name) } : {}) })
   },
   saveText: () => serializeProject(get().project),
-  markSaved: (path) => set({ path, dirty: false }),
+  markSaved: (path) => set({ path, dirty: false, recent: remember(path, get().project.name) }),
 
   importFiles: async (paths) => {
     const items: MediaItem[] = []
@@ -134,9 +173,17 @@ export const useEditor = create<EditorState>((set, get) => ({
     get().edit((p) => {
       let ti = trackIndex ?? p.tracks.findIndex((t) => t.kind === (item.kind === 'audio' ? 'audio' : 'visual'))
       if (ti < 0) { p.tracks.push(newTrack(item.kind === 'audio' ? 'audio' : 'visual', item.kind === 'audio' ? 'Music' : 'Video')); ti = p.tracks.length - 1 }
-      const start = at ?? Math.max(0, ...p.tracks[ti].clips.map(clipEnd))
-      const clip = newClip(mediaContent(item.id), start, item.duration)
+      const end = Math.max(0, ...p.tracks[ti].clips.map(clipEnd))
+      let start = at ?? end
+      // The main track is magnetic: a new clip goes in after the clip under `at` (or at the end), never over it.
+      if (isMainTrack(p, ti)) {
+        const under = p.tracks[ti].clips.find((c) => start > c.start && start < clipEnd(c))
+        start = under ? clipEnd(under) - 0.0001 : Math.min(start, end)
+        for (const c of p.tracks[ti].clips) if (c.start >= start) c.start += item.duration
+      }
+      const clip = newClip(mediaContent(item.id), start, item.kind === 'image' ? 5 : item.duration)
       p.tracks[ti].clips.push(clip)
+      if (isMainTrack(p, ti)) packMain(p)
       set({ selectedId: clip.id })
     })
   },
@@ -175,26 +222,33 @@ export const useEditor = create<EditorState>((set, get) => ({
     if (target && target.kind === f.track.kind && toTrack !== f.ti) {
       p.tracks[f.ti].clips.splice(f.ci, 1)
       target.clips.push(moved)
+      if (isMainTrack(p, f.ti)) packMain(p)
+    } else if (isMainTrack(p, f.ti)) {
+      // On the main track, moving means changing the order: the clip goes where its middle lands.
+      const mid = moved.start + moved.duration / 2
+      const others = p.tracks[f.ti].clips.filter((c) => c.id !== id).sort((a, b) => a.start - b.start)
+      reorderMain(p, id, others.filter((c) => c.start + c.duration / 2 < mid).length)
     } else p.tracks[f.ti].clips[f.ci] = moved
   }),
 
   splitAtPlayhead: () => {
-    const { playhead, selectedId } = get()
-    get().edit((p) => {
-      for (const track of p.tracks) {
-        const i = track.clips.findIndex((c) => (selectedId ? c.id === selectedId : true) && playhead > c.start && playhead < clipEnd(c))
-        if (i < 0) continue
-        const parts = splitClip(track.clips[i], playhead, uuid())
-        if (parts) { track.clips.splice(i, 1, ...parts); return }
-      }
-    })
+    const { playhead, selectedId, project } = get()
+    // The selected clip if the playhead is on it, otherwise the main-track clip under the playhead, otherwise any.
+    const on = (c: Clip) => playhead > c.start + 0.01 && playhead < clipEnd(c) - 0.01
+    const sel = findClip(project, selectedId)
+    const target = sel && on(sel.clip) ? sel.clip
+      : project.tracks.find((_, i) => isMainTrack(project, i))?.clips.find(on) ?? project.tracks.flatMap((t) => t.clips).find(on)
+    if (!target) return
+    let right: string | null = null
+    get().edit((p) => { right = splitAt(p, target.id, playhead) })
+    if (right) set({ selectedId: right })
   },
 
   deleteSelected: () => {
     const id = get().selectedId
     if (!id) return
-    get().edit((p) => { for (const t of p.tracks) t.clips = t.clips.filter((c) => c.id !== id) })
-    set({ selectedId: null })
+    get().edit((p) => deleteClip(p, id))
+    set({ selectedId: null, playhead: Math.min(get().playhead, projectDuration(get().project)) })
   },
 
   setAspect: (a) => get().edit((p) => { p.aspect = a; p.customSize = undefined })
@@ -239,3 +293,6 @@ export const clipLabel = (p: Project, c: Clip, t: (k: string) => string): string
     default: return contentKind(c.content)
   }
 }
+
+// End-to-end tests read (and set up) the editor state through this; the renderer has no other secrets to protect.
+;(globalThis as { __editor?: typeof useEditor }).__editor = useEditor

@@ -1,6 +1,10 @@
 // Commands used by the toolbar, menus and keyboard shortcuts.
 import { exportFrame, exportMP4 } from '@engine/exporter'
-import { useEditor, type ExportJob, type ExportState } from './store'
+import { findClip, useEditor, type ExportJob, type ExportState } from './store'
+import { encodeWAV } from '@engine/ai'
+import { insertStill, replaceMedia } from '@engine/edit'
+import { contentValue, fileURLToPath, pathToFileURL, uuid, type MediaItem } from '@engine/model'
+import type { VoiceFX } from '@engine/voicefx'
 import { PLATFORMS, type ReframeMode } from '@engine/presets'
 
 const s = () => useEditor.getState()
@@ -112,4 +116,79 @@ export async function addCarousel(): Promise<void> {
   const clip = carouselClip(s().project, s().playhead)
   if (!clip) { s().setError(s().t('desk.needPhotos')); return }
   s().addLayer(clip)
+}
+
+/** Picks files and puts them straight on the timeline (pictures and videos on the main track, sounds on Music). */
+export async function importToTimeline(paths?: string[]): Promise<number> {
+  const files = paths ?? await window.api.openMedia()
+  if (!files.length) return 0
+  const wasEmpty = s().project.tracks.every((t) => !t.clips.length)
+  const items = await s().importFiles(files)
+  // An empty project takes the shape of the first video added (portrait phone video → 9:16, and so on).
+  if (wasEmpty) {
+    const { probeMedia } = await import('@engine/media')
+    const first = items.find((m) => m.kind === 'video')
+    const info = first && await probeMedia(fileURLToPath(first.url))
+    if (info?.width && info.height) {
+      const r = info.width / info.height
+      s().setAspect(r < 0.7 ? 'portrait9x16' : r < 0.9 ? 'portrait4x5' : r < 1.2 ? 'square1x1' : 'landscape16x9')
+    }
+  }
+  for (const item of items) {
+    if (item.kind === 'audio') s().addSound(item, true)
+    else s().addMediaToTimeline(useEditor.getState().project.media.find((m) => m.id === item.id)!)
+  }
+  return items.length
+}
+
+/** Freeze frame: the selected video's picture at the playhead, held for 2 seconds there. */
+export async function freezeFrame(): Promise<void> {
+  const st = s()
+  const f = findClip(st.project, st.selectedId)
+  if (!f || st.playhead < f.clip.start || st.playhead > f.clip.start + f.clip.duration) return
+  const solo = structuredClone(st.project)
+  for (const t of solo.tracks) t.clips = t.clips.filter((c) => c.id === f.clip.id)
+  solo.captions = []
+  try {
+    const blob = await exportFrame(solo, st.playhead, 'image/png')
+    const path = await window.api.generatedPath('png')
+    await window.api.writeBytes(path, new Uint8Array(await blob.arrayBuffer()))
+    let id: string | null = null
+    st.edit((p) => { id = insertStill(p, f.clip.id, st.playhead, { id: uuid(), url: pathToFileURL(path), kind: 'image', duration: 2 }) })
+    if (id) useEditor.setState({ selectedId: id })
+  } catch (e) { st.setError(String(e)) }
+}
+
+/**
+ * Voice clean-up and effects: renders the clip's original sound through the effect into a new WAV and swaps it in.
+ * The original file is kept; choosing no clean-up and no effect swaps the original back.
+ */
+export async function applyVoiceFX(clipId: string, fx: VoiceFX): Promise<void> {
+  const st = s()
+  const f = findClip(st.project, clipId)
+  const now = f && st.project.media.find((m) => m.id === contentValue(f.clip.content, 'media'))
+  if (!f || !now) return
+  const original = st.project.media.find((m) => m.id === now.derivedFrom) ?? now
+  if (!fx.clean && !fx.normalize && fx.effect === 'none') {
+    if (original.id !== now.id) st.edit((p) => replaceMedia(p, clipId, original))
+    return
+  }
+  const { decodeAudio } = await import('@engine/media')
+  const buf = await decodeAudio(original, new OfflineAudioContext(1, 1, 48000))
+  if (!buf) throw new Error(st.t('desk.unreadableAudio'))
+  const { processVoice } = await import('@engine/voicefx')
+  const chans = processVoice(Array.from({ length: buf.numberOfChannels }, (_, c) => buf.getChannelData(c)), buf.sampleRate, fx)
+  const out = new AudioBuffer({ length: buf.length, numberOfChannels: chans.length, sampleRate: buf.sampleRate })
+  chans.forEach((c, i) => out.copyToChannel(c as Float32Array<ArrayBuffer>, i))
+  const path = await window.api.generatedPath('wav')
+  await window.api.writeBytes(path, encodeWAV(out))
+  const item: MediaItem = { id: uuid(), url: pathToFileURL(path), kind: 'audio', duration: original.duration, derivedFrom: original.id }
+  st.edit((p) => replaceMedia(p, clipId, item))
+}
+
+export async function openRecent(path: string): Promise<boolean> {
+  try {
+    s().loadProject(await window.api.readText(path), path)
+    return true
+  } catch (e) { s().setError(String((e as Error).message ?? e)); return false }
 }

@@ -1,5 +1,5 @@
 // AI Voice (text → voice-over at the playhead) and Script to Video (script → scenes, voice-over and captions).
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { aiWriter, synthesize, textModel, TONES, type Tone, type VoiceEngine, type VoiceOption } from '@engine/ai'
 import { CAPTION_STYLE_LIST, captionStyle, chunkCues } from '@engine/captions'
 import { ASPECTS, mediaContent, newClip, pathToFileURL, uuid, type AspectPreset, type CaptionStyleID } from '@engine/model'
@@ -11,12 +11,18 @@ import { VoicePicker } from './VoicePicker'
 
 const hasBangla = (s: string) => /[ঀ-৿]/.test(s)
 
+/** Inside a page (Home › Captions, Voice, …) dialogs draw as the page's own content instead of a floating window. */
+export const AsPage = createContext(false)
+
 export function Modal({ title, children, onClose, wide }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean }) {
+  const page = useContext(AsPage)
   useEffect(() => {
+    if (page) return
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [onClose])
+  }, [onClose, page])
+  if (page) return <section className={`page-card ${wide ? 'wide' : ''}`} aria-label={title}><h1>{title}</h1>{children}</section>
   return (
     <div className="modal-backdrop">
       <div className={`modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
@@ -34,10 +40,10 @@ function useAIState() {
   return ai
 }
 
-export function VoiceDialog({ onClose }: { onClose: () => void }) {
+export function VoiceDialog({ onClose, initialText = '' }: { onClose: () => void; initialText?: string }) {
   const t = useEditor((s) => s.t), lang = useEditor((s) => s.lang)
   const ai = useAIState()
-  const [text, setText] = useState('')
+  const [text, setText] = useState(initialText)
   const [engine, setEngine] = useState<VoiceEngine>(null)
   const [voice, setVoice] = useState<VoiceOption | null>(null)
   const [rate, setRate] = useState(1)
