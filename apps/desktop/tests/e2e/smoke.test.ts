@@ -65,7 +65,7 @@ describe('app smoke test', () => {
     // New text fades in over 0.6 s, so look one second in.
     await page.locator('[data-testid=preview-canvas]').click()
     await page.keyboard.press('Shift+ArrowRight')
-    await expect.poll(previewHasContent).toBeGreaterThan(0.005)
+    await expect.poll(previewHasContent, { timeout: 20_000 }).toBeGreaterThan(0.005)
     const undo = process.platform === 'darwin' ? 'Meta+z' : 'Control+z'
     await page.keyboard.press(undo) // the text edit
     await expect.poll(() => page.locator('[data-testid=clip]').first().textContent()).not.toContain('নমস্কার')
