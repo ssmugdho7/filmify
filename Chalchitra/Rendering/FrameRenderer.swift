@@ -73,6 +73,8 @@ final class FrameRenderer {
             else if let item = mediaByID[id], item.kind == .image { img = still(item) }
         case .text(let text):
             img = textImage(text, localTime: t, clipDuration: clip.duration); fitToCanvas = false
+        case .gradient(let g):
+            img = GradientRenderer.image(g, time: clip.start + t, canvas: canvasSize); fitToCanvas = false
         case .shape(let shape):
             img = ShapeRenderer.image(shape); fitToCanvas = false
         case .solid(let c):
@@ -127,11 +129,13 @@ final class FrameRenderer {
 
     private func textImage(_ text: TextLayer, localTime t: Double, clipDuration: Double) -> CIImage {
         let visible = TextAnimator.visibleText(text, localTime: t)
-        let key = "\(text.hashValue)|\(visible)"
+        let wrapWidth = canvasSize.width * (text.wrap ?? 0.9)
+        let key = "\(text.hashValue)|\(visible)|\(wrapWidth)"
         let base: CIImage
         if let c = textCache[key] { base = c } else {
             base = TextRasterizer.image(visible, font: text.fontName, size: text.fontSize, color: text.color,
-                                        stroke: text.stroke, strokeWidth: text.strokeWidth, box: text.background)
+                                        stroke: text.stroke, strokeWidth: text.strokeWidth, box: text.background,
+                                        maxWidth: wrapWidth)
             textCache[key] = base
         }
         return TextAnimator.animate(base, animation: text.animation, localTime: t)

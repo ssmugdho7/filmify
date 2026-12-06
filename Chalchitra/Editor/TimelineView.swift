@@ -139,6 +139,7 @@ struct ClipView: View {
         case .carousel: return .indigo
         case .visualizer: return .mint
         case .logo: return .yellow
+        case .gradient: return .purple
         }
     }
 
@@ -151,6 +152,7 @@ struct ClipView: View {
         case .carousel: return L10n.shared.t("tool.carousel")
         case .visualizer: return L10n.shared.t("clip.visualizer")
         case .logo: return L10n.shared.t("tool.logo")
+        case .gradient: return L10n.shared.t("clip.gradient")
         }
     }
 }

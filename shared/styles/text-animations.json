@@ -1,0 +1,72 @@
+[
+  {
+    "id" : "none",
+    "seconds" : 0.59999999999999998,
+    "titleKey" : "anim.none"
+  },
+  {
+    "id" : "fadeUp",
+    "seconds" : 0.59999999999999998,
+    "titleKey" : "anim.fadeUp"
+  },
+  {
+    "id" : "typewriter",
+    "seconds" : 0.59999999999999998,
+    "titleKey" : "anim.typewriter"
+  },
+  {
+    "id" : "popIn",
+    "seconds" : 0.59999999999999998,
+    "titleKey" : "anim.popIn"
+  },
+  {
+    "id" : "slideIn",
+    "seconds" : 0.59999999999999998,
+    "titleKey" : "anim.slideIn"
+  },
+  {
+    "id" : "bounce",
+    "seconds" : 0.59999999999999998,
+    "titleKey" : "anim.bounce"
+  },
+  {
+    "id" : "glow",
+    "seconds" : 0.59999999999999998,
+    "titleKey" : "anim.glow"
+  },
+  {
+    "id" : "wordByWord",
+    "seconds" : 0.59999999999999998,
+    "titleKey" : "anim.wordByWord"
+  },
+  {
+    "id" : "slam",
+    "seconds" : 0.59999999999999998,
+    "titleKey" : "anim.slam"
+  },
+  {
+    "id" : "blurIn",
+    "seconds" : 0.59999999999999998,
+    "titleKey" : "anim.blurIn"
+  },
+  {
+    "id" : "slideUp",
+    "seconds" : 0.59999999999999998,
+    "titleKey" : "anim.slideUp"
+  },
+  {
+    "id" : "spinIn",
+    "seconds" : 0.59999999999999998,
+    "titleKey" : "anim.spinIn"
+  },
+  {
+    "id" : "wipe",
+    "seconds" : 0.59999999999999998,
+    "titleKey" : "anim.wipe"
+  },
+  {
+    "id" : "flicker",
+    "seconds" : 0.59999999999999998,
+    "titleKey" : "anim.flicker"
+  }
+]

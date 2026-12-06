@@ -31,6 +31,9 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Chalchitra"
 cp Assets/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+cp -R shared/assets/fonts "$APP/Contents/Resources/Fonts"
+cp -R shared/assets/licenses "$APP/Contents/Resources/Licenses"
+cp THIRD_PARTY_NOTICES.md "$APP/Contents/Resources/" 2>/dev/null || true
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

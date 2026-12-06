@@ -75,6 +75,7 @@ struct Clip: Identifiable, Codable, Hashable {
         case carousel(CarouselLayer)
         case visualizer(VisualizerLayer)
         case logo(LogoLayer)
+        case gradient(GradientLayer)
     }
 
     var id = UUID()
@@ -129,6 +130,8 @@ struct Project: Codable {
         Track(kind: .caption, name: "Captions"),
     ]
     var captions: [CaptionCue] = []
+    /// Music volume while someone speaks (clips on a "Voice" track), e.g. 0.25. nil = no ducking.
+    var duckLevel: Double? = nil
     var captionStyle: CaptionStyleID = .boldPop
 
     /// Canvas size in pixels (always even, which video encoders need).
@@ -163,6 +166,15 @@ struct ColorAdjust: Codable, Hashable {
     var saturation: Double = 1     // 0...2
     var filter: String? = nil      // CIFilter name for presets, e.g. CIPhotoEffectChrome
     var isIdentity: Bool { brightness == 0 && contrast == 1 && saturation == 1 && filter == nil }
+}
+
+/// A two- or three-colour background that slowly drifts.
+struct GradientLayer: Codable, Hashable {
+    var colors: [RGBA]
+    /// Degrees; 90 = bottom to top.
+    var angle: Double = 120
+    /// Degrees per second of slow rotation (0 = still).
+    var drift: Double = 6
 }
 
 struct CarouselLayer: Codable, Hashable {

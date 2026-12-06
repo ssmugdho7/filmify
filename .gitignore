@@ -7,3 +7,26 @@ xcuserdata/
 Secrets.xcconfig
 .build/
 Chalchitra/Resources/
+# Node / Electron
+node_modules/
+dist/
+out/
+release/
+*.dmg
+*.exe
+*.blockmap
+# Models, voice engines, generated media
+*.mlmodelc/
+*.gguf
+*.bin
+*.safetensors
+models/
+VoiceEngine/
+.venv/
+*.mp4
+*.mov
+# Secrets
+.env
+.env.*
+*.pem
+*.p12

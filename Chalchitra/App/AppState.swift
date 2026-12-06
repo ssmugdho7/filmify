@@ -19,7 +19,7 @@ final class AppState: ObservableObject {
     @Published var exports: [ExportedFile] = []
     @Published var playingExport: ExportedFile?
 
-    enum Sheet: String, Identifiable { case script, caption, captionEdit, voice, record, reels, music, export, settings, brand, canvas; var id: String { rawValue } }
+    enum Sheet: String, Identifiable { case script, caption, captionEdit, voice, record, reels, music, export, settings, brand, canvas, ad; var id: String { rawValue } }
 
     let player = AVPlayer()
     var audioLevels: [UUID: AudioLevels] = [:]

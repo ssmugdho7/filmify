@@ -40,6 +40,10 @@ enum CompositionBuilder {
             extraIDs.append(carrier.trackID)
         }
 
+        // Speech on "Voice" tracks; music on other audio tracks ducks under it when project.duckLevel is set.
+        let voice = project.tracks.filter { $0.kind == .audio && $0.name == "Voice" && !$0.isMuted }
+            .flatMap(\.clips).map { $0.start...$0.end }
+
         for track in project.tracks where track.kind != .caption {
             for clip in track.clips {
                 guard case .media(let mid) = clip.content, let item = mediaByID[mid], item.kind != .image else { continue }
@@ -61,15 +65,13 @@ enum CompositionBuilder {
                    let ct = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
                     try insert(srcRange, of: a, into: ct, at: at, clip: clip)
                     let p = AVMutableAudioMixInputParameters(track: ct)
-                    p.setVolume(clip.volume, at: .zero)
-                    if clip.fadeIn > 0 {
-                        p.setVolumeRamp(fromStartVolume: 0, toEndVolume: clip.volume,
-                                        timeRange: CMTimeRange(start: at, duration: CMTime(seconds: clip.fadeIn, preferredTimescale: 600)))
-                    }
-                    if clip.fadeOut > 0 {
-                        p.setVolumeRamp(fromStartVolume: clip.volume, toEndVolume: 0,
-                                        timeRange: CMTimeRange(start: CMTime(seconds: clip.end - clip.fadeOut, preferredTimescale: 600),
-                                                               duration: CMTime(seconds: clip.fadeOut, preferredTimescale: 600)))
+                    let isMusic = track.name != "Voice"
+                    let pts = AudioEnvelope.points(for: clip, voice: isMusic ? voice : [], duckLevel: isMusic ? project.duckLevel : nil)
+                    p.setVolume(pts.first?.gain ?? clip.volume, at: .zero)
+                    for (a, b) in zip(pts, pts.dropFirst()) where b.time > a.time {
+                        p.setVolumeRamp(fromStartVolume: a.gain, toEndVolume: b.gain,
+                                        timeRange: CMTimeRange(start: CMTime(seconds: a.time, preferredTimescale: 600),
+                                                               end: CMTime(seconds: b.time, preferredTimescale: 600)))
                     }
                     audioParams.append(p)
                 }

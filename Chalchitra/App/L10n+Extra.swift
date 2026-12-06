@@ -200,6 +200,62 @@ extension L10n {
         "transition.rgbSplit": ("RGB split", "আরজিবি স্প্লিট"),
         "transition.bounceIn": ("Bounce in", "বাউন্স ইন"),
         "transition.rollIn": ("Roll in", "গড়িয়ে আসা"),
+        "tool.ad": ("Make an ad", "বিজ্ঞাপন তৈরি"),
+        "clip.gradient": ("Gradient", "গ্রেডিয়েন্ট"),
+        "track.voice": ("Voice", "ভয়েস"),
+        "ad.title": ("Make an ad", "বিজ্ঞাপন তৈরি করুন"),
+        "ad.product": ("Product or brand", "পণ্য বা ব্র্যান্ড"),
+        "ad.details": ("Details: features, offer, audience", "বিবরণ: বৈশিষ্ট্য, অফার, কাদের জন্য"),
+        "ad.script": ("Script (optional, spoken exactly)", "স্ক্রিপ্ট (ঐচ্ছিক, হুবহু বলা হবে)"),
+        "ad.price": ("Price", "দাম"),
+        "ad.oldPrice": ("Old price", "আগের দাম"),
+        "ad.addImages": ("Add images…", "ছবি যোগ করুন…"),
+        "ad.noImages": ("No images (text-only ad)", "ছবি নেই (শুধু লেখা)"),
+        "ad.length": ("Length", "দৈর্ঘ্য"),
+        "ad.voiceGenerated": ("AI / Mac voice", "এআই / ম্যাক ভয়েস"),
+        "ad.voiceMine": ("My recording", "আমার রেকর্ডিং"),
+        "ad.pickRecording": ("Choose recording…", "রেকর্ডিং বাছুন…"),
+        "ad.pickMusic": ("Choose music…", "মিউজিক বাছুন…"),
+        "ad.musicAuto": ("Built-in music for this template", "এই টেমপ্লেটের নিজস্ব মিউজিক"),
+        "ad.useAI": ("Let AI write the storyboard", "এআই দিয়ে স্টোরিবোর্ড লেখান"),
+        "ad.noAIHint": ("Without an AI key the app writes the storyboard itself from your details. Add Claude, ChatGPT or Gemini in Settings for smarter copy.", "এআই কী ছাড়া অ্যাপ নিজেই আপনার বিবরণ থেকে স্টোরিবোর্ড লেখে। আরও ভালো লেখার জন্য সেটিংসে Claude, ChatGPT বা Gemini যোগ করুন।"),
+        "ad.useSample": ("Fill with template sample", "টেমপ্লেটের নমুনা দিয়ে পূরণ"),
+        "ad.make": ("Make the ad", "বিজ্ঞাপন তৈরি করুন"),
+        "tplcat.sell": ("Sell", "বিক্রি"),
+        "tplcat.social": ("Social", "সোশ্যাল"),
+        "tplcat.youtube": ("YouTube", "ইউটিউব"),
+        "tplcat.business": ("Business", "ব্যবসা"),
+        "tplcat.festival": ("Festivals", "উৎসব"),
+        "tpl.productAd": ("Product ad", "প্রোডাক্ট বিজ্ঞাপন"),
+        "tpl.flashSale": ("Flash sale", "ফ্ল্যাশ সেল"),
+        "tpl.newArrival": ("New arrival", "নতুন এসেছে"),
+        "tpl.testimonial": ("Testimonial", "গ্রাহকের কথা"),
+        "tpl.beforeAfter": ("Before / after", "আগে / পরে"),
+        "tpl.threeTips": ("3 tips", "৩ টিপস"),
+        "tpl.howTo": ("How-to", "কীভাবে করবেন"),
+        "tpl.appPromo": ("App promo", "অ্যাপ প্রোমো"),
+        "tpl.restaurant": ("Restaurant menu", "রেস্টুরেন্ট মেনু"),
+        "tpl.realEstate": ("Real estate", "রিয়েল এস্টেট"),
+        "tpl.event": ("Event", "ইভেন্ট"),
+        "tpl.course": ("Course / webinar", "কোর্স / ওয়েবিনার"),
+        "tpl.ytIntro": ("YouTube intro", "ইউটিউব ইন্ট্রো"),
+        "tpl.ytOutro": ("YouTube outro", "ইউটিউব আউট্রো"),
+        "tpl.lowerThirds": ("Lower third", "লোয়ার থার্ড"),
+        "tpl.quote": ("Quote", "উক্তি"),
+        "tpl.countdown": ("Countdown", "কাউন্টডাউন"),
+        "tpl.eid": ("Eid greeting", "ঈদ শুভেচ্ছা"),
+        "tpl.puja": ("Puja greeting", "পূজার শুভেচ্ছা"),
+        "tpl.boishakh": ("Pohela Boishakh", "পহেলা বৈশাখ"),
+        "tpl.hiring": ("We're hiring", "নিয়োগ বিজ্ঞপ্তি"),
+        "tpl.podcast": ("Podcast clip", "পডকাস্ট ক্লিপ"),
+        "sfx.cash": ("Cash register", "ক্যাশ রেজিস্টার"),
+        "sfx.notify": ("Notification", "নোটিফিকেশন"),
+        "sfx.shutter": ("Camera shutter", "ক্যামেরা শাটার"),
+        "sfx.sparkle": ("Sparkle", "ঝিলিক"),
+        "sfx.swipe": ("Swipe", "সোয়াইপ"),
+        "sfx.glitch": ("Glitch", "গ্লিচ"),
+        "sfx.heartbeat": ("Heartbeat", "হৃৎস্পন্দন"),
+        "sfx.drumroll": ("Drum roll", "ড্রাম রোল"),
     ]
 
     func trackName(_ name: String) -> String {
@@ -209,6 +265,9 @@ extension L10n {
         case "Music": return t("track.music")
         case "Captions": return t("track.captions")
         case "Logo": return t("tool.logo")
+        case "Voice": return t("track.voice")
+        case "Text": return t("tool.text")
+        case "SFX": return t("sfx.title")
         default: return name
         }
     }

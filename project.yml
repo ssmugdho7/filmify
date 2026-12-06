@@ -22,6 +22,12 @@ targets:
       - path: Chalchitra
       - path: Assets/AppIcon.icns
         buildPhase: resources
+      - path: shared/assets/fonts
+        type: folder
+        buildPhase: resources
+      - path: shared/assets/licenses
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: WhisperKit
     info:

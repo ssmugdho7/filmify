@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "chalchitra/storyboard",
+  "title": "AdStoryboard",
+  "description": "What an ad says, scene by scene. Produced by an AI text model or the rule-based writer, rendered by a template.",
+  "type": "object",
+  "required": ["title", "scenes"],
+  "properties": {
+    "title": { "type": "string" },
+    "language": { "enum": ["en", "bn"], "default": "en" },
+    "musicMood": { "enum": ["upbeat", "calm", "corporate", "cinematic"], "default": "upbeat" },
+    "scenes": {
+      "type": "array", "minItems": 1, "maxItems": 12,
+      "items": {
+        "type": "object",
+        "required": ["kind", "headline"],
+        "properties": {
+          "kind": { "enum": ["hook", "product", "feature", "price", "testimonial", "before", "after", "step", "cta", "quote", "countdown", "greeting", "title", "endCard"] },
+          "headline": { "type": "string", "description": "Big on-screen text, max ~7 words" },
+          "subhead": { "type": ["string", "null"] },
+          "price": { "type": ["string", "null"] },
+          "oldPrice": { "type": ["string", "null"] },
+          "bullets": { "type": ["array", "null"], "items": { "type": "string" }, "maxItems": 3 },
+          "imageIndex": { "type": ["integer", "null"], "description": "0-based index into the user's images; wraps" },
+          "voice": { "type": ["string", "null"], "description": "Spoken line; the scene lasts at least as long as it" },
+          "seconds": { "type": ["number", "null"], "minimum": 1, "maximum": 15 }
+        }
+      }
+    }
+  }
+}

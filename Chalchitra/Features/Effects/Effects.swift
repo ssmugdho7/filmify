@@ -119,3 +119,32 @@ enum ShapeRenderer {
         return ctx.makeImage().map { CIImage(cgImage: $0) } ?? .empty()
     }
 }
+
+enum GradientRenderer {
+    static func image(_ g: GradientLayer, time: Double, canvas: CGSize) -> CIImage {
+        let colors = g.colors.isEmpty ? [RGBA.black, .black] : (g.colors.count == 1 ? [g.colors[0], g.colors[0]] : g.colors)
+        let a = (g.angle + g.drift * time) * .pi / 180
+        let c = CGPoint(x: canvas.width / 2, y: canvas.height / 2)
+        let r = hypot(canvas.width, canvas.height) / 2
+        let p0 = CGPoint(x: c.x - cos(a) * r, y: c.y - sin(a) * r), p1 = CGPoint(x: c.x + cos(a) * r, y: c.y + sin(a) * r)
+        func lerp(_ x: CGPoint, _ y: CGPoint, _ t: Double) -> CGPoint { CGPoint(x: x.x + (y.x - x.x) * t, y: x.y + (y.y - x.y) * t) }
+        let rect = CGRect(origin: .zero, size: canvas)
+        // Chain two-stop gradients so any number of colours blends evenly along the axis.
+        var out = CIImage(color: CIColor(cgColor: colors[0].cgColor)).cropped(to: rect)
+        let n = colors.count - 1
+        for i in 0..<n {
+            let f = CIFilter.smoothLinearGradient()
+            f.point0 = lerp(p0, p1, Double(i) / Double(n)); f.point1 = lerp(p0, p1, Double(i + 1) / Double(n))
+            f.color0 = CIColor(cgColor: colors[i].cgColor); f.color1 = CIColor(cgColor: colors[i + 1].cgColor)
+            guard let img = f.outputImage?.cropped(to: rect) else { continue }
+            // Only the part from this segment's start onwards; later segments paint over the rest.
+            let maskG = CIFilter.linearGradient()
+            maskG.point0 = lerp(p0, p1, Double(i) / Double(n) - 0.0001); maskG.point1 = lerp(p0, p1, Double(i) / Double(n))
+            maskG.color0 = CIColor(red: 0, green: 0, blue: 0, alpha: 0); maskG.color1 = .white
+            if i == 0 { out = img; continue }
+            out = img.applyingFilter("CIBlendWithMask", parameters: [kCIInputBackgroundImageKey: out,
+                                                                     kCIInputMaskImageKey: (maskG.outputImage ?? .empty()).cropped(to: rect)])
+        }
+        return out.cropped(to: rect)
+    }
+}

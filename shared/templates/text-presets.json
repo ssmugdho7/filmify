@@ -1,0 +1,517 @@
+[
+  {
+    "animation" : "popIn",
+    "bold" : true,
+    "box" : null,
+    "brandRole" : null,
+    "color" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "duration" : 4,
+    "id" : "title-pop",
+    "size" : 130,
+    "stroke" : null,
+    "strokeWidth" : 0,
+    "text" : {
+      "bn" : "বড় শিরোনাম",
+      "en" : "Big Title"
+    },
+    "x" : 0.5,
+    "y" : 0.40000000000000002
+  },
+  {
+    "animation" : "slam",
+    "bold" : true,
+    "box" : null,
+    "brandRole" : null,
+    "color" : {
+      "a" : 1,
+      "b" : 0.10000000000000001,
+      "g" : 0.83999999999999997,
+      "r" : 1
+    },
+    "duration" : 4,
+    "id" : "title-slam",
+    "size" : 160,
+    "stroke" : {
+      "a" : 1,
+      "b" : 0,
+      "g" : 0,
+      "r" : 0
+    },
+    "strokeWidth" : 8,
+    "text" : {
+      "bn" : "দারুণ!",
+      "en" : "BOOM!"
+    },
+    "x" : 0.5,
+    "y" : 0.40000000000000002
+  },
+  {
+    "animation" : "fadeUp",
+    "bold" : true,
+    "box" : null,
+    "brandRole" : null,
+    "color" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "duration" : 4,
+    "id" : "outline",
+    "size" : 120,
+    "stroke" : {
+      "a" : 1,
+      "b" : 0,
+      "g" : 0,
+      "r" : 0
+    },
+    "strokeWidth" : 10,
+    "text" : {
+      "bn" : "আউটলাইন লেখা",
+      "en" : "Outline Title"
+    },
+    "x" : 0.5,
+    "y" : 0.40000000000000002
+  },
+  {
+    "animation" : "fadeUp",
+    "bold" : false,
+    "box" : null,
+    "brandRole" : null,
+    "color" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "duration" : 4,
+    "id" : "subtitle",
+    "size" : 64,
+    "stroke" : null,
+    "strokeWidth" : 0,
+    "text" : {
+      "bn" : "ছোট একটি সাবটাইটেল",
+      "en" : "A short subtitle line"
+    },
+    "x" : 0.5,
+    "y" : 0.55000000000000004
+  },
+  {
+    "animation" : "slideIn",
+    "bold" : true,
+    "box" : {
+      "a" : 0.84999999999999998,
+      "b" : 0.14000000000000001,
+      "g" : 0.10000000000000001,
+      "r" : 0.10000000000000001
+    },
+    "brandRole" : "primary",
+    "color" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "duration" : 4,
+    "id" : "lower-third",
+    "size" : 56,
+    "stroke" : null,
+    "strokeWidth" : 0,
+    "text" : {
+      "bn" : "আপনার নাম · পদবি",
+      "en" : "Your Name · Title"
+    },
+    "x" : 0.5,
+    "y" : 0.81999999999999995
+  },
+  {
+    "animation" : "bounce",
+    "bold" : true,
+    "box" : {
+      "a" : 1,
+      "b" : 0.17999999999999999,
+      "g" : 0.16,
+      "r" : 0.92000000000000004
+    },
+    "brandRole" : null,
+    "color" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "duration" : 4,
+    "id" : "subscribe",
+    "size" : 72,
+    "stroke" : null,
+    "strokeWidth" : 0,
+    "text" : {
+      "bn" : "সাবস্ক্রাইব করুন",
+      "en" : "SUBSCRIBE"
+    },
+    "x" : 0.5,
+    "y" : 0.80000000000000004
+  },
+  {
+    "animation" : "slideUp",
+    "bold" : false,
+    "box" : {
+      "a" : 0.92000000000000004,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "brandRole" : "light",
+    "color" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "duration" : 4,
+    "id" : "follow",
+    "size" : 60,
+    "stroke" : null,
+    "strokeWidth" : 0,
+    "text" : {
+      "bn" : "@আপনারপেজ",
+      "en" : "@yourhandle"
+    },
+    "x" : 0.5,
+    "y" : 0.88
+  },
+  {
+    "animation" : "popIn",
+    "bold" : true,
+    "box" : null,
+    "brandRole" : "secondary",
+    "color" : {
+      "a" : 1,
+      "b" : 0.10000000000000001,
+      "g" : 0.83999999999999997,
+      "r" : 1
+    },
+    "duration" : 4,
+    "id" : "price",
+    "size" : 120,
+    "stroke" : {
+      "a" : 1,
+      "b" : 0,
+      "g" : 0,
+      "r" : 0
+    },
+    "strokeWidth" : 6,
+    "text" : {
+      "bn" : "মাত্র ৳ ৯৯৯",
+      "en" : "৳ 999 only"
+    },
+    "x" : 0.5,
+    "y" : 0.62
+  },
+  {
+    "animation" : "slam",
+    "bold" : true,
+    "box" : {
+      "a" : 1,
+      "b" : 0.17999999999999999,
+      "g" : 0.16,
+      "r" : 0.92000000000000004
+    },
+    "brandRole" : "primary",
+    "color" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "duration" : 4,
+    "id" : "sale",
+    "size" : 110,
+    "stroke" : null,
+    "strokeWidth" : 0,
+    "text" : {
+      "bn" : "৫০% ছাড়",
+      "en" : "50% OFF"
+    },
+    "x" : 0.5,
+    "y" : 0.29999999999999999
+  },
+  {
+    "animation" : "spinIn",
+    "bold" : true,
+    "box" : {
+      "a" : 1,
+      "b" : 0.10000000000000001,
+      "g" : 0.83999999999999997,
+      "r" : 1
+    },
+    "brandRole" : "secondary",
+    "color" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "duration" : 4,
+    "id" : "new",
+    "size" : 90,
+    "stroke" : null,
+    "strokeWidth" : 0,
+    "text" : {
+      "bn" : "নতুন",
+      "en" : "NEW"
+    },
+    "x" : 0.20000000000000001,
+    "y" : 0.14999999999999999
+  },
+  {
+    "animation" : "bounce",
+    "bold" : true,
+    "box" : {
+      "a" : 1,
+      "b" : 0.34999999999999998,
+      "g" : 0.68000000000000005,
+      "r" : 0.10000000000000001
+    },
+    "brandRole" : "accent",
+    "color" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "duration" : 4,
+    "id" : "cta",
+    "size" : 80,
+    "stroke" : null,
+    "strokeWidth" : 0,
+    "text" : {
+      "bn" : "এখনই অর্ডার করুন →",
+      "en" : "Order Now →"
+    },
+    "x" : 0.5,
+    "y" : 0.78000000000000003
+  },
+  {
+    "animation" : "blurIn",
+    "bold" : true,
+    "box" : null,
+    "brandRole" : null,
+    "color" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "duration" : 4,
+    "id" : "question",
+    "size" : 100,
+    "stroke" : null,
+    "strokeWidth" : 0,
+    "text" : {
+      "bn" : "আপনি কি জানেন?",
+      "en" : "Did you know?"
+    },
+    "x" : 0.5,
+    "y" : 0.34999999999999998
+  },
+  {
+    "animation" : "flicker",
+    "bold" : true,
+    "box" : null,
+    "brandRole" : null,
+    "color" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 0.94999999999999996,
+      "r" : 0.20000000000000001
+    },
+    "duration" : 4,
+    "id" : "neon",
+    "size" : 120,
+    "stroke" : null,
+    "strokeWidth" : 0,
+    "text" : {
+      "bn" : "খোলা আছে",
+      "en" : "OPEN NOW"
+    },
+    "x" : 0.5,
+    "y" : 0.45000000000000001
+  },
+  {
+    "animation" : "glow",
+    "bold" : true,
+    "box" : null,
+    "brandRole" : null,
+    "color" : {
+      "a" : 1,
+      "b" : 0.90000000000000002,
+      "g" : 0.5,
+      "r" : 1
+    },
+    "duration" : 4,
+    "id" : "glow",
+    "size" : 110,
+    "stroke" : null,
+    "strokeWidth" : 0,
+    "text" : {
+      "bn" : "উজ্জ্বল লেখা",
+      "en" : "Glow Text"
+    },
+    "x" : 0.5,
+    "y" : 0.45000000000000001
+  },
+  {
+    "animation" : "typewriter",
+    "bold" : false,
+    "box" : null,
+    "brandRole" : null,
+    "color" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "duration" : 5,
+    "id" : "typewriter",
+    "size" : 80,
+    "stroke" : null,
+    "strokeWidth" : 0,
+    "text" : {
+      "bn" : "লিখে দেখাচ্ছি…",
+      "en" : "Typing it out…"
+    },
+    "x" : 0.5,
+    "y" : 0.5
+  },
+  {
+    "animation" : "wordByWord",
+    "bold" : true,
+    "box" : null,
+    "brandRole" : null,
+    "color" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "duration" : 4,
+    "id" : "words",
+    "size" : 96,
+    "stroke" : null,
+    "strokeWidth" : 0,
+    "text" : {
+      "bn" : "একটি করে শব্দ",
+      "en" : "One word at a time"
+    },
+    "x" : 0.5,
+    "y" : 0.5
+  },
+  {
+    "animation" : "wipe",
+    "bold" : true,
+    "box" : {
+      "a" : 0.75,
+      "b" : 0,
+      "g" : 0,
+      "r" : 0
+    },
+    "brandRole" : null,
+    "color" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "duration" : 4,
+    "id" : "chapter",
+    "size" : 90,
+    "stroke" : null,
+    "strokeWidth" : 0,
+    "text" : {
+      "bn" : "অধ্যায় ১",
+      "en" : "Chapter 1"
+    },
+    "x" : 0.5,
+    "y" : 0.5
+  },
+  {
+    "animation" : "fadeUp",
+    "bold" : false,
+    "box" : null,
+    "brandRole" : null,
+    "color" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "duration" : 6,
+    "id" : "quote",
+    "size" : 88,
+    "stroke" : null,
+    "strokeWidth" : 0,
+    "text" : {
+      "bn" : "“আপনার উক্তি এখানে”",
+      "en" : "“Your quote here”"
+    },
+    "x" : 0.5,
+    "y" : 0.45000000000000001
+  },
+  {
+    "animation" : "slideUp",
+    "bold" : true,
+    "box" : {
+      "a" : 1,
+      "b" : 0.97999999999999998,
+      "g" : 0.55000000000000004,
+      "r" : 0.16
+    },
+    "brandRole" : "accent",
+    "color" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "duration" : 4,
+    "id" : "step",
+    "size" : 84,
+    "stroke" : null,
+    "strokeWidth" : 0,
+    "text" : {
+      "bn" : "ধাপ ১",
+      "en" : "Step 1"
+    },
+    "x" : 0.25,
+    "y" : 0.20000000000000001
+  },
+  {
+    "animation" : "wordByWord",
+    "bold" : true,
+    "box" : null,
+    "brandRole" : null,
+    "color" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "duration" : 3,
+    "id" : "countdown",
+    "size" : 150,
+    "stroke" : null,
+    "strokeWidth" : 0,
+    "text" : {
+      "bn" : "৩ · ২ · ১",
+      "en" : "3 · 2 · 1"
+    },
+    "x" : 0.5,
+    "y" : 0.45000000000000001
+  }
+]

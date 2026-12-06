@@ -1,14 +1,14 @@
 import AppKit
 import CoreText
 
-/// Fonts bundled with the app (Assets/Fonts, all SIL Open Font License) plus a few good Mac system fonts.
+/// Fonts bundled with the app (shared/assets/fonts, all SIL Open Font License) plus a few good Mac system fonts.
 /// Registered for this process at launch, so they work in preview, export and tests without installing them.
 enum FontLibrary {
     /// PostScript names offered in pickers, best Bangla coverage first.
     static let featured = [
         "HindSiliguri-Bold", "HindSiliguri-Regular", "HindSiliguri-SemiBold",
         "NotoSansBengali-Bold", "NotoSansBengali-Regular", "NotoSerifBengali-Bold",
-        "BalooDa2-ExtraBold", "BalooDa2-Medium", "AnekBangla-Bold", "AnekBangla-Regular",
+        "BalooDa2-ExtraBold", "BalooDa2-Medium", "AnekBangla-Medium_Bold", "AnekBangla-Medium_Regular",
         "TiroBangla-Regular", "Galada-Regular",
         "Poppins-Bold", "Poppins-Regular", "Montserrat-Bold", "Montserrat-Regular", "BebasNeue-Regular", "Anton-Regular",
         // System fonts every Mac has
@@ -28,7 +28,7 @@ enum FontLibrary {
     static var folder: URL? {
         if let r = Bundle.main.resourceURL?.appendingPathComponent("Fonts"), FileManager.default.fileExists(atPath: r.path) { return r }
         let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Assets/Fonts")
+            .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("shared/assets/fonts")
         return FileManager.default.fileExists(atPath: repo.path) ? repo : nil
     }
 

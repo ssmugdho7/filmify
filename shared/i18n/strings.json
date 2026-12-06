@@ -1,0 +1,1474 @@
+{
+  "ad.addImages" : {
+    "bn" : "ছবি যোগ করুন…",
+    "en" : "Add images…"
+  },
+  "ad.details" : {
+    "bn" : "বিবরণ: বৈশিষ্ট্য, অফার, কাদের জন্য",
+    "en" : "Details: features, offer, audience"
+  },
+  "ad.length" : {
+    "bn" : "দৈর্ঘ্য",
+    "en" : "Length"
+  },
+  "ad.make" : {
+    "bn" : "বিজ্ঞাপন তৈরি করুন",
+    "en" : "Make the ad"
+  },
+  "ad.musicAuto" : {
+    "bn" : "এই টেমপ্লেটের নিজস্ব মিউজিক",
+    "en" : "Built-in music for this template"
+  },
+  "ad.noAIHint" : {
+    "bn" : "এআই কী ছাড়া অ্যাপ নিজেই আপনার বিবরণ থেকে স্টোরিবোর্ড লেখে। আরও ভালো লেখার জন্য সেটিংসে Claude, ChatGPT বা Gemini যোগ করুন।",
+    "en" : "Without an AI key the app writes the storyboard itself from your details. Add Claude, ChatGPT or Gemini in Settings for smarter copy."
+  },
+  "ad.noImages" : {
+    "bn" : "ছবি নেই (শুধু লেখা)",
+    "en" : "No images (text-only ad)"
+  },
+  "ad.oldPrice" : {
+    "bn" : "আগের দাম",
+    "en" : "Old price"
+  },
+  "ad.pickMusic" : {
+    "bn" : "মিউজিক বাছুন…",
+    "en" : "Choose music…"
+  },
+  "ad.pickRecording" : {
+    "bn" : "রেকর্ডিং বাছুন…",
+    "en" : "Choose recording…"
+  },
+  "ad.price" : {
+    "bn" : "দাম",
+    "en" : "Price"
+  },
+  "ad.product" : {
+    "bn" : "পণ্য বা ব্র্যান্ড",
+    "en" : "Product or brand"
+  },
+  "ad.script" : {
+    "bn" : "স্ক্রিপ্ট (ঐচ্ছিক, হুবহু বলা হবে)",
+    "en" : "Script (optional, spoken exactly)"
+  },
+  "ad.title" : {
+    "bn" : "বিজ্ঞাপন তৈরি করুন",
+    "en" : "Make an ad"
+  },
+  "ad.useAI" : {
+    "bn" : "এআই দিয়ে স্টোরিবোর্ড লেখান",
+    "en" : "Let AI write the storyboard"
+  },
+  "ad.useSample" : {
+    "bn" : "টেমপ্লেটের নমুনা দিয়ে পূরণ",
+    "en" : "Fill with template sample"
+  },
+  "ad.voiceGenerated" : {
+    "bn" : "এআই / ম্যাক ভয়েস",
+    "en" : "AI / Mac voice"
+  },
+  "ad.voiceMine" : {
+    "bn" : "আমার রেকর্ডিং",
+    "en" : "My recording"
+  },
+  "ai.addKeysHint" : {
+    "bn" : "আরও ভয়েসের জন্য সেটিংস › এআই প্রোভাইডারে ElevenLabs, OpenAI বা Google কী যোগ করুন।",
+    "en" : "Add ElevenLabs, OpenAI or Google keys in Settings › AI Providers for more voices."
+  },
+  "ai.builtinVoices" : {
+    "bn" : "ম্যাক ভয়েস (ফ্রি)",
+    "en" : "Mac voices (free)"
+  },
+  "ai.cap.text" : {
+    "bn" : "লেখা",
+    "en" : "Writing"
+  },
+  "ai.cap.transcription" : {
+    "bn" : "ক্যাপশন",
+    "en" : "Captions"
+  },
+  "ai.cap.voice" : {
+    "bn" : "ভয়েস",
+    "en" : "Voice"
+  },
+  "ai.engine" : {
+    "bn" : "ইঞ্জিন",
+    "en" : "Engine"
+  },
+  "ai.none" : {
+    "bn" : "কিছু না",
+    "en" : "None"
+  },
+  "ai.onDeviceWhisper" : {
+    "bn" : "অন-ডিভাইস Whisper (ফ্রি)",
+    "en" : "On-device Whisper (free)"
+  },
+  "ai.titles" : {
+    "bn" : "টাইটেল, বিবরণ ও হ্যাশট্যাগ",
+    "en" : "Titles, description & hashtags"
+  },
+  "ai.topic" : {
+    "bn" : "বিষয় বা আইডিয়া",
+    "en" : "Topic or idea"
+  },
+  "ai.write" : {
+    "bn" : "তৈরি করুন",
+    "en" : "Generate"
+  },
+  "ai.writeScript" : {
+    "bn" : "এআই দিয়ে স্ক্রিপ্ট লিখুন",
+    "en" : "Write the script with AI"
+  },
+  "anim.blurIn" : {
+    "bn" : "ঝাপসা থেকে",
+    "en" : "Blur in"
+  },
+  "anim.bounce" : {
+    "bn" : "বাউন্স",
+    "en" : "Bounce"
+  },
+  "anim.fadeUp" : {
+    "bn" : "ফেড আপ",
+    "en" : "Fade up"
+  },
+  "anim.flicker" : {
+    "bn" : "নিয়ন ঝিকমিক",
+    "en" : "Neon flicker"
+  },
+  "anim.glow" : {
+    "bn" : "গ্লো",
+    "en" : "Glow"
+  },
+  "anim.none" : {
+    "bn" : "কিছু না",
+    "en" : "None"
+  },
+  "anim.popIn" : {
+    "bn" : "পপ ইন",
+    "en" : "Pop in"
+  },
+  "anim.slam" : {
+    "bn" : "স্ল্যাম",
+    "en" : "Slam"
+  },
+  "anim.slideIn" : {
+    "bn" : "স্লাইড ইন",
+    "en" : "Slide in"
+  },
+  "anim.slideUp" : {
+    "bn" : "নিচ থেকে উঠে",
+    "en" : "Slide up"
+  },
+  "anim.spinIn" : {
+    "bn" : "ঘুরে আসা",
+    "en" : "Spin in"
+  },
+  "anim.typewriter" : {
+    "bn" : "টাইপরাইটার",
+    "en" : "Typewriter"
+  },
+  "anim.wipe" : {
+    "bn" : "ওয়াইপ",
+    "en" : "Wipe"
+  },
+  "anim.wordByWord" : {
+    "bn" : "শব্দে শব্দে",
+    "en" : "Word by word"
+  },
+  "app.name" : {
+    "bn" : "চলচ্চিত্র স্টুডিও",
+    "en" : "Chalchitra Studio"
+  },
+  "brand.bodyFont" : {
+    "bn" : "লেখার ফন্ট",
+    "en" : "Body font"
+  },
+  "brand.chooseLogo" : {
+    "bn" : "লোগো বাছুন…",
+    "en" : "Choose logo…"
+  },
+  "brand.colors" : {
+    "bn" : "রং",
+    "en" : "Colours"
+  },
+  "brand.cta" : {
+    "bn" : "কল-টু-অ্যাকশন",
+    "en" : "Call to action"
+  },
+  "brand.handle" : {
+    "bn" : "সোশ্যাল হ্যান্ডেল",
+    "en" : "Social handle"
+  },
+  "brand.headingFont" : {
+    "bn" : "শিরোনামের ফন্ট",
+    "en" : "Heading font"
+  },
+  "brand.help" : {
+    "bn" : "আপনার লোগো, রং, ফন্ট ও কল-টু-অ্যাকশন। টেমপ্লেট ও “লোগো যোগ” এগুলো নিজে থেকেই ব্যবহার করে।",
+    "en" : "Your logo, colours, fonts and call to action. Templates and “Add logo” use them automatically."
+  },
+  "brand.name" : {
+    "bn" : "ব্র্যান্ডের নাম",
+    "en" : "Brand name"
+  },
+  "brand.noLogo" : {
+    "bn" : "আগে ব্র্যান্ড কিটে একটি লোগো যোগ করুন (লোগো মেনু › ব্র্যান্ড কিট…)।",
+    "en" : "Add a logo in the Brand Kit first (Logo menu › Brand Kit…)."
+  },
+  "brand.phone" : {
+    "bn" : "ফোন",
+    "en" : "Phone"
+  },
+  "brand.role.accent" : {
+    "bn" : "অ্যাকসেন্ট",
+    "en" : "Accent"
+  },
+  "brand.role.dark" : {
+    "bn" : "গাঢ়",
+    "en" : "Dark"
+  },
+  "brand.role.light" : {
+    "bn" : "হালকা",
+    "en" : "Light"
+  },
+  "brand.role.primary" : {
+    "bn" : "প্রধান",
+    "en" : "Main"
+  },
+  "brand.role.secondary" : {
+    "bn" : "দ্বিতীয়",
+    "en" : "Second"
+  },
+  "brand.title" : {
+    "bn" : "ব্র্যান্ড কিট",
+    "en" : "Brand Kit"
+  },
+  "brand.website" : {
+    "bn" : "ওয়েবসাইট",
+    "en" : "Website"
+  },
+  "canvas.apply" : {
+    "bn" : "প্রয়োগ",
+    "en" : "Apply"
+  },
+  "canvas.custom" : {
+    "bn" : "নিজের মাপ",
+    "en" : "Custom size"
+  },
+  "canvas.height" : {
+    "bn" : "উচ্চতা",
+    "en" : "Height"
+  },
+  "canvas.note" : {
+    "bn" : "বিজোড় মাপ জোড় সংখ্যায় নামানো হয়, ভিডিও এনকোডারের জন্য দরকার। সর্বোচ্চ ৮১৯২।",
+    "en" : "Odd sizes are rounded down to even numbers, which video encoders need. Maximum 8192."
+  },
+  "canvas.pixels" : {
+    "bn" : "পিক্সেল",
+    "en" : "pixels"
+  },
+  "canvas.reset" : {
+    "bn" : "প্রিসেট মাপে ফিরুন",
+    "en" : "Back to preset size"
+  },
+  "canvas.swap" : {
+    "bn" : "প্রস্থ ও উচ্চতা অদলবদল",
+    "en" : "Swap width and height"
+  },
+  "canvas.width" : {
+    "bn" : "প্রস্থ",
+    "en" : "Width"
+  },
+  "caption.addAtPlayhead" : {
+    "bn" : "প্লেহেডে লাইন যোগ",
+    "en" : "Add line at playhead"
+  },
+  "caption.earlier" : {
+    "bn" : "আগে সরান",
+    "en" : "Move earlier"
+  },
+  "caption.edit" : {
+    "bn" : "ক্যাপশন সম্পাদনা",
+    "en" : "Edit captions"
+  },
+  "caption.editHelp" : {
+    "bn" : "লাইনে ক্লিক করে শব্দ ঠিক করুন (Return চাপলে সেভ)। − / + দিয়ে শুরু বা শেষ ০.১ সেকেন্ড সরান।",
+    "en" : "Click a line to fix the words (Return to save). Use − / + to move a line’s start or end by 0.1 s."
+  },
+  "caption.editHint" : {
+    "bn" : "ক্যাপশন সম্পাদনায় ডাবল-ক্লিক",
+    "en" : "Double-click to edit captions"
+  },
+  "caption.exportSRT" : {
+    "bn" : "SRT এক্সপোর্ট",
+    "en" : "Export SRT"
+  },
+  "caption.generate" : {
+    "bn" : "ক্যাপশন তৈরি করুন",
+    "en" : "Generate captions"
+  },
+  "caption.later" : {
+    "bn" : "পরে সরান",
+    "en" : "Move later"
+  },
+  "caption.merge" : {
+    "bn" : "পরেরটির সাথে জুড়ুন",
+    "en" : "Merge with next"
+  },
+  "caption.newText" : {
+    "bn" : "নতুন ক্যাপশন",
+    "en" : "New caption"
+  },
+  "caption.none" : {
+    "bn" : "এখনো ক্যাপশন নেই। আগে অটো ক্যাপশন বা এআই ভয়েস ব্যবহার করুন, অথবা লাইন যোগ করুন।",
+    "en" : "No captions yet. Use Auto Caption or AI Voice first, or add a line."
+  },
+  "caption.nudgeEnd" : {
+    "bn" : "শেষের সময়",
+    "en" : "End time"
+  },
+  "caption.nudgeStart" : {
+    "bn" : "শুরুর সময়",
+    "en" : "Start time"
+  },
+  "caption.source" : {
+    "bn" : "অডিও উৎস",
+    "en" : "Audio source"
+  },
+  "caption.split" : {
+    "bn" : "দুই ভাগ করুন",
+    "en" : "Split in two"
+  },
+  "caption.style.boldPop" : {
+    "bn" : "বোল্ড পপ",
+    "en" : "Bold Pop"
+  },
+  "caption.style.bounce" : {
+    "bn" : "বাউন্স",
+    "en" : "Bounce"
+  },
+  "caption.style.boxed" : {
+    "bn" : "বক্স",
+    "en" : "Boxed"
+  },
+  "caption.style.clean" : {
+    "bn" : "ক্লিন",
+    "en" : "Clean"
+  },
+  "caption.style.gradientBar" : {
+    "bn" : "কালার বার",
+    "en" : "Color Bar"
+  },
+  "caption.style.karaoke" : {
+    "bn" : "কারাওকে",
+    "en" : "Karaoke"
+  },
+  "caption.style.minimalLower" : {
+    "bn" : "মিনিমাল",
+    "en" : "Minimal"
+  },
+  "caption.style.neon" : {
+    "bn" : "নিয়ন",
+    "en" : "Neon"
+  },
+  "caption.style.outline" : {
+    "bn" : "আউটলাইন",
+    "en" : "Outline"
+  },
+  "caption.style.typewriter" : {
+    "bn" : "টাইপরাইটার",
+    "en" : "Typewriter"
+  },
+  "caption.translateBn" : {
+    "bn" : "বাংলায় অনুবাদ",
+    "en" : "Translate to বাংলা"
+  },
+  "caption.translateEn" : {
+    "bn" : "ইংরেজিতে অনুবাদ",
+    "en" : "Translate to English"
+  },
+  "clip.color" : {
+    "bn" : "রং",
+    "en" : "Colour"
+  },
+  "clip.gradient" : {
+    "bn" : "গ্রেডিয়েন্ট",
+    "en" : "Gradient"
+  },
+  "clip.visualizer" : {
+    "bn" : "ভিজুয়ালাইজার",
+    "en" : "Visualizer"
+  },
+  "color.chrome" : {
+    "bn" : "ক্রোম",
+    "en" : "Chrome"
+  },
+  "color.fade" : {
+    "bn" : "ফিকে",
+    "en" : "Faded"
+  },
+  "color.instant" : {
+    "bn" : "ইনস্ট্যান্ট",
+    "en" : "Instant"
+  },
+  "color.mono" : {
+    "bn" : "সাদাকালো",
+    "en" : "Mono"
+  },
+  "color.noir" : {
+    "bn" : "নোয়ার",
+    "en" : "Noir"
+  },
+  "color.none" : {
+    "bn" : "কিছু না",
+    "en" : "None"
+  },
+  "color.process" : {
+    "bn" : "প্রসেস",
+    "en" : "Process"
+  },
+  "color.sepia" : {
+    "bn" : "সেপিয়া",
+    "en" : "Sepia"
+  },
+  "color.transfer" : {
+    "bn" : "উষ্ণ ফিল্ম",
+    "en" : "Warm film"
+  },
+  "common.aspect" : {
+    "bn" : "ক্যানভাস",
+    "en" : "Canvas"
+  },
+  "common.auto" : {
+    "bn" : "স্বয়ংক্রিয়",
+    "en" : "Auto"
+  },
+  "common.cancel" : {
+    "bn" : "বাতিল",
+    "en" : "Cancel"
+  },
+  "common.close" : {
+    "bn" : "বন্ধ",
+    "en" : "Close"
+  },
+  "common.create" : {
+    "bn" : "তৈরি করুন",
+    "en" : "Create"
+  },
+  "common.error" : {
+    "bn" : "সমস্যা",
+    "en" : "Error"
+  },
+  "common.language" : {
+    "bn" : "ভাষা",
+    "en" : "Language"
+  },
+  "common.ok" : {
+    "bn" : "ঠিক আছে",
+    "en" : "OK"
+  },
+  "common.style" : {
+    "bn" : "স্টাইল",
+    "en" : "Style"
+  },
+  "common.voice" : {
+    "bn" : "ভয়েস",
+    "en" : "Voice"
+  },
+  "common.working" : {
+    "bn" : "কাজ চলছে…",
+    "en" : "Working…"
+  },
+  "corner.bottomLeft" : {
+    "bn" : "নিচে বামে",
+    "en" : "Bottom left"
+  },
+  "corner.bottomRight" : {
+    "bn" : "নিচে ডানে",
+    "en" : "Bottom right"
+  },
+  "corner.center" : {
+    "bn" : "মাঝে",
+    "en" : "Center"
+  },
+  "corner.topLeft" : {
+    "bn" : "উপরে বামে",
+    "en" : "Top left"
+  },
+  "corner.topRight" : {
+    "bn" : "উপরে ডানে",
+    "en" : "Top right"
+  },
+  "cursor.autoZoom" : {
+    "bn" : "অটো জুম",
+    "en" : "Auto zoom"
+  },
+  "cursor.click" : {
+    "bn" : "ক্লিক",
+    "en" : "Click"
+  },
+  "cursor.clickAt" : {
+    "bn" : "%.1f সেকেন্ডে ক্লিক",
+    "en" : "Click at %.1fs"
+  },
+  "cursor.glow" : {
+    "bn" : "গ্লো",
+    "en" : "Glow"
+  },
+  "cursor.highlight" : {
+    "bn" : "হাইলাইট",
+    "en" : "Highlight"
+  },
+  "cursor.none" : {
+    "bn" : "কিছু না",
+    "en" : "None"
+  },
+  "cursor.pulse" : {
+    "bn" : "পালস",
+    "en" : "Pulse"
+  },
+  "cursor.ring" : {
+    "bn" : "রিং",
+    "en" : "Ring"
+  },
+  "cursor.ripple" : {
+    "bn" : "রিপল",
+    "en" : "Ripple"
+  },
+  "cursor.spotlight" : {
+    "bn" : "স্পটলাইট",
+    "en" : "Spotlight"
+  },
+  "export.cancelled" : {
+    "bn" : "এক্সপোর্ট বাতিল করা হয়েছে।",
+    "en" : "Export cancelled."
+  },
+  "export.done" : {
+    "bn" : "এক্সপোর্ট করা ফাইল",
+    "en" : "Exported files"
+  },
+  "export.pickPlatforms" : {
+    "bn" : "এক বা একাধিক প্ল্যাটফর্ম বাছুন। প্রতিটির জন্য সঠিক সাইজের আলাদা ফাইল তৈরি হবে।",
+    "en" : "Pick one or more platforms. Each gets its own correctly sized file."
+  },
+  "export.play" : {
+    "bn" : "চালান",
+    "en" : "Play"
+  },
+  "export.reframe" : {
+    "bn" : "ভিন্ন আকার",
+    "en" : "Different shape"
+  },
+  "export.showInFinder" : {
+    "bn" : "ফাইন্ডারে দেখুন",
+    "en" : "Show in Finder"
+  },
+  "export.tooLong" : {
+    "bn" : "ভিডিও %d সেকেন্ড, প্ল্যাটফর্মের সীমা %d সেকেন্ড",
+    "en" : "video is %ds, platform limit is %ds"
+  },
+  "export.video" : {
+    "bn" : "ভিডিও এক্সপোর্ট",
+    "en" : "Export video"
+  },
+  "gallery.hint" : {
+    "bn" : "একটি স্টাইল ভিডিও বা টাইমলাইনে টেনে আনুন, অথবা ডাবল-ক্লিক করে প্লেহেডে যোগ করুন।",
+    "en" : "Drag a style onto the video or the timeline, or double-click to add it at the playhead."
+  },
+  "insp.animation" : {
+    "bn" : "অ্যানিমেশন",
+    "en" : "Animation"
+  },
+  "insp.box" : {
+    "bn" : "পেছনের বক্স",
+    "en" : "Background box"
+  },
+  "insp.boxColor" : {
+    "bn" : "বক্সের রং",
+    "en" : "Box colour"
+  },
+  "insp.brightness" : {
+    "bn" : "উজ্জ্বলতা",
+    "en" : "Brightness"
+  },
+  "insp.color" : {
+    "bn" : "রং",
+    "en" : "Color"
+  },
+  "insp.contrast" : {
+    "bn" : "কনট্রাস্ট",
+    "en" : "Contrast"
+  },
+  "insp.cursor" : {
+    "bn" : "কার্সর ইফেক্ট",
+    "en" : "Cursor effects"
+  },
+  "insp.fadeIn" : {
+    "bn" : "ফেড ইন",
+    "en" : "Fade in"
+  },
+  "insp.fadeOut" : {
+    "bn" : "ফেড আউট",
+    "en" : "Fade out"
+  },
+  "insp.filter" : {
+    "bn" : "ফিল্টার",
+    "en" : "Filter"
+  },
+  "insp.font" : {
+    "bn" : "ফন্ট",
+    "en" : "Font"
+  },
+  "insp.greenScreen" : {
+    "bn" : "গ্রিন স্ক্রিন",
+    "en" : "Green screen"
+  },
+  "insp.keyColor" : {
+    "bn" : "কী রং",
+    "en" : "Key colour"
+  },
+  "insp.keyframe" : {
+    "bn" : "কিফ্রেম যোগ",
+    "en" : "Add keyframe"
+  },
+  "insp.layer" : {
+    "bn" : "লেয়ারের ক্রম",
+    "en" : "Layer order"
+  },
+  "insp.opacity" : {
+    "bn" : "অস্বচ্ছতা",
+    "en" : "Opacity"
+  },
+  "insp.outline" : {
+    "bn" : "আউটলাইন",
+    "en" : "Outline"
+  },
+  "insp.position" : {
+    "bn" : "অবস্থান",
+    "en" : "Position"
+  },
+  "insp.rotation" : {
+    "bn" : "ঘূর্ণন",
+    "en" : "Rotation"
+  },
+  "insp.saturation" : {
+    "bn" : "স্যাচুরেশন",
+    "en" : "Saturation"
+  },
+  "insp.scale" : {
+    "bn" : "স্কেল",
+    "en" : "Scale"
+  },
+  "insp.size" : {
+    "bn" : "আকার",
+    "en" : "Size"
+  },
+  "insp.softness" : {
+    "bn" : "কোমলতা",
+    "en" : "Softness"
+  },
+  "insp.speed" : {
+    "bn" : "গতি",
+    "en" : "Speed"
+  },
+  "insp.speedRamp" : {
+    "bn" : "স্পিড র‍্যাম্প",
+    "en" : "Speed ramp"
+  },
+  "insp.text" : {
+    "bn" : "লেখা",
+    "en" : "Text"
+  },
+  "insp.textColor" : {
+    "bn" : "লেখার রং",
+    "en" : "Text colour"
+  },
+  "insp.tolerance" : {
+    "bn" : "সহনশীলতা",
+    "en" : "Tolerance"
+  },
+  "insp.transition" : {
+    "bn" : "ট্রানজিশন",
+    "en" : "Transition"
+  },
+  "insp.transitionLength" : {
+    "bn" : "সময়",
+    "en" : "Length"
+  },
+  "insp.volume" : {
+    "bn" : "ভলিউম",
+    "en" : "Volume"
+  },
+  "layer.back" : {
+    "bn" : "সবার পেছনে",
+    "en" : "Send to back"
+  },
+  "layer.backward" : {
+    "bn" : "এক ধাপ পেছনে",
+    "en" : "Send backward"
+  },
+  "layer.forward" : {
+    "bn" : "এক ধাপ সামনে",
+    "en" : "Bring forward"
+  },
+  "layer.front" : {
+    "bn" : "সবার সামনে",
+    "en" : "Bring to front"
+  },
+  "logo.add" : {
+    "bn" : "ব্র্যান্ড লোগো যোগ",
+    "en" : "Add brand logo"
+  },
+  "logo.corner" : {
+    "bn" : "অবস্থান",
+    "en" : "Position"
+  },
+  "logo.intro" : {
+    "bn" : "শুরুর অ্যানিমেশন",
+    "en" : "Intro"
+  },
+  "logo.margin" : {
+    "bn" : "মার্জিন",
+    "en" : "Margin"
+  },
+  "logo.outro" : {
+    "bn" : "শেষের অ্যানিমেশন",
+    "en" : "Outro"
+  },
+  "logo.pick" : {
+    "bn" : "ফাইল থেকে লোগো…",
+    "en" : "Add logo from file…"
+  },
+  "logo.watermark" : {
+    "bn" : "ওয়াটারমার্ক যোগ",
+    "en" : "Add watermark"
+  },
+  "menu.clip" : {
+    "bn" : "ক্লিপ",
+    "en" : "Clip"
+  },
+  "menu.delete" : {
+    "bn" : "মুছুন",
+    "en" : "Delete"
+  },
+  "menu.keyframe" : {
+    "bn" : "কিফ্রেম যোগ",
+    "en" : "Add keyframe"
+  },
+  "menu.new" : {
+    "bn" : "নতুন প্রজেক্ট",
+    "en" : "New Project"
+  },
+  "menu.open" : {
+    "bn" : "খুলুন…",
+    "en" : "Open…"
+  },
+  "menu.redo" : {
+    "bn" : "আবার করুন",
+    "en" : "Redo"
+  },
+  "menu.save" : {
+    "bn" : "সেভ",
+    "en" : "Save"
+  },
+  "menu.split" : {
+    "bn" : "প্লেহেডে কাটুন",
+    "en" : "Split at playhead"
+  },
+  "menu.undo" : {
+    "bn" : "আগের অবস্থায়",
+    "en" : "Undo"
+  },
+  "motion.fade" : {
+    "bn" : "ফেড",
+    "en" : "Fade"
+  },
+  "motion.none" : {
+    "bn" : "কিছু না",
+    "en" : "None"
+  },
+  "motion.pop" : {
+    "bn" : "পপ",
+    "en" : "Pop"
+  },
+  "motion.slide" : {
+    "bn" : "স্লাইড",
+    "en" : "Slide"
+  },
+  "motion.spin" : {
+    "bn" : "ঘূর্ণন",
+    "en" : "Spin"
+  },
+  "music.pickAudio" : {
+    "bn" : "মিউজিক বাছুন",
+    "en" : "Pick music"
+  },
+  "music.pickImage" : {
+    "bn" : "ছবি বাছুন",
+    "en" : "Pick image"
+  },
+  "panel.import" : {
+    "bn" : "ইমপোর্ট",
+    "en" : "Import"
+  },
+  "panel.inspector" : {
+    "bn" : "ইন্সপেক্টর",
+    "en" : "Inspector"
+  },
+  "panel.media" : {
+    "bn" : "মিডিয়া",
+    "en" : "Media"
+  },
+  "panel.nothing" : {
+    "bn" : "একটি ক্লিপ বাছুন",
+    "en" : "Select a clip"
+  },
+  "panel.textGallery" : {
+    "bn" : "টেক্সট স্টাইল",
+    "en" : "Text styles"
+  },
+  "preview.asPlatform" : {
+    "bn" : "প্ল্যাটফর্ম হিসেবে দেখুন",
+    "en" : "Preview as platform"
+  },
+  "preview.center" : {
+    "bn" : "মাঝে",
+    "en" : "Center"
+  },
+  "preview.fill" : {
+    "bn" : "ভরাট",
+    "en" : "Fill"
+  },
+  "preview.fit" : {
+    "bn" : "ফিট",
+    "en" : "Fit"
+  },
+  "preview.safeZones" : {
+    "bn" : "নিরাপদ এলাকা",
+    "en" : "Safe zones"
+  },
+  "ramp.bullet" : {
+    "bn" : "বুলেট টাইম",
+    "en" : "Bullet time"
+  },
+  "ramp.custom" : {
+    "bn" : "নিজের কার্ভ",
+    "en" : "Custom curve"
+  },
+  "ramp.flash" : {
+    "bn" : "ফ্ল্যাশ ফরওয়ার্ড",
+    "en" : "Flash forward"
+  },
+  "ramp.hero" : {
+    "bn" : "হিরো স্লো-মো",
+    "en" : "Hero slow-mo"
+  },
+  "ramp.hint" : {
+    "bn" : "বিন্দু উপরে টানলে দ্রুত, নিচে টানলে ধীর। ক্লিপের দৈর্ঘ্য নিজে বদলাবে।",
+    "en" : "Drag points up for faster, down for slower. The clip length adjusts."
+  },
+  "ramp.montage" : {
+    "bn" : "মন্টাজ (দ্রুত–ধীর)",
+    "en" : "Montage (fast–slow)"
+  },
+  "ramp.none" : {
+    "bn" : "একই গতি",
+    "en" : "Constant speed"
+  },
+  "ramp.slowDown" : {
+    "bn" : "ক্রমে ধীর",
+    "en" : "Slow down"
+  },
+  "ramp.speedUp" : {
+    "bn" : "ক্রমে দ্রুত",
+    "en" : "Speed up"
+  },
+  "record.cursorNote" : {
+    "bn" : "ক্লিক ও কার্সরের নড়াচড়া সেভ হয়, পরে হাইলাইট, রিপল, স্পটলাইট ও অটো-জুম যোগ করতে পারবেন।",
+    "en" : "Clicks and cursor movement are saved so you can add highlight, ripple, spotlight and auto-zoom afterwards."
+  },
+  "record.display" : {
+    "bn" : "পুরো স্ক্রিন",
+    "en" : "Full screen"
+  },
+  "record.fps" : {
+    "bn" : "ফ্রেম রেট",
+    "en" : "Frame rate"
+  },
+  "record.mic" : {
+    "bn" : "মাইক্রোফোন",
+    "en" : "Microphone"
+  },
+  "record.openPrivacy" : {
+    "bn" : "প্রাইভেসি সেটিংস খুলুন",
+    "en" : "Open Privacy Settings"
+  },
+  "record.screen" : {
+    "bn" : "ডিসপ্লে",
+    "en" : "Display"
+  },
+  "record.start" : {
+    "bn" : "রেকর্ড শুরু",
+    "en" : "Start recording"
+  },
+  "record.stop" : {
+    "bn" : "থামুন",
+    "en" : "Stop"
+  },
+  "record.system" : {
+    "bn" : "সিস্টেম অডিও",
+    "en" : "System audio"
+  },
+  "record.window" : {
+    "bn" : "উইন্ডো",
+    "en" : "Window"
+  },
+  "reframe.blurFill" : {
+    "bn" : "ঝাপসা ব্যাকগ্রাউন্ড",
+    "en" : "Blur background"
+  },
+  "reframe.fill" : {
+    "bn" : "ক্রপ করে ভরাট",
+    "en" : "Crop to fill"
+  },
+  "reframe.fit" : {
+    "bn" : "কালো বার",
+    "en" : "Black bars"
+  },
+  "script.placeholder" : {
+    "bn" : "আপনার স্ক্রিপ্ট লিখুন। ফাঁকা লাইনে নতুন দৃশ্য শুরু হবে।",
+    "en" : "Write or paste your script. Blank lines start a new scene."
+  },
+  "script.useMedia" : {
+    "bn" : "মিডিয়া প্যানেলের ছবি/ভিডিও দৃশ্য হিসেবে ব্যবহার করুন",
+    "en" : "Use images/videos from the Media panel as scenes"
+  },
+  "settings.advanced" : {
+    "bn" : "মডেল ও এন্ডপয়েন্ট",
+    "en" : "Models & endpoint"
+  },
+  "settings.ai" : {
+    "bn" : "এআই প্রোভাইডার",
+    "en" : "AI Providers"
+  },
+  "settings.apiKey" : {
+    "bn" : "API কী",
+    "en" : "API key"
+  },
+  "settings.defaults" : {
+    "bn" : "কোন কাজে",
+    "en" : "Use for"
+  },
+  "settings.fetchModels" : {
+    "bn" : "মডেল তালিকা আনুন",
+    "en" : "Fetch available models"
+  },
+  "settings.general" : {
+    "bn" : "সাধারণ",
+    "en" : "General"
+  },
+  "settings.getKey" : {
+    "bn" : "কী নিন",
+    "en" : "Get a key"
+  },
+  "settings.keyWorks" : {
+    "bn" : "কী কাজ করছে",
+    "en" : "Key works"
+  },
+  "settings.optional" : {
+    "bn" : "ঐচ্ছিক",
+    "en" : "Optional"
+  },
+  "settings.privacy" : {
+    "bn" : "API কী আপনার ম্যাকের কীচেইনে থাকে এবং শুধু আপনার বাছাই করা প্রোভাইডারে পাঠানো হয়। ক্লাউড ইঞ্জিন ব্যবহার করলেই কেবল মিডিয়া আপলোড হয়।",
+    "en" : "API keys are stored in your Mac's Keychain and only sent to the provider you chose. Media is uploaded only when you use a cloud engine."
+  },
+  "settings.providers" : {
+    "bn" : "প্রোভাইডার",
+    "en" : "Providers"
+  },
+  "settings.remove" : {
+    "bn" : "মুছুন",
+    "en" : "Remove"
+  },
+  "settings.save" : {
+    "bn" : "সেভ",
+    "en" : "Save"
+  },
+  "settings.saved" : {
+    "bn" : "কীচেইনে সেভ হয়েছে",
+    "en" : "Saved to Keychain"
+  },
+  "settings.test" : {
+    "bn" : "কী পরীক্ষা",
+    "en" : "Test key"
+  },
+  "settings.title" : {
+    "bn" : "সেটিংস",
+    "en" : "Settings"
+  },
+  "sfx.boom" : {
+    "bn" : "বুম",
+    "en" : "Boom"
+  },
+  "sfx.cash" : {
+    "bn" : "ক্যাশ রেজিস্টার",
+    "en" : "Cash register"
+  },
+  "sfx.click" : {
+    "bn" : "ক্লিক",
+    "en" : "Click"
+  },
+  "sfx.ding" : {
+    "bn" : "ডিং",
+    "en" : "Ding"
+  },
+  "sfx.drumroll" : {
+    "bn" : "ড্রাম রোল",
+    "en" : "Drum roll"
+  },
+  "sfx.glitch" : {
+    "bn" : "গ্লিচ",
+    "en" : "Glitch"
+  },
+  "sfx.heartbeat" : {
+    "bn" : "হৃৎস্পন্দন",
+    "en" : "Heartbeat"
+  },
+  "sfx.notify" : {
+    "bn" : "নোটিফিকেশন",
+    "en" : "Notification"
+  },
+  "sfx.pop" : {
+    "bn" : "পপ",
+    "en" : "Pop"
+  },
+  "sfx.riser" : {
+    "bn" : "রাইজার",
+    "en" : "Riser"
+  },
+  "sfx.shutter" : {
+    "bn" : "ক্যামেরা শাটার",
+    "en" : "Camera shutter"
+  },
+  "sfx.sparkle" : {
+    "bn" : "ঝিলিক",
+    "en" : "Sparkle"
+  },
+  "sfx.swipe" : {
+    "bn" : "সোয়াইপ",
+    "en" : "Swipe"
+  },
+  "sfx.swoosh" : {
+    "bn" : "সুশ",
+    "en" : "Swoosh"
+  },
+  "sfx.title" : {
+    "bn" : "সাউন্ড ইফেক্ট",
+    "en" : "Sound effects"
+  },
+  "sfx.typing" : {
+    "bn" : "টাইপিং",
+    "en" : "Typing"
+  },
+  "sfx.whoosh" : {
+    "bn" : "হুশ",
+    "en" : "Whoosh"
+  },
+  "shape.arrow" : {
+    "bn" : "তীর",
+    "en" : "Arrow"
+  },
+  "shape.circle" : {
+    "bn" : "বৃত্ত",
+    "en" : "Circle"
+  },
+  "shape.line" : {
+    "bn" : "রেখা",
+    "en" : "Line"
+  },
+  "shape.rectangle" : {
+    "bn" : "আয়তক্ষেত্র",
+    "en" : "Rectangle"
+  },
+  "shape.roundedRect" : {
+    "bn" : "গোল কোণার বক্স",
+    "en" : "Rounded box"
+  },
+  "shape.star" : {
+    "bn" : "তারা",
+    "en" : "Star"
+  },
+  "template.beforeAfter" : {
+    "bn" : "আগে / পরে",
+    "en" : "Before / After"
+  },
+  "template.hook3tips" : {
+    "bn" : "৩ টিপস হুক",
+    "en" : "3 Tips Hook"
+  },
+  "template.product" : {
+    "bn" : "প্রোডাক্ট প্রোমো",
+    "en" : "Product Promo"
+  },
+  "template.quote" : {
+    "bn" : "উক্তি",
+    "en" : "Quote"
+  },
+  "tone.educational" : {
+    "bn" : "শিক্ষামূলক",
+    "en" : "Educational"
+  },
+  "tone.energetic" : {
+    "bn" : "উদ্যমী",
+    "en" : "Energetic"
+  },
+  "tone.funny" : {
+    "bn" : "মজার",
+    "en" : "Funny"
+  },
+  "tone.promotional" : {
+    "bn" : "প্রচারমূলক",
+    "en" : "Promotional"
+  },
+  "tone.storytelling" : {
+    "bn" : "গল্প বলা",
+    "en" : "Storytelling"
+  },
+  "tool.ad" : {
+    "bn" : "বিজ্ঞাপন তৈরি",
+    "en" : "Make an ad"
+  },
+  "tool.caption" : {
+    "bn" : "অটো ক্যাপশন",
+    "en" : "Auto Caption"
+  },
+  "tool.carousel" : {
+    "bn" : "থ্রিডি ক্যারোসেল",
+    "en" : "3D Carousel"
+  },
+  "tool.export" : {
+    "bn" : "এক্সপোর্ট",
+    "en" : "Export"
+  },
+  "tool.frame" : {
+    "bn" : "ফ্রেম এক্সপোর্ট",
+    "en" : "Export Frame"
+  },
+  "tool.logo" : {
+    "bn" : "লোগো",
+    "en" : "Logo"
+  },
+  "tool.music" : {
+    "bn" : "মিউজিক ভিডিও",
+    "en" : "Music Video"
+  },
+  "tool.record" : {
+    "bn" : "স্ক্রিন রেকর্ড",
+    "en" : "Screen Record"
+  },
+  "tool.reels" : {
+    "bn" : "রিলস প্যাক",
+    "en" : "Reels Pack"
+  },
+  "tool.script" : {
+    "bn" : "স্ক্রিপ্ট থেকে ভিডিও",
+    "en" : "Script to Video"
+  },
+  "tool.shapes" : {
+    "bn" : "শেপ",
+    "en" : "Shapes"
+  },
+  "tool.text" : {
+    "bn" : "টেক্সট",
+    "en" : "Text"
+  },
+  "tool.voice" : {
+    "bn" : "এআই ভয়েস",
+    "en" : "AI Voice"
+  },
+  "tpl.appPromo" : {
+    "bn" : "অ্যাপ প্রোমো",
+    "en" : "App promo"
+  },
+  "tpl.beforeAfter" : {
+    "bn" : "আগে / পরে",
+    "en" : "Before / after"
+  },
+  "tpl.boishakh" : {
+    "bn" : "পহেলা বৈশাখ",
+    "en" : "Pohela Boishakh"
+  },
+  "tpl.countdown" : {
+    "bn" : "কাউন্টডাউন",
+    "en" : "Countdown"
+  },
+  "tpl.course" : {
+    "bn" : "কোর্স / ওয়েবিনার",
+    "en" : "Course / webinar"
+  },
+  "tpl.eid" : {
+    "bn" : "ঈদ শুভেচ্ছা",
+    "en" : "Eid greeting"
+  },
+  "tpl.event" : {
+    "bn" : "ইভেন্ট",
+    "en" : "Event"
+  },
+  "tpl.flashSale" : {
+    "bn" : "ফ্ল্যাশ সেল",
+    "en" : "Flash sale"
+  },
+  "tpl.hiring" : {
+    "bn" : "নিয়োগ বিজ্ঞপ্তি",
+    "en" : "We're hiring"
+  },
+  "tpl.howTo" : {
+    "bn" : "কীভাবে করবেন",
+    "en" : "How-to"
+  },
+  "tpl.lowerThirds" : {
+    "bn" : "লোয়ার থার্ড",
+    "en" : "Lower third"
+  },
+  "tpl.newArrival" : {
+    "bn" : "নতুন এসেছে",
+    "en" : "New arrival"
+  },
+  "tpl.podcast" : {
+    "bn" : "পডকাস্ট ক্লিপ",
+    "en" : "Podcast clip"
+  },
+  "tpl.productAd" : {
+    "bn" : "প্রোডাক্ট বিজ্ঞাপন",
+    "en" : "Product ad"
+  },
+  "tpl.puja" : {
+    "bn" : "পূজার শুভেচ্ছা",
+    "en" : "Puja greeting"
+  },
+  "tpl.quote" : {
+    "bn" : "উক্তি",
+    "en" : "Quote"
+  },
+  "tpl.realEstate" : {
+    "bn" : "রিয়েল এস্টেট",
+    "en" : "Real estate"
+  },
+  "tpl.restaurant" : {
+    "bn" : "রেস্টুরেন্ট মেনু",
+    "en" : "Restaurant menu"
+  },
+  "tpl.testimonial" : {
+    "bn" : "গ্রাহকের কথা",
+    "en" : "Testimonial"
+  },
+  "tpl.threeTips" : {
+    "bn" : "৩ টিপস",
+    "en" : "3 tips"
+  },
+  "tpl.ytIntro" : {
+    "bn" : "ইউটিউব ইন্ট্রো",
+    "en" : "YouTube intro"
+  },
+  "tpl.ytOutro" : {
+    "bn" : "ইউটিউব আউট্রো",
+    "en" : "YouTube outro"
+  },
+  "tplcat.business" : {
+    "bn" : "ব্যবসা",
+    "en" : "Business"
+  },
+  "tplcat.festival" : {
+    "bn" : "উৎসব",
+    "en" : "Festivals"
+  },
+  "tplcat.sell" : {
+    "bn" : "বিক্রি",
+    "en" : "Sell"
+  },
+  "tplcat.social" : {
+    "bn" : "সোশ্যাল",
+    "en" : "Social"
+  },
+  "tplcat.youtube" : {
+    "bn" : "ইউটিউব",
+    "en" : "YouTube"
+  },
+  "track.captions" : {
+    "bn" : "ক্যাপশন",
+    "en" : "Captions"
+  },
+  "track.music" : {
+    "bn" : "মিউজিক",
+    "en" : "Music"
+  },
+  "track.overlay" : {
+    "bn" : "ওভারলে",
+    "en" : "Overlay"
+  },
+  "track.video" : {
+    "bn" : "ভিডিও",
+    "en" : "Video"
+  },
+  "track.voice" : {
+    "bn" : "ভয়েস",
+    "en" : "Voice"
+  },
+  "transition.blinds" : {
+    "bn" : "খড়খড়ি",
+    "en" : "Blinds"
+  },
+  "transition.blurIn" : {
+    "bn" : "ব্লার",
+    "en" : "Blur"
+  },
+  "transition.bounceIn" : {
+    "bn" : "বাউন্স ইন",
+    "en" : "Bounce in"
+  },
+  "transition.crossfade" : {
+    "bn" : "ক্রসফেড",
+    "en" : "Crossfade"
+  },
+  "transition.cube" : {
+    "bn" : "কিউব",
+    "en" : "Cube"
+  },
+  "transition.dipBlack" : {
+    "bn" : "কালোয় ডুব",
+    "en" : "Dip to black"
+  },
+  "transition.doors" : {
+    "bn" : "দরজা",
+    "en" : "Doors"
+  },
+  "transition.filmBurn" : {
+    "bn" : "ফিল্ম বার্ন",
+    "en" : "Film burn"
+  },
+  "transition.flash" : {
+    "bn" : "ফ্ল্যাশ",
+    "en" : "Flash"
+  },
+  "transition.flip" : {
+    "bn" : "উল্টানো",
+    "en" : "Flip"
+  },
+  "transition.glitch" : {
+    "bn" : "গ্লিচ",
+    "en" : "Glitch"
+  },
+  "transition.iris" : {
+    "bn" : "আইরিস",
+    "en" : "Iris"
+  },
+  "transition.lightLeak" : {
+    "bn" : "লাইট লিক (উষ্ণ)",
+    "en" : "Light leak (warm)"
+  },
+  "transition.lightLeakBlue" : {
+    "bn" : "লাইট লিক (নীল)",
+    "en" : "Light leak (blue)"
+  },
+  "transition.lightLeakPink" : {
+    "bn" : "লাইট লিক (গোলাপি)",
+    "en" : "Light leak (pink)"
+  },
+  "transition.none" : {
+    "bn" : "কিছু না",
+    "en" : "None"
+  },
+  "transition.pixelate" : {
+    "bn" : "পিক্সেলেট",
+    "en" : "Pixelate"
+  },
+  "transition.rgbSplit" : {
+    "bn" : "আরজিবি স্প্লিট",
+    "en" : "RGB split"
+  },
+  "transition.rollIn" : {
+    "bn" : "গড়িয়ে আসা",
+    "en" : "Roll in"
+  },
+  "transition.slideDown" : {
+    "bn" : "নিচে স্লাইড",
+    "en" : "Slide down"
+  },
+  "transition.slideLeft" : {
+    "bn" : "বামে স্লাইড",
+    "en" : "Slide left"
+  },
+  "transition.slideRight" : {
+    "bn" : "ডানে স্লাইড",
+    "en" : "Slide right"
+  },
+  "transition.slideUp" : {
+    "bn" : "উপরে স্লাইড",
+    "en" : "Slide up"
+  },
+  "transition.spin" : {
+    "bn" : "ঘূর্ণন",
+    "en" : "Spin"
+  },
+  "transition.swirl" : {
+    "bn" : "ঘূর্ণি",
+    "en" : "Swirl"
+  },
+  "transition.whipPan" : {
+    "bn" : "হুইপ প্যান",
+    "en" : "Whip pan"
+  },
+  "transition.wipeDown" : {
+    "bn" : "নিচে ওয়াইপ",
+    "en" : "Wipe down"
+  },
+  "transition.wipeLeft" : {
+    "bn" : "বামে ওয়াইপ",
+    "en" : "Wipe left"
+  },
+  "transition.wipeRight" : {
+    "bn" : "ডানে ওয়াইপ",
+    "en" : "Wipe right"
+  },
+  "transition.wipeUp" : {
+    "bn" : "উপরে ওয়াইপ",
+    "en" : "Wipe up"
+  },
+  "transition.zoomBlur" : {
+    "bn" : "জুম ব্লার",
+    "en" : "Zoom blur"
+  },
+  "transition.zoomIn" : {
+    "bn" : "জুম ইন",
+    "en" : "Zoom in"
+  },
+  "transition.zoomOut" : {
+    "bn" : "জুম আউট",
+    "en" : "Zoom out"
+  },
+  "viz.bars" : {
+    "bn" : "বার",
+    "en" : "Bars"
+  },
+  "viz.circle" : {
+    "bn" : "বৃত্ত",
+    "en" : "Circle"
+  },
+  "viz.wave" : {
+    "bn" : "ঢেউ",
+    "en" : "Wave"
+  },
+  "voice.alsoCaption" : {
+    "bn" : "ক্যাপশনও যোগ করুন",
+    "en" : "Also add captions"
+  },
+  "voice.apiKey" : {
+    "bn" : "গুগল TTS API কী",
+    "en" : "Google TTS API key"
+  },
+  "voice.generate" : {
+    "bn" : "ভয়েস ওভার তৈরি",
+    "en" : "Generate voice-over"
+  }
+}

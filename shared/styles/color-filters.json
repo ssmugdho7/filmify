@@ -1,0 +1,38 @@
+[
+  {
+    "coreImageFilter" : null,
+    "id" : "color.none"
+  },
+  {
+    "coreImageFilter" : "CIPhotoEffectChrome",
+    "id" : "color.chrome"
+  },
+  {
+    "coreImageFilter" : "CIPhotoEffectFade",
+    "id" : "color.fade"
+  },
+  {
+    "coreImageFilter" : "CIPhotoEffectInstant",
+    "id" : "color.instant"
+  },
+  {
+    "coreImageFilter" : "CIPhotoEffectMono",
+    "id" : "color.mono"
+  },
+  {
+    "coreImageFilter" : "CIPhotoEffectNoir",
+    "id" : "color.noir"
+  },
+  {
+    "coreImageFilter" : "CIPhotoEffectProcess",
+    "id" : "color.process"
+  },
+  {
+    "coreImageFilter" : "CIPhotoEffectTransfer",
+    "id" : "color.transfer"
+  },
+  {
+    "coreImageFilter" : "CISepiaTone",
+    "id" : "color.sepia"
+  }
+]

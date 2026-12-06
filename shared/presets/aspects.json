@@ -1,0 +1,32 @@
+[
+  {
+    "height" : 1080,
+    "id" : "landscape16x9",
+    "label" : "16:9",
+    "width" : 1920
+  },
+  {
+    "height" : 1920,
+    "id" : "portrait9x16",
+    "label" : "9:16",
+    "width" : 1080
+  },
+  {
+    "height" : 1080,
+    "id" : "square1x1",
+    "label" : "1:1",
+    "width" : 1080
+  },
+  {
+    "height" : 1350,
+    "id" : "portrait4x5",
+    "label" : "4:5",
+    "width" : 1080
+  },
+  {
+    "height" : 1080,
+    "id" : "cinema21x9",
+    "label" : "21:9",
+    "width" : 2560
+  }
+]

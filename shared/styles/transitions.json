@@ -1,0 +1,162 @@
+[
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "crossfade",
+    "titleKey" : "transition.crossfade"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "zoomBlur",
+    "titleKey" : "transition.zoomBlur"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "whipPan",
+    "titleKey" : "transition.whipPan"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "slideLeft",
+    "titleKey" : "transition.slideLeft"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "slideUp",
+    "titleKey" : "transition.slideUp"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "glitch",
+    "titleKey" : "transition.glitch"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "lightLeak",
+    "titleKey" : "transition.lightLeak"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "slideRight",
+    "titleKey" : "transition.slideRight"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "slideDown",
+    "titleKey" : "transition.slideDown"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "wipeLeft",
+    "titleKey" : "transition.wipeLeft"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "wipeRight",
+    "titleKey" : "transition.wipeRight"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "wipeUp",
+    "titleKey" : "transition.wipeUp"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "wipeDown",
+    "titleKey" : "transition.wipeDown"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "iris",
+    "titleKey" : "transition.iris"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "doors",
+    "titleKey" : "transition.doors"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "blinds",
+    "titleKey" : "transition.blinds"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "zoomIn",
+    "titleKey" : "transition.zoomIn"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "zoomOut",
+    "titleKey" : "transition.zoomOut"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "spin",
+    "titleKey" : "transition.spin"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "swirl",
+    "titleKey" : "transition.swirl"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "blurIn",
+    "titleKey" : "transition.blurIn"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "pixelate",
+    "titleKey" : "transition.pixelate"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "flash",
+    "titleKey" : "transition.flash"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "dipBlack",
+    "titleKey" : "transition.dipBlack"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "cube",
+    "titleKey" : "transition.cube"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "flip",
+    "titleKey" : "transition.flip"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "filmBurn",
+    "titleKey" : "transition.filmBurn"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "lightLeakPink",
+    "titleKey" : "transition.lightLeakPink"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "lightLeakBlue",
+    "titleKey" : "transition.lightLeakBlue"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "rgbSplit",
+    "titleKey" : "transition.rgbSplit"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "bounceIn",
+    "titleKey" : "transition.bounceIn"
+  },
+  {
+    "defaultSeconds" : 0.5,
+    "id" : "rollIn",
+    "titleKey" : "transition.rollIn"
+  }
+]

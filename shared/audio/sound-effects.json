@@ -1,0 +1,82 @@
+[
+  {
+    "file" : "assets/sfx/whoosh.wav",
+    "id" : "whoosh",
+    "titleKey" : "sfx.whoosh"
+  },
+  {
+    "file" : "assets/sfx/pop.wav",
+    "id" : "pop",
+    "titleKey" : "sfx.pop"
+  },
+  {
+    "file" : "assets/sfx/ding.wav",
+    "id" : "ding",
+    "titleKey" : "sfx.ding"
+  },
+  {
+    "file" : "assets/sfx/click.wav",
+    "id" : "click",
+    "titleKey" : "sfx.click"
+  },
+  {
+    "file" : "assets/sfx/riser.wav",
+    "id" : "riser",
+    "titleKey" : "sfx.riser"
+  },
+  {
+    "file" : "assets/sfx/boom.wav",
+    "id" : "boom",
+    "titleKey" : "sfx.boom"
+  },
+  {
+    "file" : "assets/sfx/swoosh.wav",
+    "id" : "swoosh",
+    "titleKey" : "sfx.swoosh"
+  },
+  {
+    "file" : "assets/sfx/typing.wav",
+    "id" : "typing",
+    "titleKey" : "sfx.typing"
+  },
+  {
+    "file" : "assets/sfx/cash.wav",
+    "id" : "cash",
+    "titleKey" : "sfx.cash"
+  },
+  {
+    "file" : "assets/sfx/notify.wav",
+    "id" : "notify",
+    "titleKey" : "sfx.notify"
+  },
+  {
+    "file" : "assets/sfx/shutter.wav",
+    "id" : "shutter",
+    "titleKey" : "sfx.shutter"
+  },
+  {
+    "file" : "assets/sfx/sparkle.wav",
+    "id" : "sparkle",
+    "titleKey" : "sfx.sparkle"
+  },
+  {
+    "file" : "assets/sfx/swipe.wav",
+    "id" : "swipe",
+    "titleKey" : "sfx.swipe"
+  },
+  {
+    "file" : "assets/sfx/glitch.wav",
+    "id" : "glitch",
+    "titleKey" : "sfx.glitch"
+  },
+  {
+    "file" : "assets/sfx/heartbeat.wav",
+    "id" : "heartbeat",
+    "titleKey" : "sfx.heartbeat"
+  },
+  {
+    "file" : "assets/sfx/drumroll.wav",
+    "id" : "drumroll",
+    "titleKey" : "sfx.drumroll"
+  }
+]

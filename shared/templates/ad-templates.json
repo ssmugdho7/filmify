@@ -1,0 +1,1372 @@
+[
+  {
+    "accentBlob" : true,
+    "background" : {
+      "type" : "brandGradient"
+    },
+    "captions" : false,
+    "captionStyle" : "boldPop",
+    "category" : "sell",
+    "headlineAnimation" : "popIn",
+    "id" : "product-ad",
+    "musicMood" : "upbeat",
+    "sample" : {
+      "bn" : [
+        {
+          "headline" : "নতুন অ্যারোমা মগ",
+          "imageIndex" : 0,
+          "kind" : "hook",
+          "seconds" : 3,
+          "subhead" : "চা গরম থাকে ৬ ঘণ্টা"
+        },
+        {
+          "headline" : "লিক-প্রুফ ঢাকনা",
+          "imageIndex" : 0,
+          "kind" : "feature",
+          "seconds" : 2.5
+        },
+        {
+          "headline" : "অ্যারোমা মগ",
+          "imageIndex" : 0,
+          "kind" : "price",
+          "oldPrice" : "৳ ১,২০০",
+          "price" : "৳ ৮৯০",
+          "seconds" : 3
+        },
+        {
+          "headline" : "এখনই অর্ডার করুন",
+          "kind" : "cta",
+          "seconds" : 3,
+          "subhead" : "ঢাকায় ফ্রি ডেলিভারি"
+        }
+      ],
+      "en" : [
+        {
+          "headline" : "Meet the new Aroma Mug",
+          "imageIndex" : 0,
+          "kind" : "hook",
+          "seconds" : 3,
+          "subhead" : "Keeps tea hot for 6 hours"
+        },
+        {
+          "headline" : "Leak-proof lid",
+          "imageIndex" : 0,
+          "kind" : "feature",
+          "seconds" : 2.5
+        },
+        {
+          "headline" : "Aroma Mug",
+          "imageIndex" : 0,
+          "kind" : "price",
+          "oldPrice" : "৳ 1,200",
+          "price" : "৳ 890",
+          "seconds" : 3
+        },
+        {
+          "headline" : "Order now",
+          "kind" : "cta",
+          "seconds" : 3,
+          "subhead" : "Free delivery in Dhaka"
+        }
+      ]
+    },
+    "sceneSfx" : "whoosh",
+    "subAnimation" : "fadeUp",
+    "titleKey" : "tpl.productAd",
+    "transition" : "slideLeft",
+    "uppercase" : false,
+    "visualizer" : false
+  },
+  {
+    "accentBlob" : true,
+    "background" : {
+      "colors" : [
+        {
+          "a" : 1,
+          "b" : 0.20000000000000001,
+          "g" : 0.10000000000000001,
+          "r" : 0.90000000000000002
+        },
+        {
+          "a" : 1,
+          "b" : 0.10000000000000001,
+          "g" : 0.55000000000000004,
+          "r" : 0.97999999999999998
+        }
+      ],
+      "type" : "colors"
+    },
+    "captions" : false,
+    "captionStyle" : "boldPop",
+    "category" : "sell",
+    "headlineAnimation" : "slam",
+    "id" : "flash-sale",
+    "musicMood" : "upbeat",
+    "sample" : {
+      "bn" : [
+        {
+          "headline" : "ফ্ল্যাশ সেল",
+          "kind" : "hook",
+          "seconds" : 2.5,
+          "subhead" : "মাত্র ৪৮ ঘণ্টা"
+        },
+        {
+          "headline" : "সব পণ্যে",
+          "kind" : "price",
+          "price" : "৫০% ছাড়",
+          "seconds" : 3
+        },
+        {
+          "headline" : "শুক্রবার রাত ১২টায় শেষ",
+          "kind" : "countdown",
+          "seconds" : 2.5
+        },
+        {
+          "headline" : "এখনই কিনুন",
+          "kind" : "cta",
+          "seconds" : 2.5
+        }
+      ],
+      "en" : [
+        {
+          "headline" : "Flash sale",
+          "kind" : "hook",
+          "seconds" : 2.5,
+          "subhead" : "48 hours only"
+        },
+        {
+          "headline" : "Everything",
+          "kind" : "price",
+          "price" : "50% OFF",
+          "seconds" : 3
+        },
+        {
+          "headline" : "Ends Friday midnight",
+          "kind" : "countdown",
+          "seconds" : 2.5
+        },
+        {
+          "headline" : "Shop now",
+          "kind" : "cta",
+          "seconds" : 2.5
+        }
+      ]
+    },
+    "sceneSfx" : "boom",
+    "subAnimation" : "fadeUp",
+    "titleKey" : "tpl.flashSale",
+    "transition" : "flash",
+    "uppercase" : true,
+    "visualizer" : false
+  },
+  {
+    "accentBlob" : true,
+    "background" : {
+      "type" : "light"
+    },
+    "captions" : false,
+    "captionStyle" : "boldPop",
+    "category" : "sell",
+    "headlineAnimation" : "blurIn",
+    "id" : "new-arrival",
+    "musicMood" : "calm",
+    "sample" : {
+      "bn" : [
+        {
+          "headline" : "নতুন এসেছে",
+          "imageIndex" : 0,
+          "kind" : "hook",
+          "seconds" : 3,
+          "subhead" : "সামার কালেকশন"
+        },
+        {
+          "headline" : "নরম সুতি, ৬টি রঙে",
+          "imageIndex" : 1,
+          "kind" : "product",
+          "seconds" : 3
+        },
+        {
+          "headline" : "এখনই দেখুন",
+          "kind" : "cta",
+          "seconds" : 3,
+          "subhead" : "লিংক বায়োতে"
+        }
+      ],
+      "en" : [
+        {
+          "headline" : "Just arrived",
+          "imageIndex" : 0,
+          "kind" : "hook",
+          "seconds" : 3,
+          "subhead" : "Summer collection"
+        },
+        {
+          "headline" : "Soft cotton, 6 colours",
+          "imageIndex" : 1,
+          "kind" : "product",
+          "seconds" : 3
+        },
+        {
+          "headline" : "Shop the drop",
+          "kind" : "cta",
+          "seconds" : 3,
+          "subhead" : "Link in bio"
+        }
+      ]
+    },
+    "sceneSfx" : "sparkle",
+    "subAnimation" : "fadeUp",
+    "titleKey" : "tpl.newArrival",
+    "transition" : "iris",
+    "uppercase" : false,
+    "visualizer" : false
+  },
+  {
+    "accentBlob" : true,
+    "background" : {
+      "type" : "warm"
+    },
+    "captions" : true,
+    "captionStyle" : "minimalLower",
+    "category" : "social",
+    "headlineAnimation" : "fadeUp",
+    "id" : "testimonial",
+    "musicMood" : "calm",
+    "sample" : {
+      "bn" : [
+        {
+          "headline" : "“এ বছরের সেরা কেনাকাটা!”",
+          "kind" : "testimonial",
+          "seconds" : 4,
+          "subhead" : "— নুসরাত, ঢাকা"
+        },
+        {
+          "headline" : "“এক দিনেই ডেলিভারি।”",
+          "kind" : "testimonial",
+          "seconds" : 4,
+          "subhead" : "— রাফি, চট্টগ্রাম"
+        },
+        {
+          "headline" : "১০,০০০ খুশি গ্রাহকের সাথে যোগ দিন",
+          "kind" : "cta",
+          "seconds" : 3
+        }
+      ],
+      "en" : [
+        {
+          "headline" : "“Best purchase this year!”",
+          "kind" : "testimonial",
+          "seconds" : 4,
+          "subhead" : "— Nusrat, Dhaka"
+        },
+        {
+          "headline" : "“Delivery in one day.”",
+          "kind" : "testimonial",
+          "seconds" : 4,
+          "subhead" : "— Rafi, Chattogram"
+        },
+        {
+          "headline" : "Join 10,000 happy customers",
+          "kind" : "cta",
+          "seconds" : 3
+        }
+      ]
+    },
+    "sceneSfx" : null,
+    "subAnimation" : "fadeUp",
+    "titleKey" : "tpl.testimonial",
+    "transition" : "crossfade",
+    "uppercase" : false,
+    "visualizer" : false
+  },
+  {
+    "accentBlob" : true,
+    "background" : {
+      "type" : "dark"
+    },
+    "captions" : false,
+    "captionStyle" : "boldPop",
+    "category" : "social",
+    "headlineAnimation" : "slam",
+    "id" : "before-after",
+    "musicMood" : "upbeat",
+    "sample" : {
+      "bn" : [
+        {
+          "headline" : "আগে",
+          "imageIndex" : 0,
+          "kind" : "before",
+          "seconds" : 2.5,
+          "subhead" : "মলিন, শুষ্ক ত্বক"
+        },
+        {
+          "headline" : "পরে",
+          "imageIndex" : 1,
+          "kind" : "after",
+          "seconds" : 2.5,
+          "subhead" : "৭ দিন পর"
+        },
+        {
+          "headline" : "আজই চেষ্টা করুন",
+          "kind" : "cta",
+          "seconds" : 2.5
+        }
+      ],
+      "en" : [
+        {
+          "headline" : "Before",
+          "imageIndex" : 0,
+          "kind" : "before",
+          "seconds" : 2.5,
+          "subhead" : "Dull, dry skin"
+        },
+        {
+          "headline" : "After",
+          "imageIndex" : 1,
+          "kind" : "after",
+          "seconds" : 2.5,
+          "subhead" : "7 days later"
+        },
+        {
+          "headline" : "Try it today",
+          "kind" : "cta",
+          "seconds" : 2.5
+        }
+      ]
+    },
+    "sceneSfx" : "swipe",
+    "subAnimation" : "fadeUp",
+    "titleKey" : "tpl.beforeAfter",
+    "transition" : "wipeRight",
+    "uppercase" : true,
+    "visualizer" : false
+  },
+  {
+    "accentBlob" : true,
+    "background" : {
+      "type" : "dark"
+    },
+    "captions" : true,
+    "captionStyle" : "boldPop",
+    "category" : "social",
+    "headlineAnimation" : "popIn",
+    "id" : "three-tips",
+    "musicMood" : "upbeat",
+    "sample" : {
+      "bn" : [
+        {
+          "headline" : "৩টি টিপস যা কেউ বলে না",
+          "kind" : "hook",
+          "seconds" : 2.5
+        },
+        {
+          "headline" : "১. আগে পানি পান করুন",
+          "kind" : "step",
+          "seconds" : 2.5
+        },
+        {
+          "headline" : "২. আগের রাতে পরিকল্পনা",
+          "kind" : "step",
+          "seconds" : 2.5
+        },
+        {
+          "headline" : "৩. ১০ মিনিট হাঁটুন",
+          "kind" : "step",
+          "seconds" : 2.5
+        },
+        {
+          "headline" : "আরও জানতে ফলো করুন",
+          "kind" : "cta",
+          "seconds" : 2
+        }
+      ],
+      "en" : [
+        {
+          "headline" : "3 tips nobody tells you",
+          "kind" : "hook",
+          "seconds" : 2.5
+        },
+        {
+          "headline" : "1. Drink water first",
+          "kind" : "step",
+          "seconds" : 2.5
+        },
+        {
+          "headline" : "2. Plan the night before",
+          "kind" : "step",
+          "seconds" : 2.5
+        },
+        {
+          "headline" : "3. Walk 10 minutes",
+          "kind" : "step",
+          "seconds" : 2.5
+        },
+        {
+          "headline" : "Follow for more",
+          "kind" : "cta",
+          "seconds" : 2
+        }
+      ]
+    },
+    "sceneSfx" : "pop",
+    "subAnimation" : "fadeUp",
+    "titleKey" : "tpl.threeTips",
+    "transition" : "slideUp",
+    "uppercase" : false,
+    "visualizer" : false
+  },
+  {
+    "accentBlob" : true,
+    "background" : {
+      "type" : "light"
+    },
+    "captions" : true,
+    "captionStyle" : "clean",
+    "category" : "business",
+    "headlineAnimation" : "slideIn",
+    "id" : "how-to",
+    "musicMood" : "corporate",
+    "sample" : {
+      "bn" : [
+        {
+          "headline" : "৩ ধাপে সেটআপ করুন",
+          "kind" : "title",
+          "seconds" : 2.5
+        },
+        {
+          "headline" : "ধাপ ১: অ্যাপ ডাউনলোড করুন",
+          "imageIndex" : 0,
+          "kind" : "step",
+          "seconds" : 3
+        },
+        {
+          "headline" : "ধাপ ২: কোড স্ক্যান করুন",
+          "imageIndex" : 1,
+          "kind" : "step",
+          "seconds" : 3
+        },
+        {
+          "headline" : "ধাপ ৩: সব তৈরি",
+          "kind" : "step",
+          "seconds" : 2.5
+        }
+      ],
+      "en" : [
+        {
+          "headline" : "How to set up in 3 steps",
+          "kind" : "title",
+          "seconds" : 2.5
+        },
+        {
+          "headline" : "Step 1: Download the app",
+          "imageIndex" : 0,
+          "kind" : "step",
+          "seconds" : 3
+        },
+        {
+          "headline" : "Step 2: Scan the code",
+          "imageIndex" : 1,
+          "kind" : "step",
+          "seconds" : 3
+        },
+        {
+          "headline" : "Step 3: You're ready",
+          "kind" : "step",
+          "seconds" : 2.5
+        }
+      ]
+    },
+    "sceneSfx" : "click",
+    "subAnimation" : "fadeUp",
+    "titleKey" : "tpl.howTo",
+    "transition" : "slideLeft",
+    "uppercase" : false,
+    "visualizer" : false
+  },
+  {
+    "accentBlob" : true,
+    "background" : {
+      "type" : "brandGradient"
+    },
+    "captions" : false,
+    "captionStyle" : "boldPop",
+    "category" : "business",
+    "headlineAnimation" : "spinIn",
+    "id" : "app-promo",
+    "musicMood" : "corporate",
+    "sample" : {
+      "bn" : [
+        {
+          "headline" : "আপনার দোকান, আপনার পকেটে",
+          "imageIndex" : 0,
+          "kind" : "hook",
+          "seconds" : 3
+        },
+        {
+          "bullets" : [
+            "সঙ্গে সঙ্গে নোটিফিকেশন",
+            "বিকাশ ও কার্ড",
+            "বাংলা + ইংরেজি"
+          ],
+          "headline" : "লাইভ অর্ডার ট্র্যাকিং",
+          "imageIndex" : 1,
+          "kind" : "feature",
+          "seconds" : 3.5
+        },
+        {
+          "headline" : "ফ্রি ডাউনলোড করুন",
+          "kind" : "cta",
+          "seconds" : 3,
+          "subhead" : "অ্যাপ স্টোর · গুগল প্লে"
+        }
+      ],
+      "en" : [
+        {
+          "headline" : "Your shop, in your pocket",
+          "imageIndex" : 0,
+          "kind" : "hook",
+          "seconds" : 3
+        },
+        {
+          "bullets" : [
+            "Instant alerts",
+            "bKash & card",
+            "Bangla + English"
+          ],
+          "headline" : "Track orders live",
+          "imageIndex" : 1,
+          "kind" : "feature",
+          "seconds" : 3.5
+        },
+        {
+          "headline" : "Download free",
+          "kind" : "cta",
+          "seconds" : 3,
+          "subhead" : "App Store · Google Play"
+        }
+      ]
+    },
+    "sceneSfx" : "notify",
+    "subAnimation" : "fadeUp",
+    "titleKey" : "tpl.appPromo",
+    "transition" : "cube",
+    "uppercase" : false,
+    "visualizer" : false
+  },
+  {
+    "accentBlob" : true,
+    "background" : {
+      "type" : "warm"
+    },
+    "captions" : false,
+    "captionStyle" : "boldPop",
+    "category" : "business",
+    "headlineAnimation" : "fadeUp",
+    "id" : "restaurant-menu",
+    "musicMood" : "calm",
+    "sample" : {
+      "bn" : [
+        {
+          "headline" : "উইকেন্ড স্পেশাল",
+          "imageIndex" : 0,
+          "kind" : "hook",
+          "seconds" : 3,
+          "subhead" : "কাচ্চি বিরিয়ানি"
+        },
+        {
+          "headline" : "ফুল প্লেট",
+          "imageIndex" : 0,
+          "kind" : "price",
+          "price" : "৳ ৩৫০",
+          "seconds" : 3
+        },
+        {
+          "headline" : "ফুডপান্ডায় অর্ডার করুন",
+          "kind" : "cta",
+          "seconds" : 3,
+          "subhead" : "অথবা কল করুন ০১XXX-XXXXXX"
+        }
+      ],
+      "en" : [
+        {
+          "headline" : "Weekend special",
+          "imageIndex" : 0,
+          "kind" : "hook",
+          "seconds" : 3,
+          "subhead" : "Kacchi Biryani"
+        },
+        {
+          "headline" : "Full plate",
+          "imageIndex" : 0,
+          "kind" : "price",
+          "price" : "৳ 350",
+          "seconds" : 3
+        },
+        {
+          "headline" : "Order on Foodpanda",
+          "kind" : "cta",
+          "seconds" : 3,
+          "subhead" : "Or call 01XXX-XXXXXX"
+        }
+      ]
+    },
+    "sceneSfx" : "ding",
+    "subAnimation" : "fadeUp",
+    "titleKey" : "tpl.restaurant",
+    "transition" : "zoomIn",
+    "uppercase" : false,
+    "visualizer" : false
+  },
+  {
+    "accentBlob" : false,
+    "background" : {
+      "type" : "image"
+    },
+    "captions" : false,
+    "captionStyle" : "boldPop",
+    "category" : "business",
+    "headlineAnimation" : "wipe",
+    "id" : "real-estate",
+    "musicMood" : "cinematic",
+    "sample" : {
+      "bn" : [
+        {
+          "headline" : "৩ বেডের অ্যাপার্টমেন্ট, বসুন্ধরা",
+          "imageIndex" : 0,
+          "kind" : "hook",
+          "seconds" : 3.5
+        },
+        {
+          "bullets" : [
+            "দক্ষিণমুখী",
+            "লিফট ও জেনারেটর",
+            "রেডি টু মুভ"
+          ],
+          "headline" : "১,৪৫০ বর্গফুট",
+          "imageIndex" : 1,
+          "kind" : "feature",
+          "seconds" : 4
+        },
+        {
+          "headline" : "শুরু",
+          "imageIndex" : 2,
+          "kind" : "price",
+          "price" : "৳ ১.২ কোটি",
+          "seconds" : 3
+        },
+        {
+          "headline" : "ভিজিট বুক করুন",
+          "kind" : "cta",
+          "seconds" : 3
+        }
+      ],
+      "en" : [
+        {
+          "headline" : "3-bed apartment, Bashundhara",
+          "imageIndex" : 0,
+          "kind" : "hook",
+          "seconds" : 3.5
+        },
+        {
+          "bullets" : [
+            "South-facing",
+            "Lift & generator",
+            "Ready to move"
+          ],
+          "headline" : "1,450 sq ft",
+          "imageIndex" : 1,
+          "kind" : "feature",
+          "seconds" : 4
+        },
+        {
+          "headline" : "Starting",
+          "imageIndex" : 2,
+          "kind" : "price",
+          "price" : "৳ 1.2 crore",
+          "seconds" : 3
+        },
+        {
+          "headline" : "Book a visit",
+          "kind" : "cta",
+          "seconds" : 3
+        }
+      ]
+    },
+    "sceneSfx" : null,
+    "subAnimation" : "fadeUp",
+    "titleKey" : "tpl.realEstate",
+    "transition" : "doors",
+    "uppercase" : false,
+    "visualizer" : false
+  },
+  {
+    "accentBlob" : true,
+    "background" : {
+      "colors" : [
+        {
+          "a" : 1,
+          "b" : 0.45000000000000001,
+          "g" : 0.050000000000000003,
+          "r" : 0.20000000000000001
+        },
+        {
+          "a" : 1,
+          "b" : 0.55000000000000004,
+          "g" : 0.20000000000000001,
+          "r" : 0.90000000000000002
+        }
+      ],
+      "type" : "colors"
+    },
+    "captions" : false,
+    "captionStyle" : "boldPop",
+    "category" : "business",
+    "headlineAnimation" : "slam",
+    "id" : "event",
+    "musicMood" : "upbeat",
+    "sample" : {
+      "bn" : [
+        {
+          "headline" : "ঢাকা স্টার্টআপ সামিট",
+          "kind" : "title",
+          "seconds" : 3,
+          "subhead" : "১২ জানুয়ারি · আইসিসিবি"
+        },
+        {
+          "bullets" : [
+            "কর্মশালা",
+            "ইনভেস্টর আওয়ার",
+            "নেটওয়ার্কিং"
+          ],
+          "headline" : "৪০ জন বক্তা",
+          "kind" : "feature",
+          "seconds" : 3.5
+        },
+        {
+          "headline" : "ফ্রি রেজিস্ট্রেশন",
+          "kind" : "cta",
+          "seconds" : 3,
+          "subhead" : "আসন সীমিত"
+        }
+      ],
+      "en" : [
+        {
+          "headline" : "Dhaka Startup Summit",
+          "kind" : "title",
+          "seconds" : 3,
+          "subhead" : "12 January · ICCB"
+        },
+        {
+          "bullets" : [
+            "Workshops",
+            "Investor hour",
+            "Networking"
+          ],
+          "headline" : "40 speakers",
+          "kind" : "feature",
+          "seconds" : 3.5
+        },
+        {
+          "headline" : "Register free",
+          "kind" : "cta",
+          "seconds" : 3,
+          "subhead" : "Seats are limited"
+        }
+      ]
+    },
+    "sceneSfx" : "riser",
+    "subAnimation" : "fadeUp",
+    "titleKey" : "tpl.event",
+    "transition" : "zoomBlur",
+    "uppercase" : true,
+    "visualizer" : false
+  },
+  {
+    "accentBlob" : true,
+    "background" : {
+      "type" : "brandGradient"
+    },
+    "captions" : false,
+    "captionStyle" : "boldPop",
+    "category" : "business",
+    "headlineAnimation" : "fadeUp",
+    "id" : "course",
+    "musicMood" : "corporate",
+    "sample" : {
+      "bn" : [
+        {
+          "headline" : "৩০ দিনে ভিডিও এডিটিং শিখুন",
+          "kind" : "hook",
+          "seconds" : 3
+        },
+        {
+          "bullets" : [
+            "বাংলায় পাঠ",
+            "সার্টিফিকেট",
+            "চাকরি সহায়তা"
+          ],
+          "headline" : "লাইভ ক্লাস",
+          "kind" : "feature",
+          "seconds" : 3.5
+        },
+        {
+          "headline" : "কোর্স ফি",
+          "kind" : "price",
+          "oldPrice" : "৳ ৫,০০০",
+          "price" : "৳ ২,৫০০",
+          "seconds" : 3
+        },
+        {
+          "headline" : "আজই ভর্তি হোন",
+          "kind" : "cta",
+          "seconds" : 2.5
+        }
+      ],
+      "en" : [
+        {
+          "headline" : "Learn video editing in 30 days",
+          "kind" : "hook",
+          "seconds" : 3
+        },
+        {
+          "bullets" : [
+            "Bangla lessons",
+            "Certificate",
+            "Job support"
+          ],
+          "headline" : "Live classes",
+          "kind" : "feature",
+          "seconds" : 3.5
+        },
+        {
+          "headline" : "Course fee",
+          "kind" : "price",
+          "oldPrice" : "৳ 5,000",
+          "price" : "৳ 2,500",
+          "seconds" : 3
+        },
+        {
+          "headline" : "Enrol today",
+          "kind" : "cta",
+          "seconds" : 2.5
+        }
+      ]
+    },
+    "sceneSfx" : "ding",
+    "subAnimation" : "fadeUp",
+    "titleKey" : "tpl.course",
+    "transition" : "blurIn",
+    "uppercase" : false,
+    "visualizer" : false
+  },
+  {
+    "accentBlob" : true,
+    "background" : {
+      "type" : "dark"
+    },
+    "captions" : false,
+    "captionStyle" : "boldPop",
+    "category" : "youtube",
+    "headlineAnimation" : "slam",
+    "id" : "youtube-intro",
+    "musicMood" : "cinematic",
+    "sample" : {
+      "bn" : [
+        {
+          "headline" : "টেক উইথ রহিম",
+          "kind" : "title",
+          "seconds" : 4,
+          "subhead" : "প্রতি শুক্রবার নতুন ভিডিও"
+        }
+      ],
+      "en" : [
+        {
+          "headline" : "Tech with Rahim",
+          "kind" : "title",
+          "seconds" : 4,
+          "subhead" : "New video every Friday"
+        }
+      ]
+    },
+    "sceneSfx" : "riser",
+    "subAnimation" : "fadeUp",
+    "titleKey" : "tpl.ytIntro",
+    "transition" : "glitch",
+    "uppercase" : true,
+    "visualizer" : false
+  },
+  {
+    "accentBlob" : true,
+    "background" : {
+      "type" : "dark"
+    },
+    "captions" : false,
+    "captionStyle" : "boldPop",
+    "category" : "youtube",
+    "headlineAnimation" : "bounce",
+    "id" : "youtube-outro",
+    "musicMood" : "upbeat",
+    "sample" : {
+      "bn" : [
+        {
+          "headline" : "দেখার জন্য ধন্যবাদ!",
+          "kind" : "endCard",
+          "seconds" : 6,
+          "subhead" : "সাবস্ক্রাইব করুন ও বেল আইকন চাপুন"
+        }
+      ],
+      "en" : [
+        {
+          "headline" : "Thanks for watching!",
+          "kind" : "endCard",
+          "seconds" : 6,
+          "subhead" : "Subscribe & turn on the bell"
+        }
+      ]
+    },
+    "sceneSfx" : "pop",
+    "subAnimation" : "fadeUp",
+    "titleKey" : "tpl.ytOutro",
+    "transition" : "crossfade",
+    "uppercase" : false,
+    "visualizer" : false
+  },
+  {
+    "accentBlob" : false,
+    "background" : {
+      "type" : "image"
+    },
+    "captions" : false,
+    "captionStyle" : "boldPop",
+    "category" : "youtube",
+    "headlineAnimation" : "slideIn",
+    "id" : "lower-thirds",
+    "musicMood" : "calm",
+    "sample" : {
+      "bn" : [
+        {
+          "headline" : "ডা. ফারহানা আহমেদ",
+          "imageIndex" : 0,
+          "kind" : "title",
+          "seconds" : 5,
+          "subhead" : "পুষ্টিবিদ"
+        }
+      ],
+      "en" : [
+        {
+          "headline" : "Dr. Farhana Ahmed",
+          "imageIndex" : 0,
+          "kind" : "title",
+          "seconds" : 5,
+          "subhead" : "Nutritionist"
+        }
+      ]
+    },
+    "sceneSfx" : null,
+    "subAnimation" : "fadeUp",
+    "titleKey" : "tpl.lowerThirds",
+    "transition" : "none",
+    "uppercase" : false,
+    "visualizer" : false
+  },
+  {
+    "accentBlob" : false,
+    "background" : {
+      "colors" : [
+        {
+          "a" : 1,
+          "b" : 0.22,
+          "g" : 0.10000000000000001,
+          "r" : 0.080000000000000002
+        },
+        {
+          "a" : 1,
+          "b" : 0.34999999999999998,
+          "g" : 0.10000000000000001,
+          "r" : 0.25
+        }
+      ],
+      "type" : "colors"
+    },
+    "captions" : false,
+    "captionStyle" : "boldPop",
+    "category" : "social",
+    "headlineAnimation" : "typewriter",
+    "id" : "quote",
+    "musicMood" : "calm",
+    "sample" : {
+      "bn" : [
+        {
+          "headline" : "“প্রতিদিনের ছোট পদক্ষেপই বড় পরিবর্তন আনে।”",
+          "kind" : "quote",
+          "seconds" : 6,
+          "subhead" : "— অজানা"
+        }
+      ],
+      "en" : [
+        {
+          "headline" : "“Small steps every day add up.”",
+          "kind" : "quote",
+          "seconds" : 6,
+          "subhead" : "— Unknown"
+        }
+      ]
+    },
+    "sceneSfx" : null,
+    "subAnimation" : "fadeUp",
+    "titleKey" : "tpl.quote",
+    "transition" : "crossfade",
+    "uppercase" : false,
+    "visualizer" : false
+  },
+  {
+    "accentBlob" : true,
+    "background" : {
+      "type" : "dark"
+    },
+    "captions" : false,
+    "captionStyle" : "boldPop",
+    "category" : "sell",
+    "headlineAnimation" : "slam",
+    "id" : "countdown",
+    "musicMood" : "upbeat",
+    "sample" : {
+      "bn" : [
+        {
+          "headline" : "৩",
+          "kind" : "countdown",
+          "seconds" : 1
+        },
+        {
+          "headline" : "২",
+          "kind" : "countdown",
+          "seconds" : 1
+        },
+        {
+          "headline" : "১",
+          "kind" : "countdown",
+          "seconds" : 1
+        },
+        {
+          "headline" : "শুরু হয়ে গেছে!",
+          "kind" : "hook",
+          "seconds" : 3,
+          "subhead" : "গ্র্যান্ড ওপেনিং সেল"
+        }
+      ],
+      "en" : [
+        {
+          "headline" : "3",
+          "kind" : "countdown",
+          "seconds" : 1
+        },
+        {
+          "headline" : "2",
+          "kind" : "countdown",
+          "seconds" : 1
+        },
+        {
+          "headline" : "1",
+          "kind" : "countdown",
+          "seconds" : 1
+        },
+        {
+          "headline" : "We're live!",
+          "kind" : "hook",
+          "seconds" : 3,
+          "subhead" : "Grand opening sale"
+        }
+      ]
+    },
+    "sceneSfx" : "drumroll",
+    "subAnimation" : "fadeUp",
+    "titleKey" : "tpl.countdown",
+    "transition" : "zoomOut",
+    "uppercase" : true,
+    "visualizer" : false
+  },
+  {
+    "accentBlob" : false,
+    "background" : {
+      "colors" : [
+        {
+          "a" : 1,
+          "b" : 0.22,
+          "g" : 0.28000000000000003,
+          "r" : 0.02
+        },
+        {
+          "a" : 1,
+          "b" : 0.20000000000000001,
+          "g" : 0.59999999999999998,
+          "r" : 0.75
+        }
+      ],
+      "type" : "colors"
+    },
+    "captions" : false,
+    "captionStyle" : "boldPop",
+    "category" : "festival",
+    "headlineAnimation" : "glow",
+    "id" : "eid",
+    "musicMood" : "calm",
+    "sample" : {
+      "bn" : [
+        {
+          "headline" : "ঈদ মোবারক",
+          "kind" : "greeting",
+          "seconds" : 4,
+          "subhead" : "আনন্দ ও শান্তিতে কাটুক আপনার ঈদ"
+        },
+        {
+          "headline" : "আমাদের পক্ষ থেকে শুভেচ্ছা",
+          "kind" : "endCard",
+          "seconds" : 3
+        }
+      ],
+      "en" : [
+        {
+          "headline" : "Eid Mubarak",
+          "kind" : "greeting",
+          "seconds" : 4,
+          "subhead" : "Wishing you joy and peace"
+        },
+        {
+          "headline" : "From all of us",
+          "kind" : "endCard",
+          "seconds" : 3
+        }
+      ]
+    },
+    "sceneSfx" : "sparkle",
+    "subAnimation" : "fadeUp",
+    "titleKey" : "tpl.eid",
+    "transition" : "lightLeak",
+    "uppercase" : false,
+    "visualizer" : false
+  },
+  {
+    "accentBlob" : false,
+    "background" : {
+      "colors" : [
+        {
+          "a" : 1,
+          "b" : 0.10000000000000001,
+          "g" : 0.10000000000000001,
+          "r" : 0.69999999999999996
+        },
+        {
+          "a" : 1,
+          "b" : 0.10000000000000001,
+          "g" : 0.69999999999999996,
+          "r" : 0.97999999999999998
+        }
+      ],
+      "type" : "colors"
+    },
+    "captions" : false,
+    "captionStyle" : "boldPop",
+    "category" : "festival",
+    "headlineAnimation" : "glow",
+    "id" : "puja",
+    "musicMood" : "calm",
+    "sample" : {
+      "bn" : [
+        {
+          "headline" : "শুভ দুর্গাপূজা",
+          "kind" : "greeting",
+          "seconds" : 4,
+          "subhead" : "আনন্দে ভরে উঠুক আপনার ঘর"
+        },
+        {
+          "headline" : "আন্তরিক শুভেচ্ছা",
+          "kind" : "endCard",
+          "seconds" : 3
+        }
+      ],
+      "en" : [
+        {
+          "headline" : "Shubho Durga Puja",
+          "kind" : "greeting",
+          "seconds" : 4,
+          "subhead" : "May joy fill your home"
+        },
+        {
+          "headline" : "Warm wishes",
+          "kind" : "endCard",
+          "seconds" : 3
+        }
+      ]
+    },
+    "sceneSfx" : "sparkle",
+    "subAnimation" : "fadeUp",
+    "titleKey" : "tpl.puja",
+    "transition" : "lightLeak",
+    "uppercase" : false,
+    "visualizer" : false
+  },
+  {
+    "accentBlob" : false,
+    "background" : {
+      "colors" : [
+        {
+          "a" : 1,
+          "b" : 0.14999999999999999,
+          "g" : 0.14999999999999999,
+          "r" : 0.84999999999999998
+        },
+        {
+          "a" : 1,
+          "b" : 1,
+          "g" : 1,
+          "r" : 1
+        }
+      ],
+      "type" : "colors"
+    },
+    "captions" : false,
+    "captionStyle" : "boldPop",
+    "category" : "festival",
+    "headlineAnimation" : "bounce",
+    "id" : "boishakh",
+    "musicMood" : "upbeat",
+    "sample" : {
+      "bn" : [
+        {
+          "headline" : "শুভ নববর্ষ",
+          "kind" : "greeting",
+          "seconds" : 4,
+          "subhead" : "বাংলা নববর্ষ ১৪৩৪"
+        },
+        {
+          "headline" : "নতুন বছর হোক আলোয় ভরা",
+          "kind" : "endCard",
+          "seconds" : 3
+        }
+      ],
+      "en" : [
+        {
+          "headline" : "Shubho Noboborsho",
+          "kind" : "greeting",
+          "seconds" : 4,
+          "subhead" : "Happy Bengali New Year 1434"
+        },
+        {
+          "headline" : "Let the new year shine",
+          "kind" : "endCard",
+          "seconds" : 3
+        }
+      ]
+    },
+    "sceneSfx" : "ding",
+    "subAnimation" : "fadeUp",
+    "titleKey" : "tpl.boishakh",
+    "transition" : "lightLeakPink",
+    "uppercase" : false,
+    "visualizer" : false
+  },
+  {
+    "accentBlob" : true,
+    "background" : {
+      "type" : "brandGradient"
+    },
+    "captions" : false,
+    "captionStyle" : "boldPop",
+    "category" : "business",
+    "headlineAnimation" : "slam",
+    "id" : "hiring",
+    "musicMood" : "corporate",
+    "sample" : {
+      "bn" : [
+        {
+          "headline" : "আমরা নিয়োগ দিচ্ছি",
+          "kind" : "hook",
+          "seconds" : 3,
+          "subhead" : "ভিডিও এডিটর (ফুল-টাইম)"
+        },
+        {
+          "bullets" : [
+            "আকর্ষণীয় বেতন",
+            "হাইব্রিড কাজ",
+            "শেখার বাজেট"
+          ],
+          "headline" : "যা পাবেন",
+          "kind" : "feature",
+          "seconds" : 3.5
+        },
+        {
+          "headline" : "আবেদনের শেষ তারিখ ৩০ জুন",
+          "kind" : "cta",
+          "seconds" : 3,
+          "subhead" : "jobs@yourbrand.com"
+        }
+      ],
+      "en" : [
+        {
+          "headline" : "We're hiring",
+          "kind" : "hook",
+          "seconds" : 3,
+          "subhead" : "Video Editor (full-time)"
+        },
+        {
+          "bullets" : [
+            "Competitive salary",
+            "Hybrid work",
+            "Learning budget"
+          ],
+          "headline" : "What you'll get",
+          "kind" : "feature",
+          "seconds" : 3.5
+        },
+        {
+          "headline" : "Apply by 30 June",
+          "kind" : "cta",
+          "seconds" : 3,
+          "subhead" : "jobs@yourbrand.com"
+        }
+      ]
+    },
+    "sceneSfx" : "pop",
+    "subAnimation" : "fadeUp",
+    "titleKey" : "tpl.hiring",
+    "transition" : "slideUp",
+    "uppercase" : true,
+    "visualizer" : false
+  },
+  {
+    "accentBlob" : false,
+    "background" : {
+      "type" : "dark"
+    },
+    "captions" : true,
+    "captionStyle" : "karaoke",
+    "category" : "youtube",
+    "headlineAnimation" : "fadeUp",
+    "id" : "podcast-clip",
+    "musicMood" : "calm",
+    "sample" : {
+      "bn" : [
+        {
+          "headline" : "স্টার্টআপ আড্ডা · পর্ব ১২",
+          "kind" : "title",
+          "seconds" : 6,
+          "subhead" : "বাংলাদেশে ব্যবসা গড়া"
+        }
+      ],
+      "en" : [
+        {
+          "headline" : "The Startup Adda · Ep 12",
+          "kind" : "title",
+          "seconds" : 6,
+          "subhead" : "Building in Bangladesh"
+        }
+      ]
+    },
+    "sceneSfx" : null,
+    "subAnimation" : "fadeUp",
+    "titleKey" : "tpl.podcast",
+    "transition" : "crossfade",
+    "uppercase" : false,
+    "visualizer" : true
+  }
+]

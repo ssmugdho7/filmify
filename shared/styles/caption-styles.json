@@ -1,0 +1,302 @@
+[
+  {
+    "activeColor" : {
+      "a" : 1,
+      "b" : 0.10000000000000001,
+      "g" : 0.85999999999999999,
+      "r" : 1
+    },
+    "boxColor" : null,
+    "font" : "Hind Siliguri Bold",
+    "fontSize" : 52,
+    "id" : "clean",
+    "maxWordsPerLine" : 7,
+    "mode" : "wholeLine",
+    "shadow" : true,
+    "strokeColor" : null,
+    "strokeWidth" : 0,
+    "textColor" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "titleKey" : "caption.style.clean",
+    "uppercase" : false,
+    "verticalPosition" : 0.78000000000000003
+  },
+  {
+    "activeColor" : {
+      "a" : 1,
+      "b" : 0.10000000000000001,
+      "g" : 0.85999999999999999,
+      "r" : 1
+    },
+    "boxColor" : null,
+    "font" : "Hind Siliguri Bold",
+    "fontSize" : 78,
+    "id" : "boldPop",
+    "maxWordsPerLine" : 4,
+    "mode" : "highlightActive",
+    "shadow" : true,
+    "strokeColor" : {
+      "a" : 1,
+      "b" : 0,
+      "g" : 0,
+      "r" : 0
+    },
+    "strokeWidth" : 6,
+    "textColor" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "titleKey" : "caption.style.boldPop",
+    "uppercase" : true,
+    "verticalPosition" : 0.78000000000000003
+  },
+  {
+    "activeColor" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 0.94999999999999996,
+      "r" : 0.20000000000000001
+    },
+    "boxColor" : null,
+    "font" : "Hind Siliguri Bold",
+    "fontSize" : 64,
+    "id" : "karaoke",
+    "maxWordsPerLine" : 6,
+    "mode" : "highlightActive",
+    "shadow" : true,
+    "strokeColor" : {
+      "a" : 1,
+      "b" : 0,
+      "g" : 0,
+      "r" : 0
+    },
+    "strokeWidth" : 6,
+    "textColor" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "titleKey" : "caption.style.karaoke",
+    "uppercase" : false,
+    "verticalPosition" : 0.78000000000000003
+  },
+  {
+    "activeColor" : {
+      "a" : 1,
+      "b" : 0.10000000000000001,
+      "g" : 0.85999999999999999,
+      "r" : 1
+    },
+    "boxColor" : {
+      "a" : 0.59999999999999998,
+      "b" : 0,
+      "g" : 0,
+      "r" : 0
+    },
+    "font" : "Hind Siliguri Bold",
+    "fontSize" : 56,
+    "id" : "boxed",
+    "maxWordsPerLine" : 6,
+    "mode" : "wholeLine",
+    "shadow" : false,
+    "strokeColor" : null,
+    "strokeWidth" : 0,
+    "textColor" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "titleKey" : "caption.style.boxed",
+    "uppercase" : false,
+    "verticalPosition" : 0.78000000000000003
+  },
+  {
+    "activeColor" : {
+      "a" : 1,
+      "b" : 0.59999999999999998,
+      "g" : 0.25,
+      "r" : 1
+    },
+    "boxColor" : null,
+    "font" : "Hind Siliguri Bold",
+    "fontSize" : 64,
+    "id" : "neon",
+    "maxWordsPerLine" : 4,
+    "mode" : "highlightActive",
+    "shadow" : true,
+    "strokeColor" : {
+      "a" : 1,
+      "b" : 0.59999999999999998,
+      "g" : 0.25,
+      "r" : 1
+    },
+    "strokeWidth" : 3,
+    "textColor" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "titleKey" : "caption.style.neon",
+    "uppercase" : false,
+    "verticalPosition" : 0.78000000000000003
+  },
+  {
+    "activeColor" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "boxColor" : null,
+    "font" : "Hind Siliguri Bold",
+    "fontSize" : 72,
+    "id" : "outline",
+    "maxWordsPerLine" : 4,
+    "mode" : "wholeLine",
+    "shadow" : false,
+    "strokeColor" : {
+      "a" : 1,
+      "b" : 0,
+      "g" : 0,
+      "r" : 0
+    },
+    "strokeWidth" : 10,
+    "textColor" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "titleKey" : "caption.style.outline",
+    "uppercase" : false,
+    "verticalPosition" : 0.78000000000000003
+  },
+  {
+    "activeColor" : {
+      "a" : 1,
+      "b" : 0.10000000000000001,
+      "g" : 0.85999999999999999,
+      "r" : 1
+    },
+    "boxColor" : {
+      "a" : 0.59999999999999998,
+      "b" : 0,
+      "g" : 0,
+      "r" : 0
+    },
+    "font" : "Menlo-Bold",
+    "fontSize" : 54,
+    "id" : "typewriter",
+    "maxWordsPerLine" : 6,
+    "mode" : "revealWords",
+    "shadow" : true,
+    "strokeColor" : null,
+    "strokeWidth" : 0,
+    "textColor" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "titleKey" : "caption.style.typewriter",
+    "uppercase" : false,
+    "verticalPosition" : 0.78000000000000003
+  },
+  {
+    "activeColor" : {
+      "a" : 1,
+      "b" : 0.10000000000000001,
+      "g" : 0.85999999999999999,
+      "r" : 1
+    },
+    "boxColor" : null,
+    "font" : "Hind Siliguri Bold",
+    "fontSize" : 90,
+    "id" : "bounce",
+    "maxWordsPerLine" : 1,
+    "mode" : "oneWord",
+    "shadow" : true,
+    "strokeColor" : {
+      "a" : 1,
+      "b" : 0,
+      "g" : 0,
+      "r" : 0
+    },
+    "strokeWidth" : 6,
+    "textColor" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "titleKey" : "caption.style.bounce",
+    "uppercase" : true,
+    "verticalPosition" : 0.59999999999999998
+  },
+  {
+    "activeColor" : {
+      "a" : 1,
+      "b" : 0.10000000000000001,
+      "g" : 0.85999999999999999,
+      "r" : 1
+    },
+    "boxColor" : {
+      "a" : 0.84999999999999998,
+      "b" : 0.80000000000000004,
+      "g" : 0.10000000000000001,
+      "r" : 0.34999999999999998
+    },
+    "font" : "Hind Siliguri Bold",
+    "fontSize" : 56,
+    "id" : "gradientBar",
+    "maxWordsPerLine" : 5,
+    "mode" : "highlightActive",
+    "shadow" : true,
+    "strokeColor" : null,
+    "strokeWidth" : 0,
+    "textColor" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "titleKey" : "caption.style.gradientBar",
+    "uppercase" : false,
+    "verticalPosition" : 0.78000000000000003
+  },
+  {
+    "activeColor" : {
+      "a" : 1,
+      "b" : 0.10000000000000001,
+      "g" : 0.85999999999999999,
+      "r" : 1
+    },
+    "boxColor" : null,
+    "font" : "Hind Siliguri Bold",
+    "fontSize" : 44,
+    "id" : "minimalLower",
+    "maxWordsPerLine" : 9,
+    "mode" : "wholeLine",
+    "shadow" : true,
+    "strokeColor" : null,
+    "strokeWidth" : 0,
+    "textColor" : {
+      "a" : 1,
+      "b" : 1,
+      "g" : 1,
+      "r" : 1
+    },
+    "titleKey" : "caption.style.minimalLower",
+    "uppercase" : false,
+    "verticalPosition" : 0.90000000000000002
+  }
+]

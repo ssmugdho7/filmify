@@ -26,6 +26,7 @@ struct EditorView: View {
                 case .captionEdit: CaptionEditorSheet()
                 case .brand: BrandKitSheet()
                 case .canvas: CanvasSizeSheet()
+                case .ad: AdSheet()
                 case .voice: VoiceSheet()
                 case .record: RecordSheet()
                 case .reels: ReelsSheet()
@@ -57,6 +58,7 @@ struct ToolBar: View {
             tool("waveform", "tool.voice") { state.activeSheet = .voice }
             tool("record.circle", "tool.record") { state.activeSheet = .record }
             tool("textformat", "tool.text") { state.addText() }
+            tool("sparkles.rectangle.stack", "tool.ad") { state.activeSheet = .ad }
             tool("square.stack.3d.up", "tool.reels") { state.activeSheet = .reels }
             tool("music.note.tv", "tool.music") { state.activeSheet = .music }
             Menu {

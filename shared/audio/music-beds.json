@@ -1,0 +1,26 @@
+[
+  {
+    "bpm" : 118,
+    "file" : "assets/music/upbeat.m4a",
+    "id" : "upbeat",
+    "seconds" : 64
+  },
+  {
+    "bpm" : 76,
+    "file" : "assets/music/calm.m4a",
+    "id" : "calm",
+    "seconds" : 64
+  },
+  {
+    "bpm" : 100,
+    "file" : "assets/music/corporate.m4a",
+    "id" : "corporate",
+    "seconds" : 64
+  },
+  {
+    "bpm" : 84,
+    "file" : "assets/music/cinematic.m4a",
+    "id" : "cinematic",
+    "seconds" : 64
+  }
+]

@@ -15,6 +15,8 @@ struct TextLayer: Codable, Hashable {
     var strokeWidth: Double = 0
     var background: RGBA? = nil
     var animation: TextAnimation = .fadeUp
+    /// Wrap width as a fraction of the canvas width (nil = 0.9).
+    var wrap: Double? = nil
 }
 
 enum ShapeKind: String, Codable, CaseIterable { case rectangle, roundedRect, circle, arrow, line, star }

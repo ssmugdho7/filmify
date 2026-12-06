@@ -16,6 +16,13 @@ A native macOS video maker for YouTube, Facebook Reels, tutorials and ads. Bangl
 | Export for 16 platform presets (YouTube, Shorts, Reels, TikTok, WhatsApp…), batch export, blur/black-bar/crop reframing, in-app player and share | `Rendering/PlatformPresets.swift`, `Rendering/Exporter.swift` |
 | Preview as any platform with safe-zone guides | `Editor/PreviewPanel.swift` |
 | Export frame PNG/JPG | `Rendering/Exporter.swift` |
+| **Make an ad**: 22 templates (product, sale, testimonial, before/after, tips, how-to, app, restaurant, real estate, event, course, YouTube intro/outro, lower third, quote, countdown, Eid, Puja, Boishakh, hiring, podcast), AI or rule-based storyboard, voice, ducked music, SFX | `Features/Ads` |
+| Brand Kit + logo/watermark with animated intro/outro | `Features/Brand` |
+| 32 transitions, speed ramps, layer order, caption editor, custom canvas size, 20 drag-in text styles | `Features/Effects`, `Rendering/SpeedRamp.swift`, `Editor` |
+| Bundled Bangla + Latin fonts (OFL), original music beds and SFX | `shared/assets` (see `THIRD_PARTY_NOTICES.md`) |
+
+Portable data (templates, styles, presets, prompts, strings, assets) for the upcoming Mac + Windows app lives in
+[`shared/`](shared/README.md). Feature status: [`docs/FEATURE_AUDIT.md`](docs/FEATURE_AUDIT.md).
 
 ## Build
 
