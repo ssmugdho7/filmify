@@ -122,7 +122,9 @@ enum BlankVideo {
         let dir = try FileManager.default.url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
         let url = dir.appendingPathComponent("chalchitra-blank-v1.mov")
         if FileManager.default.fileExists(atPath: url.path) { return AVURLAsset(url: url) }
-        let writer = try AVAssetWriter(outputURL: url, fileType: .mov)
+        // Write to a private file and move it into place, so two exports starting together never read a half-written file.
+        let tmp = dir.appendingPathComponent("chalchitra-blank-\(UUID().uuidString).mov")
+        let writer = try AVAssetWriter(outputURL: tmp, fileType: .mov)
         let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
             AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: 64, AVVideoHeightKey: 64])
         let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [
@@ -144,6 +146,9 @@ enum BlankVideo {
         }
         input.markAsFinished()
         await writer.finishWriting()
+        guard writer.status == .completed else { throw writer.error ?? CocoaError(.fileWriteUnknown) }
+        do { _ = try FileManager.default.replaceItemAt(url, withItemAt: tmp) }
+        catch { try? FileManager.default.removeItem(at: tmp); if !FileManager.default.fileExists(atPath: url.path) { throw error } }
         return AVURLAsset(url: url)
     }
 }

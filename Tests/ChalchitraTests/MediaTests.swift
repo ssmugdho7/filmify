@@ -150,9 +150,9 @@ import Testing
                                         name: "cursor-\(click.rawValue)")
         let cursorAt = track.position(at: 1.2)!
         let cx = Int(cursorAt.x * 1920), cy = Int(cursorAt.y * 1080)
-        // Highlight ring around the cursor.
-        let ring = Fixtures.pixel(img, x: cx + 48, y: cy), plain = Fixtures.pixel(base, x: cx + 48, y: cy)
-        #expect(ring.r - plain.r > 20 || ring.b != plain.b, "no highlight near the cursor")
+        // Highlight ring around the cursor: it spans 0.8–1.4 × (2.5% of 1080 px), so its middle is about 30 px out.
+        let ring = Fixtures.pixel(img, x: cx + 30, y: cy), plain = Fixtures.pixel(base, x: cx + 30, y: cy)
+        #expect(ring.r - plain.r > 40 && plain.b - ring.b > 40, "no yellow highlight ring near the cursor: \(ring) vs \(plain)")
         // Regression: rings used to be drawn as filled squares. Just outside the ring is untouched.
         let outside = Fixtures.pixel(img, x: cx + 90, y: cy - 90)
         if click != .spotlight { #expect(abs(outside.r - plain.r) < 6, "effect spills outside its ring: \(outside)") }
