@@ -1,4 +1,14 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
+import type { AIRequest, ProviderID, SystemVoice } from '../main/ai'
+
+export interface AISettings {
+  configs: Partial<Record<ProviderID, { baseURL: string; models: Record<string, string> }>>
+  routing: Record<string, ProviderID | null>
+}
+
+/** IPC errors arrive as "Error invoking remote method 'x': Error: message"; keep only the message. */
+const call = <T>(channel: string, ...args: unknown[]): Promise<T> =>
+  ipcRenderer.invoke(channel, ...args).catch((e: Error) => { throw new Error(String(e.message).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')) })
 
 export interface AppInfo { platform: string; version: string; sharedURL: string; testJobs: boolean; downloads: string; locale: string }
 
@@ -20,6 +30,14 @@ const api = {
   deleteModels: (): Promise<void> => ipcRenderer.invoke('models:delete'),
   showInFolder: (path: string): Promise<void> => ipcRenderer.invoke('shell:show', path),
   openPath: (path: string): Promise<string> => ipcRenderer.invoke('shell:open', path),
+  aiSettings: (): Promise<AISettings & { hasKey: Record<ProviderID, boolean>; encryption: boolean }> => call('ai:settings'),
+  saveAISettings: (s: AISettings): Promise<void> => call('ai:saveSettings', s),
+  /** Stores (or with '' removes) a provider's key, encrypted by the system. Keys can be written but never read back. */
+  setAIKey: (p: ProviderID, key: string): Promise<void> => call('ai:setKey', p, key),
+  aiRequest: <T = unknown>(req: AIRequest): Promise<T> => call<T>('ai:request', req),
+  systemVoices: (): Promise<SystemVoice[]> => call('voice:systemList'),
+  systemSpeak: (text: string, voice: string, rate: number): Promise<{ path: string }> => call('voice:systemSpeak', text, voice, rate),
+  generatedPath: (ext: string): Promise<string> => call('media:generatedPath', ext),
   testJobs: (): Promise<unknown> => ipcRenderer.invoke('test:jobs'),
   testDone: (report: unknown): Promise<void> => ipcRenderer.invoke('test:done', report)
 }

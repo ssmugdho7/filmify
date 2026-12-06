@@ -45,6 +45,15 @@ const local: Record<string, { en: string; bn: string }> = {
   'desk.replacesCaptions': { en: 'This replaces the captions you have now (you can undo).', bn: 'এটি এখনকার ক্যাপশন বদলে দেবে (আগের অবস্থায় ফেরানো যাবে)।' },
   'desk.modelsOnDisk': { en: 'Speech models on this computer: %@.', bn: 'এই কম্পিউটারে কথা চেনার মডেল: %@।' },
   'desk.deleteModels': { en: 'Delete', bn: 'মুছুন' },
+  'ai.builtinVoices': { en: 'Built-in voices (free)', bn: 'বিল্ট-ইন ভয়েস (ফ্রি)' },
+  'desk.noBanglaVoice': { en: 'This computer has no built-in Bangla voice. For Bangla voice-overs add an ElevenLabs or Google Cloud key in Settings › AI Providers.', bn: 'এই কম্পিউটারে বাংলা বিল্ট-ইন ভয়েস নেই। বাংলা ভয়েস-ওভারের জন্য সেটিংস › এআই প্রোভাইডারে ElevenLabs বা Google Cloud কী যোগ করুন।' },
+  'desk.voicePlaceholder': { en: 'Type what the voice should say…', bn: 'ভয়েস কী বলবে লিখুন…' },
+  'desk.aiWriterHint': { en: 'Tip: add a Claude, OpenAI or Gemini key in Settings › AI Providers and the app can write the script for you.', bn: 'টিপ: সেটিংস › এআই প্রোভাইডারে Claude, OpenAI বা Gemini কী যোগ করলে অ্যাপ নিজেই স্ক্রিপ্ট লিখে দেবে।' },
+  'desk.replacesProject': { en: 'This makes a new video in place of the current project (you can undo).', bn: 'এটি বর্তমান প্রজেক্টের জায়গায় নতুন ভিডিও বানাবে (আগের অবস্থায় ফেরানো যাবে)।' },
+  'desk.keysPrivacy': { en: 'API keys are encrypted by your computer (Keychain on Mac, Windows data protection) and only sent to the provider they belong to. Media is uploaded only when you use a cloud engine.', bn: 'API কী আপনার কম্পিউটার এনক্রিপ্ট করে রাখে (ম্যাকে কীচেইন, উইন্ডোজে ডেটা প্রোটেকশন) এবং শুধু সেই প্রোভাইডারকেই পাঠানো হয়। ক্লাউড ইঞ্জিন ব্যবহার করলেই কেবল মিডিয়া আপলোড হয়।' },
+  'desk.noEncryption': { en: 'This computer cannot encrypt keys, so keys cannot be saved.', bn: 'এই কম্পিউটার কী এনক্রিপ্ট করতে পারে না, তাই কী সেভ করা যাবে না।' },
+  'desk.keySaved': { en: 'Key saved (encrypted)', bn: 'কী সেভ হয়েছে (এনক্রিপ্ট করা)' },
+  'desk.keyStored': { en: 'saved', bn: 'সেভ করা আছে' },
   'desk.fps': { en: 'Frame rate', bn: 'ফ্রেম রেট' }
 }
 

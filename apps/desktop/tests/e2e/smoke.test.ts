@@ -38,13 +38,16 @@ afterAll(async () => { await app?.close() })
  * canvas back with getImageData returns black on some GPU-less CI Macs even though it displays fine).
  */
 const previewHasContent = async () => {
-  const shot = decodePNG(await page.locator('[data-testid=preview-canvas]').screenshot())
+  // A clipped page screenshot: on CI Macs this is what showed the preview correctly.
+  const box = (await page.locator('[data-testid=preview-canvas]').boundingBox())!
+  const shot = decodePNG(await page.screenshot({ clip: box, scale: 'css' }))
   const { width: w, height: h, channels: ch, data } = shot
   let lit = 0, n = 0
   for (let y = Math.floor(h * 0.4); y < h * 0.6; y++) for (let x = Math.floor(w * 0.25); x < w * 0.75; x++, n++) {
     const i = (y * w + x) * ch
     if (data[i] + data[i + 1] + data[i + 2] > 200) lit++
   }
+  consoleLines.push(`previewHasContent: ${lit}/${n} in ${w}x${h} (${ch} channels)`)
   return lit / n
 }
 

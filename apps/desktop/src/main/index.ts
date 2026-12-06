@@ -3,6 +3,7 @@ import { createReadStream, createWriteStream, existsSync, promises as fs } from 
 import { extname, join, resolve } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
+import { registerAI } from './ai'
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true, bypassCSP: true } }
@@ -99,6 +100,7 @@ const openFiles = new Map<number, fs.FileHandle>()
 let nextHandle = 1
 
 function registerIPC(): void {
+  registerAI()
   ipcMain.handle('app:info', () => ({
     platform: process.platform, version: app.getVersion(), sharedURL: 'media://shared', testJobs: testJobs ? true : false,
     downloads: app.getPath('downloads'), locale: app.getLocale()

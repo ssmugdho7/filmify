@@ -29,7 +29,7 @@ function png(path: string, w: number, h: number, [r, g, b]: number[]) {
   writeFileSync(path, Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(Buffer.concat(Array(h).fill(row)))), chunk('IEND', Buffer.alloc(0))]))
 }
 
-interface Result { regions: { changed: number }[]; name: string; ok: boolean; error?: string; codec: string; audioCodec: string | null; width: number; height: number; duration: number; hasAudio: boolean; ms: number; pixels: { time: number; x: number; y: number; rgba: number[] }[] }
+interface Result { voice?: string; scenes?: number; cues?: number; projectSeconds?: number; regions: { changed: number }[]; name: string; ok: boolean; error?: string; codec: string; audioCodec: string | null; width: number; height: number; duration: number; hasAudio: boolean; ms: number; pixels: { time: number; x: number; y: number; rgba: number[] }[] }
 let results: Record<string, Result> = {}
 
 const near = (px: number[], rgb: number[], tol = 40) => rgb.every((v, i) => Math.abs(px[i] - v) <= tol)
@@ -71,6 +71,8 @@ beforeAll(async () => {
       // The 9:16 project as a YouTube 16:9 video with a blurred background.
       { name: 'reframed', project: join(dir, 'portrait.json'), out: join(dir, 'reframed.mp4'), preset: 'youtube-1080', reframe: 'blurFill',
         samples: [{ time: 1, x: 960, y: 540 }, { time: 1, x: 100, y: 540 }] },
+      // Script to Video with the computer's own voice (say / SAPI), exported.
+      { kind: 'script', name: 'script', script: 'Make your first video today.\n\nIt only takes a minute.', project: join(dir, 'script.json'), out: join(dir, 'script.mp4'), samples: [] },
       { name: 'landscape', project: join(dir, 'landscape.json'), out: join(dir, 'landscape.mp4'), samples: [{ time: 1.5, x: 960, y: 540 }, { time: 1.5, x: 288, y: 540 }, { time: 1.5, x: 40, y: 540 }, { time: 2.5, x: 960, y: 540 }] }
     ]
   }
@@ -92,6 +94,19 @@ function ffprobe(path: string): { streams: { codec_type: string; codec_name: str
 }
 
 describe('MP4 export', () => {
+  it('makes a video from a script with a built-in voice', () => {
+    const r = results.script
+    expect(r?.error).toBeUndefined()
+    expect(r.ok).toBe(true)
+    expect(r.scenes).toBe(2)
+    expect(r.cues).toBeGreaterThan(0)
+    expect(r.hasAudio).toBe(true)
+    expect(r.width).toBe(1080)
+    expect(r.height).toBe(1920)
+    expect(Math.abs(r.duration - r.projectSeconds!)).toBeLessThan(0.2)
+    expect(r.projectSeconds!).toBeGreaterThan(2)
+  })
+
   it('exports 9:16 with shapes and Bangla text', () => {
     const r = results.portrait
     expect(r.ok, r.error).toBe(true)

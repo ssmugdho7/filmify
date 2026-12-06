@@ -118,3 +118,16 @@ button.mini { padding: 0 4px; border: none; background: none; }
 .jobs progress { width: 100%; accent-color: var(--accent); }
 
 button.link { background: none; border: none; padding: 0; color: var(--accent, #ff4d6d); text-decoration: underline; cursor: pointer; font: inherit; }
+
+.toolbar { flex-wrap: wrap; row-gap: 6px; }
+fieldset.group { border: 1px solid var(--line, #333); border-radius: 8px; padding: 8px 10px; margin: 0 0 10px; display: grid; gap: 8px; }
+fieldset.group legend { font-size: 12px; opacity: 0.8; padding: 0 4px; }
+.modal textarea { width: 100%; box-sizing: border-box; margin-bottom: 8px; }
+.modal input[type=text], .modal input[type=url], .modal input[type=password] { min-width: 0; flex: 1; }
+.modal h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; margin: 14px 0 6px; }
+.providers { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 46vh; overflow: auto; }
+.provider-head { width: 100%; display: flex; gap: 10px; align-items: center; text-align: left; }
+.provider-head .caps { opacity: 0.6; font-size: 12px; flex: 1; }
+.provider-head .ok, .hint.ok { color: #4ade80; }
+.provider-body { padding: 8px 4px 4px 12px; display: grid; gap: 6px; }
+.provider-body details summary { cursor: pointer; font-size: 13px; opacity: 0.8; margin: 4px 0; }
