@@ -1,5 +1,6 @@
 import AVFoundation
 import Accelerate
+import CoreImage
 
 /// Precomputed spectrum per video frame for the music visualizer.
 struct AudioLevels {
@@ -44,10 +45,10 @@ struct AudioLevels {
         var start = 0
         while start + n <= samples.count {
             let slice = vDSP.multiply(Array(samples[start..<start + n]), window)
-            let (re, im) = dft.transform(inputReal: slice, inputImaginary: zeros)
+            let (re, im) = dft.transform(real: slice, imaginary: zeros)
             let half = n / 2
             var mags = [Float](repeating: 0, count: half)
-            for k in 0..<half { mags[k] = sqrt(re[k] * re[k] + im[k] * im[k]) }
+            for k in 0..<half { let r: Float = re[k], i: Float = im[k]; mags[k] = (r * r + i * i).squareRoot() }
             // log-spaced bands from ~40 Hz to ~16 kHz
             var bandsOut = [Float](repeating: 0, count: bands)
             for b in 0..<bands {

@@ -70,7 +70,8 @@ enum Exporter {
 
         let total = max(duration.seconds, 0.01)
         async let videoDone: Void = pump(output: vOut, input: vIn, queue: "export.video") { t in progress(min(t / total, 0.999)) }
-        async let audioDone: Void = pumpIfPresent(output: aOut, input: aIn)
+        let audioOut = aOut, audioIn = aIn
+        async let audioDone: Void = pumpIfPresent(output: audioOut, input: audioIn)
         _ = await (videoDone, audioDone)
 
         if reader.status == .failed { writer.cancelWriting(); throw reader.error ?? NSError(domain: "Chalchitra", code: 42) }
