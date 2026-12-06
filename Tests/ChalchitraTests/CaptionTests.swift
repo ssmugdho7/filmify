@@ -39,13 +39,13 @@ import Testing
             p.tracks[0].clips = [Clip(content: .solid(RGBA(r: 0.2, g: 0.25, b: 0.3)), start: 0, duration: 5)]
             p.captions = CaptionChunker.cues(from: Self.words(text), maxWords: CaptionStyle.style(style).maxWordsPerLine)
             let r = FrameRenderer(project: p)
-            let cg = try Fixtures.snapshot(r.render(time: 1.6, sources: [:]), size: p.aspect.size, name: "caption-\(style.rawValue)-\(lang)")
+            let cg = try Fixtures.snapshot(r.render(time: 1.6, sources: [:]), size: p.canvasSize, name: "caption-\(style.rawValue)-\(lang)")
             let bg = Fixtures.pixel(cg, x: 20, y: 20)
             let y = CaptionStyle.style(style).verticalPosition * 1920
             let band = CGRect(x: 60, y: y - 150, width: 960, height: 300)
             #expect(Fixtures.fractionDifferent(cg, in: band, from: (bg.r, bg.g, bg.b)) > 0.02, "\(style) \(lang): no caption drawn")
             // Nothing drawn after the last cue ends.
-            let after = try Fixtures.snapshot(r.render(time: 4.9, sources: [:]), size: p.aspect.size, name: "caption-\(style.rawValue)-\(lang)-after")
+            let after = try Fixtures.snapshot(r.render(time: 4.9, sources: [:]), size: p.canvasSize, name: "caption-\(style.rawValue)-\(lang)-after")
             #expect(Fixtures.fractionDifferent(after, in: band, from: (bg.r, bg.g, bg.b)) < 0.005)
         }
     }

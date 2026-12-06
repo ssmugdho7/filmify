@@ -63,7 +63,7 @@ struct PlatformPreset: Identifiable, Hashable {
         guard id == "master" else { return self }
         var p = self
         // Video encoders need even dimensions.
-        p.width = Int(project.aspect.size.width) / 2 * 2; p.height = Int(project.aspect.size.height) / 2 * 2; p.fps = project.fps
+        p.width = Int(project.canvasSize.width) / 2 * 2; p.height = Int(project.canvasSize.height) / 2 * 2; p.fps = project.fps
         return p
     }
 }

@@ -2,6 +2,7 @@ import Foundation
 
 enum TextAnimation: String, Codable, CaseIterable, Identifiable {
     case none, fadeUp, typewriter, popIn, slideIn, bounce, glow, wordByWord
+    case slam, blurIn, slideUp, spinIn, wipe, flicker
     var id: String { rawValue }
 }
 

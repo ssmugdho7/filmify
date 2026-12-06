@@ -18,8 +18,8 @@ final class FrameRenderer {
 
     init(project: Project, output: OutputSpec? = nil) {
         self.project = project
-        self.canvasSize = project.aspect.size
-        self.output = output ?? OutputSpec(size: project.aspect.size, fps: project.fps)
+        self.canvasSize = project.canvasSize
+        self.output = output ?? OutputSpec(size: project.canvasSize, fps: project.fps)
         self.mediaByID = Dictionary(uniqueKeysWithValues: project.media.map { ($0.id, $0) })
     }
 
@@ -38,14 +38,23 @@ final class FrameRenderer {
     func render(time: Double, sources: [UUID: CIImage]) -> CIImage {
         lock.lock(); defer { lock.unlock() }
         var output = CIImage(color: CIColor(cgColor: project.background.cgColor)).cropped(to: canvasRect)
-        for track in project.tracks where track.kind == .visual && !track.isHidden {
-            for clip in track.clips where time >= clip.start && time < clip.end {
-                guard let layer = image(for: clip, localTime: time - clip.start, sources: sources) else { continue }
-                output = layer.composited(over: output)
-            }
+        for clip in Self.stackedClips(project, at: time) {
+            guard let layer = image(for: clip, localTime: time - clip.start, sources: sources) else { continue }
+            output = layer.composited(over: output)
         }
         if let caption = captionImage(at: time) { output = caption.composited(over: output) }
         return output.cropped(to: canvasRect)
+    }
+
+    /// Visual clips on screen at `time`, bottom first: by `z`, then track order, then timeline order.
+    static func stackedClips(_ project: Project, at time: Double) -> [Clip] {
+        var items: [(clip: Clip, key: (Int, Int, Int))] = []
+        for (ti, track) in project.tracks.enumerated() where track.kind == .visual && !track.isHidden {
+            for (ci, clip) in track.clips.enumerated() where time >= clip.start && time < clip.end {
+                items.append((clip, (clip.z ?? 0, ti, ci)))
+            }
+        }
+        return items.sorted { $0.key < $1.key }.map(\.clip)
     }
 
     // MARK: - Layers
@@ -57,7 +66,7 @@ final class FrameRenderer {
         case .media(let id):
             if var frame = sources[clip.id] {
                 if let fx = clip.cursorFX, let track = mediaByID[id]?.cursor {
-                    frame = CursorFXRenderer.apply(fx, track: track, to: frame, localTime: clip.sourceIn + t * clip.speed)
+                    frame = CursorFXRenderer.apply(fx, track: track, to: frame, localTime: clip.sourceTime(atLocal: t))
                 }
                 img = frame
             }
@@ -74,12 +83,16 @@ final class FrameRenderer {
         case .visualizer(let v):
             img = VisualizerRenderer.image(v, levels: audioLevels[v.audioID], time: clip.sourceIn + t, canvas: canvasSize)
             fitToCanvas = false
+        case .logo(let l):
+            // Logos place themselves in a corner; the clip transform and transitions don't apply.
+            guard let item = mediaByID[l.mediaID] else { return nil }
+            return LogoRenderer.image(l, source: still(item), localTime: t, clipDuration: clip.duration, canvas: canvasSize)
         }
         guard var image = img else { return nil }
         if let key = clip.chromaKey { image = ChromaKeyFilter.apply(key, to: image) }
         if !clip.color.isIdentity { image = ColorFilter.apply(clip.color, to: image) }
         if fitToCanvas { image = aspectFit(image) }
-        image = TransitionRenderer.apply(clip.transitionIn, to: image, progress: t / 0.5, canvas: canvasSize)
+        image = TransitionRenderer.apply(clip.transitionIn, to: image, progress: t / max(clip.transitionLength, 0.05), canvas: canvasSize)
         return place(image, transform: clip.transform(atLocal: t))
     }
 

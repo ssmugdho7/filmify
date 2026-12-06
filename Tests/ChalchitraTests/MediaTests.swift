@@ -88,8 +88,8 @@ import Testing
         let without = FrameRenderer(project: p)
         var differs: [Double] = []
         for t in [1.0, 2.6] {
-            let a = try Fixtures.snapshot(withBars.render(time: t, sources: [:]), size: p.aspect.size, name: "music-\(style.rawValue)-\(t)")
-            let b = try Fixtures.snapshot(without.render(time: t, sources: [:]), size: p.aspect.size, name: "music-none")
+            let a = try Fixtures.snapshot(withBars.render(time: t, sources: [:]), size: p.canvasSize, name: "music-\(style.rawValue)-\(t)")
+            let b = try Fixtures.snapshot(without.render(time: t, sources: [:]), size: p.canvasSize, name: "music-none")
             var hits = 0, total = 0
             for y in stride(from: 0, to: 1080, by: 12) { for x in stride(from: 0, to: 1920, by: 12) {
                 let pa = Fixtures.pixel(a, x: x, y: y), pb = Fixtures.pixel(b, x: x, y: y)

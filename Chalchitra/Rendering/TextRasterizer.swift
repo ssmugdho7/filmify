@@ -5,7 +5,7 @@ extension RGBA { var nsColor: NSColor { NSColor(red: r, green: g, blue: b, alpha
 
 enum TextRasterizer {
     static func font(_ name: String, size: Double) -> NSFont {
-        NSFont(name: name, size: size) ?? .systemFont(ofSize: size, weight: .bold)
+        FontLibrary.font(name, size: size) ?? .systemFont(ofSize: size, weight: .bold)
     }
 
     static func attributes(font: NSFont, color: RGBA, stroke: RGBA?, strokeWidth: Double,
@@ -143,6 +143,25 @@ enum TextAnimator {
             let pulse = 6 + 6 * sin(t * 4)
             let glow = image.applyingGaussianBlur(sigma: pulse).cropped(to: e.insetBy(dx: -40, dy: -40))
             return image.composited(over: glow)
+        case .slam:      // drops in from very large and lands hard
+            let s = 1 + 2.5 * pow(1 - Easing.easeIn.apply(p), 2)
+            return alpha(image.transformed(by: around(CGAffineTransform(scaleX: s, y: s))), min(p * 2.5, 1))
+        case .blurIn:
+            let blurred = image.clampedToExtent().applyingGaussianBlur(sigma: 24 * (1 - p)).cropped(to: e.insetBy(dx: -30, dy: -30))
+            return alpha(blurred, Easing.easeOut.apply(p))
+        case .slideUp:
+            let ease = Easing.easeOut.apply(p)
+            return alpha(image.transformed(by: CGAffineTransform(translationX: 0, y: -240 * (1 - ease))), ease)
+        case .spinIn:
+            let ease = Easing.easeOut.apply(p)
+            let m = CGAffineTransform(rotationAngle: -.pi * (1 - ease)).scaledBy(x: max(ease, 0.01), y: max(ease, 0.01))
+            return alpha(image.transformed(by: around(m)), ease)
+        case .wipe:      // reveals left to right
+            let ease = Easing.easeInOut.apply(p)
+            return image.cropped(to: CGRect(x: e.minX, y: e.minY, width: e.width * ease, height: e.height))
+        case .flicker:   // neon sign switching on
+            let on: [Double] = [0, 1, 0, 0, 1, 0.3, 1, 1]
+            return alpha(image, p >= 1 ? 1 : on[min(Int(p * Double(on.count)), on.count - 1)])
         }
     }
 }

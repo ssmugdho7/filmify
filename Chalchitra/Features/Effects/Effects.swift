@@ -119,37 +119,3 @@ enum ShapeRenderer {
         return ctx.makeImage().map { CIImage(cgImage: $0) } ?? .empty()
     }
 }
-
-enum TransitionRenderer {
-    /// Applies an entry transition to a layer. `progress` 0...1 over the transition window.
-    static func apply(_ kind: TransitionKind, to image: CIImage, progress: Double, canvas: CGSize) -> CIImage {
-        guard kind != .none, progress < 1 else { return image }
-        let p = Easing.easeOut.apply(max(progress, 0))
-        func alpha(_ img: CIImage, _ a: Double) -> CIImage {
-            img.applyingFilter("CIColorMatrix", parameters: ["inputAVector": CIVector(x: 0, y: 0, z: 0, w: a)])
-        }
-        switch kind {
-        case .none: return image
-        case .crossfade: return alpha(image, p)
-        case .slideLeft: return image.transformed(by: CGAffineTransform(translationX: canvas.width * (1 - p), y: 0))
-        case .slideUp: return image.transformed(by: CGAffineTransform(translationX: 0, y: -canvas.height * (1 - p)))
-        case .zoomBlur:
-            let f = CIFilter.zoomBlur(); f.inputImage = image
-            f.center = CGPoint(x: image.extent.midX, y: image.extent.midY); f.amount = Float(40 * (1 - p))
-            return alpha(f.outputImage?.cropped(to: image.extent) ?? image, min(p * 2, 1))
-        case .whipPan:
-            let f = CIFilter.motionBlur(); f.inputImage = image; f.radius = Float(60 * (1 - p)); f.angle = 0
-            return (f.outputImage?.cropped(to: image.extent) ?? image)
-                .transformed(by: CGAffineTransform(translationX: canvas.width * 0.6 * (1 - p), y: 0))
-        case .glitch:
-            let jitter = (1 - p) * 40 * (Int(progress * 30).isMultiple(of: 2) ? 1 : -1)
-            let red = image.applyingFilter("CIColorMatrix", parameters: [
-                "inputGVector": CIVector(x: 0, y: 0, z: 0, w: 0), "inputBVector": CIVector(x: 0, y: 0, z: 0, w: 0)])
-                .transformed(by: CGAffineTransform(translationX: jitter, y: 0))
-            return image.applyingFilter("CIAdditionCompositing", parameters: [kCIInputBackgroundImageKey: alpha(red, 0.5 * (1 - p))])
-        case .lightLeak:
-            let leak = CIImage(color: CIColor(red: 1, green: 0.55, blue: 0.2, alpha: 0.6 * (1 - p))).cropped(to: image.extent)
-            return leak.applyingFilter("CIScreenBlendMode", parameters: [kCIInputBackgroundImageKey: image])
-        }
-    }
-}

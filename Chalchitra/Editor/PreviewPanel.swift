@@ -3,6 +3,7 @@ import AVKit
 
 struct PreviewPanel: View {
     @EnvironmentObject var state: AppState
+    @EnvironmentObject var l10n: L10n
     @State private var dragStart: Transform?
 
     var body: some View {
@@ -18,6 +19,12 @@ struct PreviewPanel: View {
                         .overlay { if state.showSafeZones, let p = state.previewPreset { SafeZoneOverlay(preset: p) } }
                         .gesture(moveGesture(canvasSize: size))
                         .onScrollWheel { delta in nudgeScale(delta) }
+                        .dropDestination(for: String.self) { items, loc in
+                            // Text presets from the gallery land where they are dropped.
+                            guard let preset = items.first.flatMap(TextPreset.find) else { return false }
+                            state.addTextPreset(preset, position: (Double(loc.x / size.width), Double(loc.y / size.height)))
+                            return true
+                        }
                 }
             }
             HStack {
@@ -26,18 +33,18 @@ struct PreviewPanel: View {
                 Text(timecode(state.playhead) + " / " + timecode(state.project.duration)).monospacedDigit().font(.caption)
                 Spacer()
                 Picker("", selection: $state.previewPreset) {
-                    Text("Canvas").tag(PlatformPreset?.none)
+                    Text(l10n.t("common.aspect")).tag(PlatformPreset?.none)
                     ForEach(PlatformPreset.all.filter { $0.id != "master" }) { Text($0.name).tag(Optional($0)) }
-                }.frame(width: 170).help("Preview as platform")
+                }.frame(width: 170).help(l10n.t("preview.asPlatform"))
                 if state.previewPreset != nil {
                     Picker("", selection: $state.previewReframe) {
-                        ForEach(ReframeMode.allCases) { Text(L10n.shared.t($0.titleKey)).tag($0) }
+                        ForEach(ReframeMode.allCases) { Text(l10n.t($0.titleKey)).tag($0) }
                     }.frame(width: 120)
-                    Toggle("Safe zones", isOn: $state.showSafeZones).toggleStyle(.checkbox)
+                    Toggle(l10n.t("preview.safeZones"), isOn: $state.showSafeZones).toggleStyle(.checkbox)
                 }
-                Button("Fit") { setScale(1) }
-                Button("Fill") { fill() }
-                Button("Center") { state.updateSelected { $0.baseTransform.x = 0.5; $0.baseTransform.y = 0.5 } }
+                Button(l10n.t("preview.fit")) { setScale(1) }
+                Button(l10n.t("preview.fill")) { fill() }
+                Button(l10n.t("preview.center")) { state.updateSelected { $0.baseTransform.x = 0.5; $0.baseTransform.y = 0.5 } }
             }
             .buttonStyle(.borderless).padding(8)
         }
@@ -72,7 +79,7 @@ struct PreviewPanel: View {
     private func setScale(_ s: Double) { state.updateSelected { $0.baseTransform.scale = s } }
     private func fill() {
         // aspect-fill: scale up by ratio of canvas aspect to source aspect (approximate via canvas ratio)
-        let c = state.project.aspect.size
+        let c = state.project.canvasSize
         setScale(max(c.width, c.height) / min(c.width, c.height))
     }
 

@@ -27,18 +27,18 @@ struct RecordSheet: View {
                 }
             } else {
                 Picker(l10n.t("record.display"), selection: $displayID) {
-                    ForEach(recorder.displays, id: \.displayID) { d in Text("Display \(d.displayID) (\(d.width)×\(d.height))").tag(Optional(d.displayID)) }
+                    ForEach(recorder.displays, id: \.displayID) { d in Text("\(l10n.t("record.screen")) \(d.displayID) (\(d.width)×\(d.height))").tag(Optional(d.displayID)) }
                 }
             }
-            Picker("FPS", selection: $fps) { Text("30").tag(30); Text("60").tag(60) }.pickerStyle(.segmented)
+            Picker(l10n.t("record.fps"), selection: $fps) { Text("30").tag(30); Text("60").tag(60) }.pickerStyle(.segmented)
             Toggle(l10n.t("record.mic"), isOn: $mic)
             Toggle(l10n.t("record.system"), isOn: $system)
-            Text("Clicks and cursor movement are saved so you can add highlight, ripple, spotlight and auto-zoom afterwards.")
+            Text(l10n.t("record.cursorNote"))
                 .font(.caption).foregroundStyle(.secondary)
             if let permissionError {
                 VStack(alignment: .leading, spacing: 6) {
                     Label(permissionError, systemImage: "lock.shield").font(.callout).foregroundStyle(.orange)
-                    Button("Open Privacy Settings") { ScreenRecorder.openScreenRecordingSettings() }
+                    Button(l10n.t("record.openPrivacy")) { ScreenRecorder.openScreenRecordingSettings() }
                 }
             }
         }
@@ -113,7 +113,7 @@ struct StopBarView: View {
             Circle().fill(.red).frame(width: 10, height: 10)
             Text(String(format: "%02d:%02d", Int(recorder.elapsed) / 60, Int(recorder.elapsed) % 60)).monospacedDigit()
             Spacer()
-            Button("Stop", action: stop).buttonStyle(.borderedProminent).tint(.red)
+            Button(L10n.shared.t("record.stop"), action: stop).buttonStyle(.borderedProminent).tint(.red)
         }.padding(.horizontal, 12).frame(width: 200, height: 44)
     }
 }

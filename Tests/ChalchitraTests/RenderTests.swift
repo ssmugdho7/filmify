@@ -27,7 +27,7 @@ import Testing
 
     static func render(_ p: Project, at t: Double, name: String) throws -> CGImage {
         let r = FrameRenderer(project: p)
-        return try Fixtures.snapshot(r.render(time: t, sources: [:]), size: p.aspect.size, name: name)
+        return try Fixtures.snapshot(r.render(time: t, sources: [:]), size: p.canvasSize, name: name)
     }
 
     @Test(arguments: ShapeKind.allCases)

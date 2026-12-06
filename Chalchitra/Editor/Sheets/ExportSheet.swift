@@ -181,8 +181,8 @@ struct ExportRow: View {
                 Text("\(file.preset.width)×\(file.preset.height)").font(.caption2).foregroundStyle(.secondary)
             }
             Spacer()
-            Button { state.playingExport = file } label: { Image(systemName: "play.circle") }.help("Play")
-            Button { NSWorkspace.shared.activateFileViewerSelecting([file.url]) } label: { Image(systemName: "folder") }.help("Show in Finder")
+            Button { state.playingExport = file } label: { Image(systemName: "play.circle") }.help(L10n.shared.t("export.play"))
+            Button { NSWorkspace.shared.activateFileViewerSelecting([file.url]) } label: { Image(systemName: "folder") }.help(L10n.shared.t("export.showInFinder"))
             ShareButton(url: file.url)
         }.buttonStyle(.borderless)
     }
@@ -223,8 +223,8 @@ struct ExportPlayerView: View {
                 Text(file.url.lastPathComponent).font(.caption).lineLimit(1)
                 Spacer()
                 ShareButton(url: file.url).frame(width: 24)
-                Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([file.url]) }
-                Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(L10n.shared.t("export.showInFinder")) { NSWorkspace.shared.activateFileViewerSelecting([file.url]) }
+                Button(L10n.shared.t("common.close")) { dismiss() }.keyboardShortcut(.cancelAction)
             }.padding(10)
         }
         .onAppear { player.replaceCurrentItem(with: AVPlayerItem(url: file.url)); player.play() }

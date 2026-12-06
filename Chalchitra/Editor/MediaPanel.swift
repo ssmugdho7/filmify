@@ -5,8 +5,18 @@ import AVFoundation
 struct MediaPanel: View {
     @EnvironmentObject var state: AppState
     @EnvironmentObject var l10n: L10n
+    @State private var tab = 0
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Picker("", selection: $tab) {
+                Text(l10n.t("panel.media")).tag(0); Text(l10n.t("panel.textGallery")).tag(1)
+            }.pickerStyle(.segmented).labelsHidden().padding([.horizontal, .top], 10)
+            if tab == 1 { TextGallery() } else { mediaList }
+        }
+    }
+
+    private var mediaList: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Text(l10n.t("panel.media")).font(.headline)
@@ -21,7 +31,7 @@ struct MediaPanel: View {
                 }
                 Section(l10n.t("sfx.title")) {
                     ForEach(SoundEffect.allCases) { sfx in
-                        Label(sfx.rawValue.capitalized, systemImage: "speaker.wave.2")
+                        Label(l10n.name("sfx", sfx.rawValue), systemImage: "speaker.wave.2")
                             .onTapGesture(count: 2) { state.addSoundEffect(sfx) }
                     }
                 }
@@ -71,5 +81,53 @@ struct MediaRow: View {
             return NSImage(cgImage: cg, size: .zero)
         case .audio: return nil
         }
+    }
+}
+
+
+/// Styled, animated text presets. Drag one onto the preview or the timeline, or double-click to add it at the playhead.
+struct TextGallery: View {
+    @EnvironmentObject var state: AppState
+    @EnvironmentObject var l10n: L10n
+    @ObservedObject var brand = BrandKitStore.shared
+
+    var body: some View {
+        ScrollView {
+            Text(l10n.t("gallery.hint")).font(.caption).foregroundStyle(.secondary).padding(.horizontal, 10)
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                ForEach(TextPreset.all) { p in
+                    TextPresetTile(preset: p, bangla: l10n.language == .bn, brand: brand.kit)
+                        .onTapGesture(count: 2) { state.addTextPreset(p) }
+                        .draggable(p.dragID) {
+                            TextPresetTile(preset: p, bangla: l10n.language == .bn, brand: brand.kit).frame(width: 120)
+                        }
+                        .help(l10n.name("anim", p.animation.rawValue))
+                }
+            }.padding(10)
+        }
+    }
+}
+
+struct TextPresetTile: View {
+    let preset: TextPreset
+    let bangla: Bool
+    let brand: BrandKit
+    @State private var image: NSImage?
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 8).fill(LinearGradient(colors: [Color(white: 0.22), Color(white: 0.1)], startPoint: .top, endPoint: .bottom))
+            if let image { Image(nsImage: image).resizable().scaledToFit().padding(8) }
+        }
+        .aspectRatio(16 / 10, contentMode: .fit)
+        .task(id: "\(preset.id)-\(bangla)-\(brand.headingFont)-\(brand.colors)") { image = render() }
+    }
+
+    private func render() -> NSImage? {
+        let l = preset.layer(bangla: bangla, brand: brand)
+        let ci = TextRasterizer.image(l.text, font: l.fontName, size: l.fontSize, color: l.color, stroke: l.stroke,
+                                      strokeWidth: l.strokeWidth, box: l.background, maxWidth: 1400)
+        guard !ci.extent.isEmpty, let cg = CIContext().createCGImage(ci, from: ci.extent) else { return nil }
+        return NSImage(cgImage: cg, size: ci.extent.size)
     }
 }

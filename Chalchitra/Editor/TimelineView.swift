@@ -2,6 +2,7 @@ import SwiftUI
 
 struct TimelineView: View {
     @EnvironmentObject var state: AppState
+    @EnvironmentObject var l10n: L10n
     @State private var pxPerSec: CGFloat = 60
     private let headerW: CGFloat = 110
     private let rowH: CGFloat = 44
@@ -9,9 +10,16 @@ struct TimelineView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Button { state.splitAtPlayhead() } label: { Image(systemName: "scissors") }.help("Split (S)")
-                Button { state.addKeyframeAtPlayhead() } label: { Image(systemName: "diamond") }.help("Keyframe (K)")
-                Button { state.deleteSelected() } label: { Image(systemName: "trash") }
+                Button { state.splitAtPlayhead() } label: { Image(systemName: "scissors") }.help(l10n.t("menu.split") + " (S)")
+                Button { state.addKeyframeAtPlayhead() } label: { Image(systemName: "diamond") }.help(l10n.t("menu.keyframe") + " (K)")
+                Button { state.deleteSelected() } label: { Image(systemName: "trash") }.help(l10n.t("menu.delete"))
+                Divider().frame(height: 16)
+                Button { state.moveSelectedLayer(.backward) } label: { Image(systemName: "square.2.layers.3d.bottom.filled") }
+                    .help(l10n.t("layer.backward"))
+                Button { state.moveSelectedLayer(.forward) } label: { Image(systemName: "square.2.layers.3d.top.filled") }
+                    .help(l10n.t("layer.forward"))
+                Button { state.activeSheet = .captionEdit } label: { Image(systemName: "captions.bubble") }
+                    .help(l10n.t("caption.edit"))
                 Spacer()
                 Image(systemName: "minus.magnifyingglass")
                 Slider(value: $pxPerSec, in: 10...300).frame(width: 140)
@@ -41,7 +49,7 @@ struct TimelineView: View {
         let track = state.project.tracks[ti]
         HStack(spacing: 0) {
             HStack {
-                Text(track.name).font(.caption).lineLimit(1)
+                Text(l10n.trackName(track.name)).font(.caption).lineLimit(1)
                 Spacer()
                 Button { state.edit { $0.tracks[ti].isHidden.toggle() } } label: { Image(systemName: track.isHidden ? "eye.slash" : "eye") }
                 Button { state.edit { $0.tracks[ti].isMuted.toggle() } } label: { Image(systemName: track.isMuted ? "speaker.slash" : "speaker.wave.1") }
@@ -55,6 +63,9 @@ struct TimelineView: View {
                             .overlay(Text(cue.text).font(.caption2).lineLimit(1).padding(.horizontal, 4), alignment: .leading)
                             .frame(width: max(CGFloat(cue.end - cue.start) * pxPerSec, 4), height: rowH - 8)
                             .offset(x: CGFloat(cue.start) * pxPerSec)
+                            .onTapGesture(count: 2) { state.seek(cue.start); state.activeSheet = .captionEdit }
+                            .onTapGesture { state.seek(cue.start) }
+                            .help(l10n.t("caption.editHint"))
                     }
                 } else {
                     ForEach(track.clips) { clip in
@@ -63,6 +74,8 @@ struct TimelineView: View {
                 }
             }
             .dropDestination(for: String.self) { ids, loc in
+                let time = max(Double(loc.x / pxPerSec), 0)
+                if let preset = ids.first.flatMap(TextPreset.find) { state.addTextPreset(preset, at: time); return true }
                 guard let id = ids.first.flatMap(UUID.init(uuidString:)),
                       let item = state.project.media.first(where: { $0.id == id }) else { return false }
                 state.addToTimeline(item, at: max(Double(loc.x / pxPerSec), 0)); return true
@@ -125,6 +138,7 @@ struct ClipView: View {
         case .solid: return .gray
         case .carousel: return .indigo
         case .visualizer: return .mint
+        case .logo: return .yellow
         }
     }
 
@@ -132,10 +146,11 @@ struct ClipView: View {
         switch clip.content {
         case .media(let id): return state.project.media.first { $0.id == id }?.name ?? "Media"
         case .text(let t): return t.text
-        case .shape(let s): return s.kind.rawValue
-        case .solid: return "Color"
-        case .carousel: return "3D Carousel"
-        case .visualizer: return "Visualizer"
+        case .shape(let s): return L10n.shared.name("shape", s.kind.rawValue)
+        case .solid: return L10n.shared.t("clip.color")
+        case .carousel: return L10n.shared.t("tool.carousel")
+        case .visualizer: return L10n.shared.t("clip.visualizer")
+        case .logo: return L10n.shared.t("tool.logo")
         }
     }
 }

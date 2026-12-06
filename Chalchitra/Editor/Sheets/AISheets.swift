@@ -65,7 +65,7 @@ struct ScriptToVideoSheet: View {
                         TextField(l10n.t("ai.topic"), text: $topic)
                         HStack {
                             Stepper("\(seconds)s", value: $seconds, in: 15...600, step: 15)
-                            Picker("", selection: $tone) { ForEach(AIWriter.Tone.allCases) { Text($0.rawValue.capitalized).tag($0) } }.frame(width: 160)
+                            Picker("", selection: $tone) { ForEach(AIWriter.Tone.allCases) { Text(l10n.name("tone", $0.rawValue)).tag($0) } }.frame(width: 160)
                             Spacer()
                             Button(writing ? l10n.t("common.working") : l10n.t("ai.write")) { write() }.disabled(topic.isEmpty || writing)
                         }
@@ -128,7 +128,7 @@ struct AutoCaptionSheet: View {
                 ForEach(store.readyProviders(for: .transcription)) { Text($0.displayName).tag(Optional($0)) }
             }
             Picker(l10n.t("common.language"), selection: $language) {
-                Text("বাংলা").tag(CaptionLanguage.bangla); Text("English").tag(CaptionLanguage.english); Text("Auto").tag(CaptionLanguage.auto)
+                Text("বাংলা").tag(CaptionLanguage.bangla); Text("English").tag(CaptionLanguage.english); Text(l10n.t("common.auto")).tag(CaptionLanguage.auto)
             }.pickerStyle(.segmented)
             Text(l10n.t("common.style")).font(.headline)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 5)) {

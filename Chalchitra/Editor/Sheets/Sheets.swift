@@ -48,7 +48,7 @@ struct ReelsSheet: View {
                 }
             }
             Text(l10n.t("sfx.title")).font(.headline)
-            HStack { ForEach(SoundEffect.allCases) { s in Button(s.rawValue) { state.addSoundEffect(s) } } }
+            HStack { ForEach(SoundEffect.allCases) { s in Button(l10n.name("sfx", s.rawValue)) { state.addSoundEffect(s) } } }
         }
     }
 }
@@ -67,7 +67,7 @@ struct MusicVideoSheet: View {
         SheetFrame(title: l10n.t("tool.music"), primary: l10n.t("common.create"), primaryAction: create) {
             HStack { Button(l10n.t("music.pickImage")) { imageURL = pick([.image]) }; Text(imageURL?.lastPathComponent ?? "—") }
             HStack { Button(l10n.t("music.pickAudio")) { audioURL = pick([.audio]) }; Text(audioURL?.lastPathComponent ?? "—") }
-            Picker(l10n.t("common.style"), selection: $style) { ForEach(VisualizerLayer.Style.allCases, id: \.self) { Text($0.rawValue).tag($0) } }
+            Picker(l10n.t("common.style"), selection: $style) { ForEach(VisualizerLayer.Style.allCases, id: \.self) { Text(l10n.name("viz", $0.rawValue)).tag($0) } }
                 .pickerStyle(.segmented)
             Picker(l10n.t("common.aspect"), selection: $aspect) { ForEach(AspectPreset.allCases) { Text($0.label).tag($0) } }
         }

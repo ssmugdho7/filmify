@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct EditorView: View {
     @EnvironmentObject var state: AppState
@@ -22,6 +23,9 @@ struct EditorView: View {
                 switch sheet {
                 case .script: ScriptToVideoSheet()
                 case .caption: AutoCaptionSheet()
+                case .captionEdit: CaptionEditorSheet()
+                case .brand: BrandKitSheet()
+                case .canvas: CanvasSizeSheet()
                 case .voice: VoiceSheet()
                 case .record: RecordSheet()
                 case .reels: ReelsSheet()
@@ -33,8 +37,8 @@ struct EditorView: View {
             .environmentObject(state).environmentObject(l10n)
         }
         .sheet(item: $state.playingExport) { ExportPlayerView(file: $0) }
-        .alert("Error", isPresented: Binding(get: { state.errorMessage != nil }, set: { if !$0 { state.errorMessage = nil } })) {
-            Button("OK") { state.errorMessage = nil }
+        .alert(l10n.t("common.error"), isPresented: Binding(get: { state.errorMessage != nil }, set: { if !$0 { state.errorMessage = nil } })) {
+            Button(l10n.t("common.ok")) { state.errorMessage = nil }
         } message: { Text(state.errorMessage ?? "") }
         .onKeyPress(.space) { state.togglePlay(); return .handled }
     }
@@ -56,17 +60,32 @@ struct ToolBar: View {
             tool("square.stack.3d.up", "tool.reels") { state.activeSheet = .reels }
             tool("music.note.tv", "tool.music") { state.activeSheet = .music }
             Menu {
-                ForEach(ShapeKind.allCases, id: \.self) { k in Button(k.rawValue.capitalized) { state.addShape(k) } }
+                ForEach(ShapeKind.allCases, id: \.self) { k in Button(l10n.name("shape", k.rawValue)) { state.addShape(k) } }
             } label: { Label(l10n.t("tool.shapes"), systemImage: "square.on.circle") }
                 .menuStyle(.borderlessButton).fixedSize()
             tool("rotate.3d", "tool.carousel") {
                 let ids = state.project.media.filter { $0.kind == .image }.map(\.id)
                 state.addClip(Clip(content: .carousel(CarouselLayer(imageIDs: ids)), start: state.playhead, duration: 8), track: 0)
             }
+            Menu {
+                Button(l10n.t("logo.add")) { state.addLogo() }
+                Button(l10n.t("logo.watermark")) { state.addLogo(watermark: true) }
+                Button(l10n.t("logo.pick")) { if let u = pickImage() { state.addLogo(from: u) } }
+                Divider()
+                Button(l10n.t("brand.title") + "…") { state.activeSheet = .brand }
+            } label: { Label(l10n.t("tool.logo"), systemImage: "seal") }
+                .menuStyle(.borderlessButton).fixedSize()
             Spacer()
-            Picker("", selection: Binding(get: { state.project.aspect }, set: { a in state.edit { $0.aspect = a } })) {
-                ForEach(AspectPreset.allCases) { Text($0.label).tag($0) }
-            }.frame(width: 90)
+            Menu {
+                ForEach(AspectPreset.allCases) { a in
+                    Button(a.label) { state.edit { $0.aspect = a; $0.customSize = nil } }
+                }
+                Divider()
+                Button(l10n.t("canvas.custom") + "…") { state.activeSheet = .canvas }
+            } label: {
+                Text(state.project.customSize == nil ? state.project.aspect.label
+                     : "\(Int(state.project.canvasSize.width))×\(Int(state.project.canvasSize.height))")
+            }.frame(width: 110).help(l10n.t("common.aspect"))
             Picker("", selection: $l10n.languageRaw) {
                 Text("English").tag("en"); Text("বাংলা").tag("bn")
             }.frame(width: 100)
@@ -76,6 +95,11 @@ struct ToolBar: View {
         }
         .padding(8)
         .background(.bar)
+    }
+
+    private func pickImage() -> URL? {
+        let p = NSOpenPanel(); p.allowedContentTypes = [.image]
+        return p.runModal() == .OK ? p.url : nil
     }
 
     private func tool(_ icon: String, _ key: String, action: @escaping () -> Void) -> some View {

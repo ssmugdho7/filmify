@@ -6,6 +6,8 @@ struct ChalchitraApp: App {
     @StateObject private var state = AppState()
     @StateObject private var l10n = L10n.shared
 
+    init() { FontLibrary.registerBundledFonts() }
+
     var body: some Scene {
         WindowGroup {
             EditorView()
@@ -21,13 +23,20 @@ struct ChalchitraApp: App {
                 Button(l10n.t("menu.save")) { saveProject() }.keyboardShortcut("s")
             }
             CommandGroup(replacing: .undoRedo) {
-                Button("Undo") { state.undo() }.keyboardShortcut("z")
-                Button("Redo") { state.redo() }.keyboardShortcut("z", modifiers: [.command, .shift])
+                Button(l10n.t("menu.undo")) { state.undo() }.keyboardShortcut("z")
+                Button(l10n.t("menu.redo")) { state.redo() }.keyboardShortcut("z", modifiers: [.command, .shift])
             }
-            CommandMenu("Clip") {
-                Button("Split at Playhead") { state.splitAtPlayhead() }.keyboardShortcut("s", modifiers: [])
-                Button("Add Keyframe") { state.addKeyframeAtPlayhead() }.keyboardShortcut("k", modifiers: [])
-                Button("Delete") { state.deleteSelected() }.keyboardShortcut(.delete, modifiers: [])
+            CommandMenu(l10n.t("menu.clip")) {
+                Button(l10n.t("menu.split")) { state.splitAtPlayhead() }.keyboardShortcut("s", modifiers: [])
+                Button(l10n.t("menu.keyframe")) { state.addKeyframeAtPlayhead() }.keyboardShortcut("k", modifiers: [])
+                Button(l10n.t("menu.delete")) { state.deleteSelected() }.keyboardShortcut(.delete, modifiers: [])
+                Divider()
+                Button(l10n.t("layer.front")) { state.moveSelectedLayer(.front) }.keyboardShortcut("]", modifiers: [.command, .shift])
+                Button(l10n.t("layer.forward")) { state.moveSelectedLayer(.forward) }.keyboardShortcut("]", modifiers: [.command])
+                Button(l10n.t("layer.backward")) { state.moveSelectedLayer(.backward) }.keyboardShortcut("[", modifiers: [.command])
+                Button(l10n.t("layer.back")) { state.moveSelectedLayer(.back) }.keyboardShortcut("[", modifiers: [.command, .shift])
+                Divider()
+                Button(l10n.t("caption.edit")) { state.activeSheet = .captionEdit }
             }
         }
         Settings { SettingsView().environmentObject(l10n) }

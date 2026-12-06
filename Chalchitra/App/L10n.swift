@@ -9,9 +9,19 @@ final class L10n: ObservableObject {
     var language: AppLanguage { AppLanguage(rawValue: languageRaw) ?? .en }
 
     func t(_ key: String) -> String {
-        guard let pair = Self.strings[key] else { return key }
+        guard let pair = Self.strings[key] ?? Self.extra[key] else { return key }
         return language == .bn ? pair.1 : pair.0
     }
+
+    /// Display name of an enum case, e.g. name("transition", "zoomBlur"). Falls back to a readable form of the raw value.
+    func name(_ prefix: String, _ raw: String) -> String {
+        let key = "\(prefix).\(raw)"
+        if Self.strings[key] != nil || Self.extra[key] != nil { return t(key) }
+        return raw.replacingOccurrences(of: "([a-z])([A-Z0-9])", with: "$1 $2", options: .regularExpression).capitalized
+    }
+
+    /// printf-style formatting of a translated string.
+    func f(_ key: String, _ args: CVarArg...) -> String { String(format: t(key), arguments: args) }
 
     static let strings: [String: (String, String)] = [
         "app.name": ("Chalchitra Studio", "চলচ্চিত্র স্টুডিও"),

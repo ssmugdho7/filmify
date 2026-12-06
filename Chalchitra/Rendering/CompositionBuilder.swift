@@ -45,15 +45,13 @@ enum CompositionBuilder {
                 guard case .media(let mid) = clip.content, let item = mediaByID[mid], item.kind != .image else { continue }
                 let asset = AVURLAsset(url: item.url)
                 let at = CMTime(seconds: clip.start, preferredTimescale: 600)
-                let srcRange = CMTimeRange(start: CMTime(seconds: clip.sourceIn, preferredTimescale: 600),
-                                           duration: CMTime(seconds: clip.duration * clip.speed, preferredTimescale: 600))
-                let target = CMTime(seconds: clip.duration, preferredTimescale: 600)
+                let srcRange = CMTimeRange(start: CMTime(seconds: clip.sourceIn, preferredTimescale: 60_000),
+                                           duration: CMTime(seconds: clip.sourceSpan, preferredTimescale: 60_000))
 
                 if track.kind == .visual, item.kind == .video,
                    let v = try await asset.loadTracks(withMediaType: .video).first,
                    let ct = comp.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid) {
-                    try ct.insertTimeRange(srcRange, of: v, at: at)
-                    if clip.speed != 1 { ct.scaleTimeRange(CMTimeRange(start: at, duration: srcRange.duration), toDuration: target) }
+                    try insert(srcRange, of: v, into: ct, at: at, clip: clip)
                     let transform = try await v.load(.preferredTransform)
                     ct.preferredTransform = transform
                     trackMap[clip.id] = ct.trackID
@@ -61,8 +59,7 @@ enum CompositionBuilder {
                 }
                 if !track.isMuted, let a = try await asset.loadTracks(withMediaType: .audio).first,
                    let ct = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
-                    try ct.insertTimeRange(srcRange, of: a, at: at)
-                    if clip.speed != 1 { ct.scaleTimeRange(CMTimeRange(start: at, duration: srcRange.duration), toDuration: target) }
+                    try insert(srcRange, of: a, into: ct, at: at, clip: clip)
                     let p = AVMutableAudioMixInputParameters(track: ct)
                     p.setVolume(clip.volume, at: .zero)
                     if clip.fadeIn > 0 {
@@ -79,6 +76,12 @@ enum CompositionBuilder {
             }
         }
 
+        // Retimed tracks can overshoot the project end by a rounding error; the video composition must cover
+        // every track exactly, so trim anything past the end.
+        for t in comp.tracks where t.timeRange.end > duration {
+            t.removeTimeRange(CMTimeRange(start: duration, end: t.timeRange.end))
+        }
+
         let renderer = FrameRenderer(project: project, output: output)
         renderer.audioLevels = audioLevels
         let vc = AVMutableVideoComposition()
@@ -91,6 +94,23 @@ enum CompositionBuilder {
         let mix = AVMutableAudioMix()
         mix.inputParameters = audioParams
         return BuiltComposition(composition: comp, videoComposition: vc, audioMix: mix, renderer: renderer)
+    }
+}
+
+extension CompositionBuilder {
+    /// Inserts a clip's source and retimes it: one scale for a constant speed, or one per slice for a speed ramp.
+    static func insert(_ src: CMTimeRange, of track: AVAssetTrack, into ct: AVMutableCompositionTrack,
+                       at: CMTime, clip: Clip) throws {
+        try ct.insertTimeRange(src, of: track, at: at)
+        func t(_ s: Double) -> CMTime { CMTime(seconds: s, preferredTimescale: 60_000) }
+        if clip.hasSpeedRamp, let ramp = clip.speedRamp {
+            // Last slice first, so the positions of the earlier (still unscaled) slices stay valid.
+            for s in SpeedRamp.slices(ramp, sourceSpan: clip.sourceSpan).reversed() {
+                ct.scaleTimeRange(CMTimeRange(start: at + t(s.sourceStart), duration: t(s.sourceLength)), toDuration: t(s.outputLength))
+            }
+        } else if clip.speed != 1 {
+            ct.scaleTimeRange(CMTimeRange(start: at, duration: src.duration), toDuration: t(clip.duration))
+        }
     }
 }
 

@@ -57,8 +57,12 @@ struct Keyframe: Identifiable, Codable, Hashable {
     var easing: Easing = .easeInOut
 }
 
+/// Entry transitions: the clip animates in over whatever is below it. 32 kinds plus none.
 enum TransitionKind: String, Codable, CaseIterable {
     case none, crossfade, zoomBlur, whipPan, slideLeft, slideUp, glitch, lightLeak
+    case slideRight, slideDown, wipeLeft, wipeRight, wipeUp, wipeDown, iris, doors, blinds
+    case zoomIn, zoomOut, spin, swirl, blurIn, pixelate, flash, dipBlack, cube, flip
+    case filmBurn, lightLeakPink, lightLeakBlue, rgbSplit, bounceIn, rollIn
 }
 
 /// One item on the timeline. A clip either references media or carries generated content.
@@ -70,6 +74,7 @@ struct Clip: Identifiable, Codable, Hashable {
         case solid(RGBA)
         case carousel(CarouselLayer)
         case visualizer(VisualizerLayer)
+        case logo(LogoLayer)
     }
 
     var id = UUID()
@@ -87,8 +92,15 @@ struct Clip: Identifiable, Codable, Hashable {
     var cursorFX: CursorFX?
     var color = ColorAdjust()
     var transitionIn: TransitionKind = .none
+    /// Length of the entry transition in seconds (nil = 0.5).
+    var transitionDuration: Double? = nil
+    /// Speed curve: speeds at evenly spaced points across the source, linear in between. Overrides `speed`.
+    var speedRamp: [Double]? = nil
+    /// Stacking order among visual clips; higher draws on top (nil = 0, then track order, then timeline order).
+    var z: Int? = nil
 
     var end: Double { start + duration }
+    var transitionLength: Double { transitionDuration ?? 0.5 }
 }
 
 struct Track: Identifiable, Codable, Hashable {
@@ -104,6 +116,8 @@ struct Track: Identifiable, Codable, Hashable {
 struct Project: Codable {
     var name = "Untitled"
     var aspect: AspectPreset = .landscape16x9
+    /// Custom canvas pixel size; overrides `aspect` when set.
+    var customSize: CGSizeCodable? = nil
     var fps: Int = 30
     var background = RGBA.black
     var media: [MediaItem] = []
@@ -116,6 +130,12 @@ struct Project: Codable {
     ]
     var captions: [CaptionCue] = []
     var captionStyle: CaptionStyleID = .boldPop
+
+    /// Canvas size in pixels (always even, which video encoders need).
+    var canvasSize: CGSize {
+        guard let c = customSize else { return aspect.size }
+        return CGSize(width: max(Int(c.width) / 2 * 2, 16), height: max(Int(c.height) / 2 * 2, 16))
+    }
 
     var duration: Double {
         let ends = tracks.flatMap(\.clips).map(\.end) + captions.map(\.end)

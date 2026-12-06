@@ -19,7 +19,7 @@ final class AppState: ObservableObject {
     @Published var exports: [ExportedFile] = []
     @Published var playingExport: ExportedFile?
 
-    enum Sheet: String, Identifiable { case script, caption, voice, record, reels, music, export, settings; var id: String { rawValue } }
+    enum Sheet: String, Identifiable { case script, caption, captionEdit, voice, record, reels, music, export, settings, brand, canvas; var id: String { rawValue } }
 
     let player = AVPlayer()
     var audioLevels: [UUID: AudioLevels] = [:]
@@ -94,7 +94,9 @@ final class AppState: ObservableObject {
     }
 
     func addText(_ text: String = "আপনার লেখা / Your text", animation: TextAnimation = .fadeUp) {
-        addClip(Clip(content: .text(TextLayer(text: text, animation: animation)), start: playhead, duration: 4))
+        var layer = TextLayer(text: text, animation: animation)
+        layer.fontName = BrandKitStore.shared.kit.headingFont
+        addClip(Clip(content: .text(layer), start: playhead, duration: 4))
     }
 
     func addShape(_ kind: ShapeKind) {
@@ -116,10 +118,18 @@ final class AppState: ObservableObject {
         edit { p in
             for ti in p.tracks.indices {
                 guard let ci = p.tracks[ti].clips.firstIndex(where: { ($0.id == selectedClipID || selectedClipID == nil) && t > $0.start && t < $0.end }) else { continue }
-                var a = p.tracks[ti].clips[ci], b = a
-                a.duration = t - a.start
-                b.id = UUID(); b.start = t; b.duration = p.tracks[ti].clips[ci].end - t
-                b.sourceIn += a.duration * a.speed; b.transitionIn = .none
+                let o = p.tracks[ti].clips[ci]
+                var a = o, b = o
+                let cut = o.sourceTime(atLocal: t - o.start)
+                a.duration = t - o.start
+                b.id = UUID(); b.start = t; b.duration = o.end - t
+                b.sourceIn = cut; b.transitionIn = .none
+                if o.hasSpeedRamp {
+                    // Each half keeps the same source and plays it at that half's average speed.
+                    a.speedRamp = nil; b.speedRamp = nil
+                    a.speed = (cut - o.sourceIn) / max(a.duration, 0.001)
+                    b.speed = (o.sourceIn + o.sourceSpan - cut) / max(b.duration, 0.001)
+                }
                 p.tracks[ti].clips[ci] = a; p.tracks[ti].clips.insert(b, at: ci + 1)
                 return
             }
@@ -221,7 +231,7 @@ final class AppState: ObservableObject {
 
     var downloadsURL: URL { FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0] }
 
-    var previewCanvasSize: CGSize { previewPreset?.resolved(for: project).size ?? project.aspect.size }
+    var previewCanvasSize: CGSize { previewPreset?.resolved(for: project).size ?? project.canvasSize }
 
     /// Plain text of all captions, for AI titles/hashtags.
     var transcriptText: String { project.captions.map(\.text).joined(separator: " ") }
