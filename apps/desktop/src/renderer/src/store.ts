@@ -45,6 +45,10 @@ interface EditorState {
   importFiles: (paths: string[]) => Promise<MediaItem[]>
   addMediaToTimeline: (item: MediaItem, at?: number, trackIndex?: number) => void
   addText: (text?: string) => void
+  /** Adds a ready-made layer on a free overlay track. */
+  addLayer: (clip: Clip) => void
+  /** Adds a sound at the playhead on the SFX track (or the music track for music) and the sound to the media list. */
+  addSound: (item: MediaItem, music: boolean) => void
   addShape: (kind: ShapeKind) => void
   addBackground: (kind: 'solid' | 'gradient') => void
   updateClip: (id: string, change: (c: Clip) => Clip) => void
@@ -138,6 +142,17 @@ export const useEditor = create<EditorState>((set, get) => ({
   },
 
   addText: (text) => addOverlay(newClip(textContent(newTextLayer(text ?? (get().lang === 'bn' ? 'আপনার লেখা' : 'Your text'), { fontName: 'Hind Siliguri Bold' })), get().playhead, 4)),
+  addLayer: (clip) => addOverlay(clip),
+  addSound: (item, music) => get().edit((p) => {
+    p.media.push(item)
+    const name = music ? 'Music' : 'SFX'
+    let t = p.tracks.find((x) => x.kind === 'audio' && x.name === name)
+    if (!t) { t = newTrack('audio', name); p.tracks.splice(p.tracks.map((x) => x.kind).lastIndexOf('audio') + 1, 0, t) }
+    const start = music ? 0 : get().playhead
+    const length = music ? Math.min(item.duration, Math.max(projectDuration(p), 10)) : item.duration
+    t.clips.push(newClip(mediaContent(item.id), start, length, music ? { fadeIn: 0.4, fadeOut: 1.5, volume: 0.8 } : { volume: 0.7 }))
+    if (music && p.duckLevel === undefined) p.duckLevel = 0.25
+  }),
   addShape: (kind) => addOverlay(newClip(shapeContent(newShapeLayer(kind)), get().playhead, 4)),
   addBackground: (kind) => {
     const content: Content = kind === 'solid' ? solidContent(rgba(0.12, 0.14, 0.22)) : gradientContent({ colors: [rgba(0.98, 0.25, 0.45), rgba(0.35, 0.2, 0.95)], angle: 120, drift: 6 })

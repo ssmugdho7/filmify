@@ -54,6 +54,16 @@ const local: Record<string, { en: string; bn: string }> = {
   'desk.noEncryption': { en: 'This computer cannot encrypt keys, so keys cannot be saved.', bn: 'এই কম্পিউটার কী এনক্রিপ্ট করতে পারে না, তাই কী সেভ করা যাবে না।' },
   'desk.keySaved': { en: 'Key saved (encrypted)', bn: 'কী সেভ হয়েছে (এনক্রিপ্ট করা)' },
   'desk.keyStored': { en: 'saved', bn: 'সেভ করা আছে' },
+  'desk.reels': { en: 'Reels', bn: 'রিলস' },
+  'desk.sounds': { en: 'Sounds', bn: 'সাউন্ড' },
+  'desk.presetHint': { en: 'Click a style to add it at the playhead, then edit the words.', bn: 'স্টাইলে ক্লিক করলে প্লেহেডে যোগ হবে, তারপর লেখা বদলান।' },
+  'desk.reelsHint': { en: 'A ready 9:16 layout; it replaces the current project (you can undo). Then add your own clips.', bn: 'তৈরি ৯:১৬ লেআউট; এটি বর্তমান প্রজেক্ট বদলে দেবে (ফেরানো যাবে)। তারপর নিজের ক্লিপ যোগ করুন।' },
+  'desk.musicBeds': { en: 'Music (royalty-free)', bn: 'মিউজিক (রয়্যালটি-ফ্রি)' },
+  'desk.sfxHint': { en: 'Added at the playhead.', bn: 'প্লেহেডে যোগ হবে।' },
+  'desk.music.upbeat': { en: 'Upbeat', bn: 'প্রাণবন্ত' },
+  'desk.music.calm': { en: 'Calm', bn: 'শান্ত' },
+  'desk.music.corporate': { en: 'Corporate', bn: 'কর্পোরেট' },
+  'desk.music.cinematic': { en: 'Cinematic', bn: 'সিনেমাটিক' },
   'desk.fps': { en: 'Frame rate', bn: 'ফ্রেম রেট' }
 }
 

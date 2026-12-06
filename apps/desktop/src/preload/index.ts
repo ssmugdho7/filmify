@@ -10,7 +10,7 @@ export interface AISettings {
 const call = <T>(channel: string, ...args: unknown[]): Promise<T> =>
   ipcRenderer.invoke(channel, ...args).catch((e: Error) => { throw new Error(String(e.message).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')) })
 
-export interface AppInfo { platform: string; version: string; sharedURL: string; testJobs: boolean; downloads: string; locale: string }
+export interface AppInfo { platform: string; version: string; sharedURL: string; /** shared/ on disk (templates, sounds, fonts). */ sharedPath: string; testJobs: boolean; downloads: string; locale: string }
 
 const api = {
   /** Path of a file dropped from Finder/Explorer. */

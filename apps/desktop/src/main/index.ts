@@ -102,7 +102,7 @@ let nextHandle = 1
 function registerIPC(): void {
   registerAI()
   ipcMain.handle('app:info', () => ({
-    platform: process.platform, version: app.getVersion(), sharedURL: 'media://shared', testJobs: testJobs ? true : false,
+    platform: process.platform, version: app.getVersion(), sharedURL: 'media://shared', sharedPath: sharedDir, testJobs: testJobs ? true : false,
     downloads: app.getPath('downloads'), locale: app.getLocale()
   }))
 

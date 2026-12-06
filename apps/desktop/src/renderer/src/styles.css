@@ -131,3 +131,19 @@ fieldset.group legend { font-size: 12px; opacity: 0.8; padding: 0 4px; }
 .provider-head .ok, .hint.ok { color: #4ade80; }
 .provider-body { padding: 8px 4px 4px 12px; display: grid; gap: 6px; }
 .provider-body details summary { cursor: pointer; font-size: 13px; opacity: 0.8; margin: 4px 0; }
+
+.media-panel { display: flex; flex-direction: column; }
+.media-panel .tabs { display: flex; gap: 2px; padding: 6px 6px 0; border-bottom: 1px solid var(--line, #2a2a30); }
+.media-panel .tabs button { flex: 1; background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 2px; font-size: 12px; opacity: 0.7; }
+.media-panel .tabs button.on { opacity: 1; border-bottom-color: var(--accent, #ff4d6d); }
+.tab-body { flex: 1; overflow: auto; padding: 8px 10px; min-height: 0; }
+.tab-body h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.65; margin: 10px 0 6px; }
+.preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.preset { min-height: 52px; display: flex; align-items: center; justify-content: center; background: #101014; border: 1px solid #2a2a30; border-radius: 8px; padding: 6px; overflow: hidden; }
+.preset:hover { border-color: var(--accent, #ff4d6d); }
+.template-list, .sound-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.template-list button { width: 100%; display: flex; gap: 10px; align-items: center; text-align: left; }
+.tpl-thumb { width: 22px; height: 38px; border-radius: 4px; background: linear-gradient(160deg, #3b2a6b, #c2416b); font-size: 8px; display: grid; place-items: center; flex: none; }
+.sound-list li { display: flex; gap: 8px; align-items: center; }
+.sound-list .name { flex: 1; font-size: 13px; }
+.play-mini { width: 26px; height: 26px; padding: 0; font-size: 10px; }
