@@ -10,7 +10,7 @@ import { buildScriptVideo } from '@engine/scriptToVideo'
 import { projectAudio16k, transcribe, type Quality } from '@engine/transcribe'
 
 interface Region { time: number; x: number; y: number; w: number; h: number; from: number[] }
-interface Job { kind?: 'export' | 'transcribe' | 'script'; script?: string; language?: 'bengali' | 'english'; quality?: Quality; cpu?: boolean; name: string; project: string; out: string; preset?: string; reframe?: ReframeMode; samples: { time: number; x: number; y: number }[]; regions?: Region[] }
+interface Job { kind?: 'export' | 'transcribe' | 'script' | 'ad'; script?: string; ad?: { template: string; product: string; context: string; price: string; oldPrice: string; images: string[]; logo: string; aspect?: 'landscape16x9' | 'portrait9x16' }; language?: 'bengali' | 'english'; quality?: Quality; cpu?: boolean; name: string; project: string; out: string; preset?: string; reframe?: ReframeMode; samples: { time: number; x: number; y: number }[]; regions?: Region[] }
 
 export async function runExportJobs(): Promise<void> {
   const spec = (await window.api.testJobs()) as { jobs: Job[] } | null
@@ -29,6 +29,26 @@ export async function runExportJobs(): Promise<void> {
         project = await buildScriptVideo({ script: job.script!, aspect: 'portrait9x16', captionStyle: 'boldPop', visuals: [], speak: async (text) => (await window.api.systemSpeak(text, voice.id, 1)).path })
         await window.api.writeText(job.project, (await import('@engine/model')).serializeProject(project))
         extra = { voice: voice.name, voices: voices.length, scenes: project.tracks[0].clips.length, cues: project.captions.length, projectSeconds: (await import('@engine/model')).projectDuration(project) }
+      } else if (job.kind === 'ad') {
+        // Make an ad: rule-based storyboard, the computer's own voice, bundled music and sound effects, a logo.
+        const a = job.ad!
+        const { buildAd, adTemplate, defaultBrandKit, ruleBasedStoryboard } = await import('@engine/ads')
+        const { adSources, pictureSizes } = await import('./adSources')
+        const model = await import('@engine/model')
+        const voices = await window.api.systemVoices()
+        const voice = voices.find((v) => /^en/i.test(v.languageCode)) ?? voices[0]
+        if (!voice) throw new Error('no system voices')
+        const images = a.images.map((path) => ({ id: model.uuid(), url: model.pathToFileURL(path), kind: 'image' as const, duration: 5 }))
+        const storyboard = ruleBasedStoryboard({ product: a.product, context: a.context, script: '', price: a.price, oldPrice: a.oldPrice, cta: '', bangla: false, tone: 'promotional', seconds: 20, imageCount: images.length })
+        const info = await window.api.info()
+        project = await buildAd({
+          storyboard, template: adTemplate(a.template), brand: { ...defaultBrandKit(), logoPath: a.logo, handle: '@test' }, aspect: a.aspect ?? 'portrait9x16',
+          images, sizes: await pictureSizes(images), speak: async (text) => (await window.api.systemSpeak(text, voice.id, 1)).path, useMusic: true, captions: true,
+          ...adSources(info.sharedPath)
+        })
+        await window.api.writeText(job.project, model.serializeProject(project))
+        const count = (name: string) => project!.tracks.find((tr: { name: string }) => tr.name === name)?.clips.length ?? 0
+        extra = { scenes: storyboard.scenes.length, voiceClips: count('Voice'), sfxClips: count('SFX'), musicClips: count('Music'), cues: project.captions.length, projectSeconds: model.projectDuration(project) }
       } else project = parseProject(await window.api.readText(job.project))
       if (job.kind === 'transcribe') {
         const audio = await projectAudio16k(project)

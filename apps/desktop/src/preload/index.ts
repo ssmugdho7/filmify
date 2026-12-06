@@ -1,5 +1,8 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { AIRequest, ProviderID, SystemVoice } from '../main/ai'
+import type { BrandKit } from '../main/brand'
+
+export type BrandKitFile = BrandKit & { logoPath?: string | null }
 
 export interface AISettings {
   configs: Partial<Record<ProviderID, { baseURL: string; models: Record<string, string> }>>
@@ -38,6 +41,10 @@ const api = {
   systemVoices: (): Promise<SystemVoice[]> => call('voice:systemList'),
   systemSpeak: (text: string, voice: string, rate: number): Promise<{ path: string }> => call('voice:systemSpeak', text, voice, rate),
   generatedPath: (ext: string): Promise<string> => call('media:generatedPath', ext),
+  brand: (): Promise<BrandKitFile> => call('brand:get'),
+  saveBrand: (kit: BrandKitFile): Promise<BrandKitFile> => call('brand:save', kit),
+  pickBrandLogo: (): Promise<BrandKitFile> => call('brand:pickLogo'),
+  removeBrandLogo: (): Promise<BrandKitFile> => call('brand:removeLogo'),
   testJobs: (): Promise<unknown> => ipcRenderer.invoke('test:jobs'),
   testDone: (report: unknown): Promise<void> => ipcRenderer.invoke('test:done', report)
 }

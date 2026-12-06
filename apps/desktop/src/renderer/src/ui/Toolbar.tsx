@@ -3,14 +3,17 @@ import { ASPECTS, SHAPES, canvasSize, type AspectPreset } from '@engine/model'
 import { CaptionDialog } from './CaptionDialog'
 import { ScriptDialog, VoiceDialog } from './AIDialogs'
 import { SettingsDialog } from './SettingsDialog'
+import { AdDialog } from './AdDialog'
+import { BrandDialog } from './BrandDialog'
+import { MusicVideoDialog } from './MusicVideoDialog'
 import { useEditor } from '../store'
-import { exportCurrentFrame, exportVideo, importMedia, openProject, saveProject } from '../actions'
+import { addCarousel, addLogoLayer, exportCurrentFrame, exportVideo, importMedia, openProject, saveProject } from '../actions'
 
 export function Toolbar() {
   const s = useEditor()
   const { t, project } = s
   const size = canvasSize(project)
-  const [dialog, setDialog] = useState<'caption' | 'voice' | 'script' | 'settings' | null>(null)
+  const [dialog, setDialog] = useState<'caption' | 'voice' | 'script' | 'settings' | 'ad' | 'brand' | 'music' | null>(null)
   const close = () => setDialog(null)
   return (
     <header className="toolbar">
@@ -36,8 +39,21 @@ export function Toolbar() {
           <option value="solid">{t('desk.solid')}</option>
           <option value="gradient">{t('desk.gradient')}</option>
         </select>
+        <select aria-label={t('tool.logo')} value="" data-testid="logo-menu" onChange={(e) => {
+          const v = e.target.value
+          if (v === 'kit') setDialog('brand'); else if (v) void addLogoLayer(v as 'brand' | 'watermark' | 'file')
+        }}>
+          <option value="">{t('tool.logo')}</option>
+          <option value="brand">{t('logo.add')}</option>
+          <option value="watermark">{t('logo.watermark')}</option>
+          <option value="file">{t('logo.pick')}</option>
+          <option value="kit">{t('brand.title')}…</option>
+        </select>
+        <button onClick={() => void addCarousel()}>{t('tool.carousel')}</button>
       </div>
       <div className="group ai">
+        <button className="accent" onClick={() => setDialog('ad')} data-testid="tool-ad">{t('tool.ad')}</button>
+        <button onClick={() => setDialog('music')}>{t('tool.music')}</button>
         <button onClick={() => setDialog('script')}>{t('tool.script')}</button>
         <button onClick={() => setDialog('voice')}>{t('tool.voice')}</button>
         <button onClick={() => setDialog('caption')}>{t('tool.caption')}</button>
@@ -64,6 +80,9 @@ export function Toolbar() {
       {dialog === 'voice' && <VoiceDialog onClose={close} />}
       {dialog === 'script' && <ScriptDialog onClose={close} />}
       {dialog === 'settings' && <SettingsDialog onClose={close} />}
+      {dialog === 'ad' && <AdDialog onClose={close} onBrand={() => setDialog('brand')} />}
+      {dialog === 'brand' && <BrandDialog onClose={close} />}
+      {dialog === 'music' && <MusicVideoDialog onClose={close} />}
     </header>
   )
 }

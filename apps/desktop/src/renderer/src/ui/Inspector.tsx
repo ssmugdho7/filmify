@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { Clip, RGBA, ShapeLayer, TextLayer, Transform } from '@engine/model'
+import type { CarouselLayer, Clip, LogoLayer, RGBA, ShapeLayer, TextLayer, Transform, VisualizerLayer } from '@engine/model'
 import { SHAPES, TEXT_ANIMATIONS, contentKind, contentValue } from '@engine/model'
 import { FAMILIES } from '@engine/fonts'
 import { findClip, useEditor } from '../store'
@@ -55,6 +55,12 @@ export function Inspector() {
   const setText = (patch: Partial<TextLayer>) => update((c) => ({ ...c, content: { text: { _0: { ...text!, ...patch } } } }))
   const shape = contentValue(clip.content, 'shape')
   const setShape = (patch: Partial<ShapeLayer>) => update((c) => ({ ...c, content: { shape: { _0: { ...shape!, ...patch } } } }))
+  const logo = contentValue(clip.content, 'logo')
+  const setLogo = (patch: Partial<LogoLayer>) => update((c) => ({ ...c, content: { logo: { _0: { ...logo!, ...patch } } } }))
+  const viz = contentValue(clip.content, 'visualizer')
+  const setViz = (patch: Partial<VisualizerLayer>) => update((c) => ({ ...c, content: { visualizer: { _0: { ...viz!, ...patch } } } }))
+  const carousel = contentValue(clip.content, 'carousel')
+  const setCarousel = (patch: Partial<CarouselLayer>) => update((c) => ({ ...c, content: { carousel: { _0: { ...carousel!, ...patch } } } }))
   const solid = contentValue(clip.content, 'solid')
   const gradient = contentValue(clip.content, 'gradient')
 
@@ -64,7 +70,6 @@ export function Inspector() {
         <h3>{t('desk.layerType')}</h3>
         <Row label={t('desk.start')}><Num value={clip.start} min={0} onChange={(v) => update((c) => ({ ...c, start: v }))} /></Row>
         <Row label={t('desk.duration')}><Num value={clip.duration} min={0.1} onChange={(v) => update((c) => ({ ...c, duration: v }))} /></Row>
-        {(kind === 'carousel' || kind === 'visualizer' || kind === 'logo') && <p className="hint">{t('desk.notYet')}</p>}
       </section>
 
       {text && (
@@ -117,6 +122,55 @@ export function Inspector() {
               <Num value={shape.strokeWidth} step={1} min={0} max={100} onChange={(v) => setShape({ strokeWidth: v, stroke: shape.stroke ?? { r: 1, g: 1, b: 1, a: 1 } })} />
             </span>
           </Row>
+        </section>
+      )}
+
+      {logo && (
+        <section>
+          <h3>{t('tool.logo')}</h3>
+          <Row label={t('logo.corner')}>
+            <select value={logo.corner} onChange={(e) => setLogo({ corner: e.target.value as LogoLayer['corner'] })} data-testid="logo-corner">
+              {(['topLeft', 'topRight', 'bottomLeft', 'bottomRight', 'center'] as const).map((c) => <option key={c} value={c}>{t(`corner.${c}`)}</option>)}
+            </select>
+          </Row>
+          <Row label={t('insp.size')}><Slider value={logo.size} min={0.04} max={0.6} onChange={(v) => setLogo({ size: v })} /></Row>
+          <Row label={t('logo.margin')}><Slider value={logo.margin} min={0} max={0.2} onChange={(v) => setLogo({ margin: v })} /></Row>
+          <Row label={t('insp.opacity')}><Slider value={logo.opacity} min={0.05} max={1} onChange={(v) => setLogo({ opacity: v })} /></Row>
+          {(['intro', 'outro'] as const).map((k) => (
+            <Row key={k} label={t(`logo.${k}`)}>
+              <select value={logo[k]} onChange={(e) => setLogo({ [k]: e.target.value as LogoLayer['intro'] })}>
+                {(['none', 'fade', 'pop', 'slide', 'spin'] as const).map((m) => <option key={m} value={m}>{t(`motion.${m}`)}</option>)}
+              </select>
+            </Row>
+          ))}
+        </section>
+      )}
+      {viz && (
+        <section>
+          <h3>{t('clip.visualizer')}</h3>
+          <Row label={t('common.style')}>
+            <select value={viz.style} onChange={(e) => setViz({ style: e.target.value as VisualizerLayer['style'] })}>
+              {(['bars', 'wave', 'circle'] as const).map((v) => <option key={v} value={v}>{t(`viz.${v}`)}</option>)}
+            </select>
+          </Row>
+          <Row label={t('insp.color')}><Color value={viz.color} onChange={(c) => setViz({ color: c })} /></Row>
+          <Row label={t('music.pickAudio')}>
+            <select value={viz.audioID} onChange={(e) => setViz({ audioID: e.target.value })}>
+              {s.project.media.filter((m) => m.kind !== 'image').map((m) => <option key={m.id} value={m.id}>{decodeURIComponent(m.url.split('/').pop() ?? '')}</option>)}
+            </select>
+          </Row>
+        </section>
+      )}
+      {carousel && (
+        <section>
+          <h3>{t('tool.carousel')}</h3>
+          <Row label={t('desk.layout')}>
+            <select value={carousel.layout} onChange={(e) => setCarousel({ layout: e.target.value as CarouselLayer['layout'] })}>
+              <option value="ring">{t('desk.ring')}</option><option value="coverFlow">{t('desk.coverFlow')}</option>
+            </select>
+          </Row>
+          <Row label={t('desk.turnSeconds')}><Num value={carousel.secondsPerTurn} min={1} max={60} step={1} onChange={(v) => setCarousel({ secondsPerTurn: v })} /></Row>
+          <p className="hint">{carousel.imageIDs.length} 🖼</p>
         </section>
       )}
 

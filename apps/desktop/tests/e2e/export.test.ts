@@ -29,7 +29,7 @@ function png(path: string, w: number, h: number, [r, g, b]: number[]) {
   writeFileSync(path, Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(Buffer.concat(Array(h).fill(row)))), chunk('IEND', Buffer.alloc(0))]))
 }
 
-interface Result { voice?: string; scenes?: number; cues?: number; projectSeconds?: number; regions: { changed: number }[]; name: string; ok: boolean; error?: string; codec: string; audioCodec: string | null; width: number; height: number; duration: number; hasAudio: boolean; ms: number; pixels: { time: number; x: number; y: number; rgba: number[] }[] }
+interface Result { voiceClips?: number; sfxClips?: number; musicClips?: number; voice?: string; scenes?: number; cues?: number; projectSeconds?: number; regions: { changed: number }[]; name: string; ok: boolean; error?: string; codec: string; audioCodec: string | null; width: number; height: number; duration: number; hasAudio: boolean; ms: number; pixels: { time: number; x: number; y: number; rgba: number[] }[] }
 let results: Record<string, Result> = {}
 
 const near = (px: number[], rgb: number[], tol = 40) => rgb.every((v, i) => Math.abs(px[i] - v) <= tol)
@@ -95,6 +95,13 @@ beforeAll(async () => {
         samples: [{ time: 1, x: 960, y: 540 }, { time: 1, x: 100, y: 540 }] },
       // Script to Video with the computer's own voice (say / SAPI), exported.
       { kind: 'script', name: 'script', script: 'Make your first video today.\n\nIt only takes a minute.', project: join(dir, 'script.json'), out: join(dir, 'script.mp4'), samples: [] },
+      // Make an ad from a product brief: storyboard, voice, music, sound effects, logo, product photo.
+      { kind: 'ad', name: 'ad', project: join(dir, 'ad.json'), out: join(dir, 'ad.mp4'),
+        ad: { template: 'product-ad', product: 'Aroma Mug', context: 'Keeps tea hot for six hours, leak-proof lid', price: '$19', oldPrice: '$25', images: [join(dir, 'green.png')], logo: join(dir, 'red.png') },
+        samples: [{ time: 1.5, x: 113, y: 113 }, { time: 1.5, x: 540, y: 806 }] },
+      { kind: 'ad', name: 'ad-landscape', project: join(dir, 'ad2.json'), out: join(dir, 'ad2.mp4'),
+        ad: { template: 'event', product: 'Dhaka Startup Summit', context: 'Forty speakers, investor hour, free workshops', price: '', oldPrice: '', images: [], logo: join(dir, 'red.png'), aspect: 'landscape16x9' },
+        samples: [] },
       { name: 'wipe', project: join(dir, 'wipe.json'), out: join(dir, 'wipe.mp4'), samples: [{ time: 0.3, x: 250, y: 540 }, { time: 0.3, x: 850, y: 540 }, { time: 1.5, x: 850, y: 540 }] },
       { name: 'effects', project: join(dir, 'effects.json'), out: join(dir, 'effects.mp4'),
         samples: [{ time: 1, x: 1920 - 43 - 81, y: 43 + 81 }, { time: 1, x: 960, y: 540 }],
@@ -126,6 +133,28 @@ describe('MP4 export', () => {
     expect(near(r.pixels[0].rgba, [230, 30, 40])).toBe(true) // logo in the top-right corner
     expect(r.pixels[1].rgba.slice(0, 3).reduce((a, b) => a + b)).toBeGreaterThan(90) // a carousel card in the middle
     expect(r.regions[0].changed).toBeGreaterThan(0.02) // visualizer bars near the bottom
+  })
+
+  it('makes an ad from a product brief', () => {
+    const r = results.ad
+    expect(r?.error).toBeUndefined()
+    expect(r.scenes).toBe(4) // hook, feature, price, call to action
+    expect(r.voiceClips).toBe(4)
+    expect(r.sfxClips).toBe(3)
+    expect(r.musicClips).toBe(1)
+    expect(r.cues).toBeGreaterThan(0)
+    expect(r.hasAudio).toBe(true)
+    expect([r.width, r.height]).toEqual([1080, 1920])
+    expect(Math.abs(r.duration - r.projectSeconds!)).toBeLessThan(0.2)
+    expect(near(r.pixels[0].rgba, [230, 30, 40]), `logo ${r.pixels[0].rgba}`).toBe(true) // brand logo, top-left in 9:16
+    expect(near(r.pixels[1].rgba, [30, 200, 60]), `product ${r.pixels[1].rgba}`).toBe(true) // product photo above the text
+  })
+
+  it('makes a 16:9 text-only ad in another template', () => {
+    const r = results['ad-landscape']
+    expect(r?.error).toBeUndefined()
+    expect([r.width, r.height]).toEqual([1920, 1080])
+    expect(r.hasAudio).toBe(true)
   })
 
   it('draws entry transitions (a wipe reveals from the left)', () => {

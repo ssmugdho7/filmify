@@ -22,7 +22,7 @@ input[type=color] { width: 36px; height: 24px; padding: 0; border: 1px solid var
 html[data-platform=darwin] .toolbar { padding-left: 84px; }
 .toolbar > * { -webkit-app-region: no-drag; }
 .toolbar .brand { font-weight: 700; color: var(--accent); white-space: nowrap; -webkit-app-region: drag; }
-.toolbar .group { display: flex; gap: 6px; align-items: center; }
+.toolbar > .group { display: flex; gap: 6px; align-items: center; }
 .toolbar .spacer { flex: 1; -webkit-app-region: drag; align-self: stretch; }
 label.inline { display: flex; align-items: center; gap: 6px; color: var(--muted); }
 
@@ -147,3 +147,30 @@ fieldset.group legend { font-size: 12px; opacity: 0.8; padding: 0 4px; }
 .sound-list li { display: flex; gap: 8px; align-items: center; }
 .sound-list .name { flex: 1; font-size: 13px; }
 .play-mini { width: 26px; height: 26px; padding: 0; font-size: 10px; }
+
+/* Make an ad, Brand Kit */
+.ad-dialog { display: grid; gap: 10px; max-height: 78vh; overflow-y: auto; padding-right: 4px; }
+.ad-dialog .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); }
+.ad-dialog .tabs button { flex: 1; background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 2px; font-size: 12px; opacity: 0.7; }
+.ad-dialog .tabs button.on { opacity: 1; border-bottom-color: var(--accent); }
+.tpl-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tpl-grid button { padding: 10px 6px; font-size: 12px; }
+.tpl-grid button.on { outline: 2px solid var(--accent); }
+.ad-dialog .pair { flex-wrap: wrap; }
+.ad-dialog .pair input[type=text] { flex: 1; min-width: 90px; }
+.ad-dialog .spacer { flex: 1; }
+.ad-pictures { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; align-items: center; }
+.ad-pictures label { display: flex; gap: 4px; align-items: center; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ol.scenes { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+ol.scenes li { display: flex; gap: 6px; align-items: center; }
+ol.scenes .kind { font-size: 11px; opacity: 0.7; width: 84px; flex: none; }
+ol.scenes input { flex: 1; min-width: 0; }
+ol.scenes input.short { flex: 0 0 90px; }
+ol.scenes input.voice { flex: 1.4; opacity: 0.85; }
+label.inline { display: inline-flex; gap: 4px; align-items: center; font-size: 12px; }
+.brand-logo { display: flex; gap: 10px; align-items: center; }
+.brand-logo img, .brand-logo .empty { width: 56px; height: 56px; object-fit: contain; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); }
+.swatches { display: flex; gap: 8px; }
+.swatches label { display: grid; justify-items: center; gap: 2px; font-size: 10px; opacity: 0.85; }
+.swatches input[type=color] { width: 36px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; }
+.toolbar button.accent { background: var(--accent); color: #fff; border-color: transparent; }

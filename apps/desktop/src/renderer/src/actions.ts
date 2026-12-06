@@ -89,3 +89,27 @@ export async function exportCurrentFrame(): Promise<void> {
     window.api.showInFolder(path)
   } catch (e) { s().setError(String(e)) }
 }
+
+/** Logo menu: the Brand Kit logo (or a watermark), or a picture from a file, for the whole video. */
+export async function addLogoLayer(source: 'brand' | 'watermark' | 'file'): Promise<void> {
+  let path: string | null | undefined
+  if (source === 'file') {
+    path = (await window.api.openMedia()).find((x) => /\.(png|jpe?g|webp|gif|svg)$/i.test(x))
+    if (!path) return
+  } else {
+    path = (await window.api.brand()).logoPath
+    if (!path) { s().setError(s().t('brand.noLogo')); return }
+  }
+  const { addLogo } = await import('@engine/layers')
+  let id = ''
+  s().edit((p) => { id = addLogo(p, path!, source === 'watermark').id })
+  useEditor.setState({ selectedId: id })
+}
+
+/** A 3D carousel of every photo in the project, at the playhead. */
+export async function addCarousel(): Promise<void> {
+  const { carouselClip } = await import('@engine/layers')
+  const clip = carouselClip(s().project, s().playhead)
+  if (!clip) { s().setError(s().t('desk.needPhotos')); return }
+  s().addLayer(clip)
+}

@@ -233,6 +233,9 @@ export const clipLabel = (p: Project, c: Clip, t: (k: string) => string): string
     case 'shape': return t(`shape.${contentValue(c.content, 'shape')!.kind}`)
     case 'solid': return t('desk.solid')
     case 'gradient': return t('desk.gradient')
+    case 'logo': return t('tool.logo')
+    case 'carousel': return t('tool.carousel')
+    case 'visualizer': return t('clip.visualizer')
     default: return contentKind(c.content)
   }
 }

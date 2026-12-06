@@ -4,6 +4,7 @@ import { extname, join, resolve } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { registerAI } from './ai'
+import { registerBrand } from './brand'
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true, bypassCSP: true } }
@@ -101,6 +102,7 @@ let nextHandle = 1
 
 function registerIPC(): void {
   registerAI()
+  registerBrand()
   ipcMain.handle('app:info', () => ({
     platform: process.platform, version: app.getVersion(), sharedURL: 'media://shared', sharedPath: sharedDir, testJobs: testJobs ? true : false,
     downloads: app.getPath('downloads'), locale: app.getLocale()
