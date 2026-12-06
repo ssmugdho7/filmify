@@ -3,6 +3,7 @@
 import { resolve } from 'node:path'
 import { writeFileSync } from 'node:fs'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { decodePNG } from './png'
 import { _electron as electron, type ElectronApplication, type Page } from 'playwright-core'
 
 let app: ElectronApplication
@@ -32,14 +33,20 @@ afterEach(async (ctx) => {
 
 afterAll(async () => { await app?.close() })
 
-/** Average brightness of the preview's centre area. */
-const previewHasContent = () => page.evaluate(() => {
-  const c = document.querySelector<HTMLCanvasElement>('[data-testid=preview-canvas]')!
-  const d = c.getContext('2d')!.getImageData(c.width * 0.25, c.height * 0.4, c.width * 0.5, c.height * 0.2).data
-  let lit = 0
-  for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 200) lit++
-  return lit / (d.length / 4)
-})
+/**
+ * Share of bright pixels in the centre of the preview, read from a screenshot of what is on screen (reading the
+ * canvas back with getImageData returns black on some GPU-less CI Macs even though it displays fine).
+ */
+const previewHasContent = async () => {
+  const shot = decodePNG(await page.locator('[data-testid=preview-canvas]').screenshot())
+  const { width: w, height: h, channels: ch, data } = shot
+  let lit = 0, n = 0
+  for (let y = Math.floor(h * 0.4); y < h * 0.6; y++) for (let x = Math.floor(w * 0.25); x < w * 0.75; x++, n++) {
+    const i = (y * w + x) * ch
+    if (data[i] + data[i + 1] + data[i + 2] > 200) lit++
+  }
+  return lit / n
+}
 
 describe('app smoke test', () => {
   it('opens with an empty project', async () => {

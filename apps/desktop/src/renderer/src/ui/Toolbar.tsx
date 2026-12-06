@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { ASPECTS, SHAPES, canvasSize, type AspectPreset } from '@engine/model'
+import { CaptionDialog } from './CaptionDialog'
 import { useEditor } from '../store'
 import { exportCurrentFrame, exportVideo, importMedia, openProject, saveProject } from '../actions'
 
@@ -6,6 +8,7 @@ export function Toolbar() {
   const s = useEditor()
   const { t, project } = s
   const size = canvasSize(project)
+  const [captioning, setCaptioning] = useState(false)
   return (
     <header className="toolbar">
       <div className="brand">{t('app.name')}</div>
@@ -21,6 +24,7 @@ export function Toolbar() {
       <div className="group">
         <button onClick={() => importMedia()}>{t('desk.import')}</button>
         <button onClick={() => s.addText()}>{t('tool.text')}</button>
+        <button onClick={() => setCaptioning(true)}>{t('tool.caption')}</button>
         <select aria-label={t('tool.shapes')} value="" onChange={(e) => { if (e.target.value) s.addShape(e.target.value as never) }}>
           <option value="">{t('tool.shapes')}</option>
           {SHAPES.map((k) => <option key={k} value={k}>{t(`shape.${k}`)}</option>)}
@@ -48,6 +52,7 @@ export function Toolbar() {
         <button onClick={() => exportCurrentFrame()} title="Shift Ctrl/⌘ E">{t('tool.frame')}</button>
         <button className="primary" onClick={() => exportVideo()} title="Ctrl/⌘ E">{t('tool.export')}</button>
       </div>
+      {captioning && <CaptionDialog onClose={() => setCaptioning(false)} />}
     </header>
   )
 }

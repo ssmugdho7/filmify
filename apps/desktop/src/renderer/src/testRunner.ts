@@ -6,9 +6,10 @@ import { exportMP4 } from '@engine/exporter'
 import { mediaURL } from '@engine/media'
 import { fileWritable } from './actions'
 import { PLATFORMS, type ReframeMode } from '@engine/presets'
+import { projectAudio16k, transcribe, type Quality } from '@engine/transcribe'
 
 interface Region { time: number; x: number; y: number; w: number; h: number; from: number[] }
-interface Job { name: string; project: string; out: string; preset?: string; reframe?: ReframeMode; samples: { time: number; x: number; y: number }[]; regions?: Region[] }
+interface Job { kind?: 'export' | 'transcribe'; language?: 'bengali' | 'english'; quality?: Quality; cpu?: boolean; name: string; project: string; out: string; preset?: string; reframe?: ReframeMode; samples: { time: number; x: number; y: number }[]; regions?: Region[] }
 
 export async function runExportJobs(): Promise<void> {
   const spec = (await window.api.testJobs()) as { jobs: Job[] } | null
@@ -18,6 +19,13 @@ export async function runExportJobs(): Promise<void> {
     const started = performance.now()
     try {
       const project = parseProject(await window.api.readText(job.project))
+      if (job.kind === 'transcribe') {
+        const audio = await projectAudio16k(project)
+        let device = ''
+        const words = await transcribe(audio!, job.language ?? null, job.quality ?? 'fast', (p) => { if (p.type === 'status') device = p.device }, job.cpu)
+        results.push({ name: job.name, ok: true, device, words, ms: Math.round(performance.now() - started) })
+        continue
+      }
       const file = await fileWritable(job.out)
       const r = await exportMP4(project, { writable: file.writable, preset: PLATFORMS.find((p) => p.id === job.preset), reframe: job.reframe })
       await file.close()

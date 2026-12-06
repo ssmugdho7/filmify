@@ -1,7 +1,8 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, shell } from 'electron'
-import { createReadStream, existsSync, promises as fs } from 'node:fs'
+import { createReadStream, createWriteStream, existsSync, promises as fs } from 'node:fs'
 import { extname, join, resolve } from 'node:path'
 import { Readable } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true, bypassCSP: true } }
@@ -16,6 +17,42 @@ const MIME: Record<string, string> = {
 
 /** shared/ (templates, fonts, sounds): next to the app when packaged, the repo's folder in development. */
 const sharedDir = app.isPackaged ? join(process.resourcesPath, 'shared') : resolve(__dirname, '../../../../shared')
+
+/** AI models (speech recognition) downloaded on first use. */
+const modelsDir = () => join(app.getPath('userData'), 'models')
+
+/**
+ * media://hf/<org>/<model>/resolve/<rev>/<file>: a model file from Hugging Face, downloaded once into the app's data
+ * folder and served from disk after that. Only public model repos of known organisations are allowed.
+ */
+async function serveModelFile(rel: string, request: Request): Promise<Response> {
+  if (!/^(onnx-community|Xenova)\/[\w.-]+\/resolve\/[\w.-]+\/[\w./-]+$/.test(rel) || rel.includes('..')) return new Response('forbidden', { status: 403 })
+  const local = join(modelsDir(), 'hf', ...rel.split('/'))
+  if (existsSync(local)) return serveFile(local, request)
+  const range = request.headers.get('range')
+  if (range) return net.fetch(`https://huggingface.co/${rel}`, { headers: { Range: range } }) // a size probe: pass through
+  const res = await net.fetch(`https://huggingface.co/${rel}`)
+  if (!res.ok || !res.body) return new Response(null, { status: res.status })
+  await fs.mkdir(join(local, '..'), { recursive: true })
+  const part = `${local}.${process.pid}-${Math.random().toString(36).slice(2)}.part`
+  const [toApp, toDisk] = res.body.tee()
+  pipeline(Readable.fromWeb(toDisk as never), createWriteStream(part))
+    .then(() => fs.rename(part, local))
+    .catch(() => fs.rm(part, { force: true }))
+  const headers = new Headers({ 'Content-Type': res.headers.get('content-type') ?? 'application/octet-stream' })
+  const len = res.headers.get('content-length')
+  if (len) headers.set('Content-Length', len)
+  return new Response(toApp, { headers })
+}
+
+async function folderSize(dir: string): Promise<number> {
+  let total = 0
+  for (const e of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+    const p = join(dir, e.name)
+    total += e.isDirectory() ? await folderSize(p) : (await fs.stat(p)).size
+  }
+  return total
+}
 
 /** Export test mode: the e2e tests pass a jobs file; the window stays hidden and quits when done. */
 const testJobs = process.env.CHALCHITRA_EXPORT_JOBS
@@ -51,6 +88,7 @@ function registerMediaProtocol(): void {
       return serveFile(path, request)
     }
     if (url.hostname === 'local') return serveFile(rest, request)
+    if (url.hostname === 'hf') return serveModelFile(rest, request)
     return net.fetch('about:blank')
   })
 }
@@ -113,6 +151,9 @@ function registerIPC(): void {
     await openFiles.get(id)?.close()
     openFiles.delete(id)
   })
+
+  ipcMain.handle('models:info', async () => ({ path: join(modelsDir(), 'hf'), bytes: await folderSize(join(modelsDir(), 'hf')) }))
+  ipcMain.handle('models:delete', async () => { await fs.rm(join(modelsDir(), 'hf'), { recursive: true, force: true }) })
 
   ipcMain.handle('shell:show', (_e, path: string) => shell.showItemInFolder(path))
   ipcMain.handle('shell:open', (_e, path: string) => shell.openPath(path))

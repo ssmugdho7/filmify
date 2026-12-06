@@ -116,3 +116,5 @@ button.mini { padding: 0 4px; border: none; background: none; }
 .jobs .ok { color: var(--ok); }
 .jobs .path { color: var(--muted); word-break: break-all; font-size: 11px; margin: 2px 0 4px; }
 .jobs progress { width: 100%; accent-color: var(--accent); }
+
+button.link { background: none; border: none; padding: 0; color: var(--accent, #ff4d6d); text-decoration: underline; cursor: pointer; font: inherit; }

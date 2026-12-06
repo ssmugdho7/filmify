@@ -29,6 +29,7 @@ own code (`SoundEffects.swift`, `MusicBed.swift`). No third-party samples are us
 |---|---|---|
 | WhisperKit (argmaxinc/WhisperKit) and its dependencies (swift-transformers, swift-argument-parser) | MIT / Apache-2.0 | On-device captions in the macOS app |
 | OpenAI Whisper model weights (downloaded on first use, not bundled) | MIT | Speech-to-text |
+| Whisper small / large-v3-turbo in ONNX form (onnx-community/whisper-small_timestamped, onnx-community/whisper-large-v3-turbo_timestamped; desktop app, downloaded on first use from Hugging Face, not bundled) | MIT (OpenAI's Whisper weights) | Speech-to-text in the desktop app |
 
 ### Desktop app (`apps/desktop`, macOS + Windows)
 
@@ -38,6 +39,8 @@ own code (`SoundEffects.swift`, `MusicBed.swift`). No third-party samples are us
 | React, React DOM | MIT | User interface |
 | Zustand | MIT | Editor state |
 | Mediabunny | MPL-2.0 (used unmodified) | MP4 writing and reading, WebCodecs decoding |
+| Transformers.js (@huggingface/transformers), @huggingface/tokenizers | Apache-2.0 | Auto captions (Whisper speech recognition), bundled into the app's caption worker |
+| ONNX Runtime Web (onnxruntime-web, onnxruntime-common), @huggingface/jinja | MIT | Runs the speech model on the GPU (WebGPU) or CPU (WebAssembly) |
 | Development only (not shipped): electron-vite, Vite, TypeScript, Vitest, electron-builder, Playwright (playwright-core) | MIT / Apache-2.0 | Build and tests |
 
 Video is encoded with the operating system's H.264 encoder (VideoToolbox on macOS, Media Foundation on Windows) through

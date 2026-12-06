@@ -34,6 +34,17 @@ const local: Record<string, { en: string; bn: string }> = {
   'desk.notYet': { en: 'This layer is shown in the next update of the desktop app.', bn: 'এই লেয়ারটি ডেস্কটপ অ্যাপের পরের আপডেটে দেখা যাবে।' },
   'desk.project': { en: 'Project', bn: 'প্রজেক্ট' },
   'desk.projectSize': { en: 'Project size', bn: 'প্রজেক্টের মাপ' },
+  'desk.captionHelp': { en: 'Turns the speech in your video into timed captions, on this computer. The speech model downloads once (about 250–600 MB), then works offline.', bn: 'ভিডিওর কথা থেকে সময় মিলিয়ে ক্যাপশন বানায়, আপনার কম্পিউটারেই। কথা চেনার মডেল একবার ডাউনলোড হয় (প্রায় ২৫০–৬০০ MB), তারপর ইন্টারনেট ছাড়াই চলে।' },
+  'desk.quality': { en: 'Quality', bn: 'মান' },
+  'desk.qualityBest': { en: 'Best (Whisper large-v3 turbo, ~565 MB)', bn: 'সেরা (Whisper large-v3 turbo, ~৫৬৫ MB)' },
+  'desk.qualityFast': { en: 'Fast (Whisper small, ~250–320 MB)', bn: 'দ্রুত (Whisper small, ~২৫০–৩২০ MB)' },
+  'desk.downloadingModel': { en: 'Downloading the speech model…', bn: 'কথা চেনার মডেল ডাউনলোড হচ্ছে…' },
+  'desk.listening': { en: 'Listening and writing captions…', bn: 'শুনে ক্যাপশন লেখা হচ্ছে…' },
+  'desk.noAudio': { en: 'This project has no sound to caption. Add a video with speech or a voice-over first.', bn: 'এই প্রজেক্টে কোনো শব্দ নেই। আগে কথা আছে এমন ভিডিও বা ভয়েস-ওভার যোগ করুন।' },
+  'desk.noSpeech': { en: 'No speech was found.', bn: 'কোনো কথা পাওয়া যায়নি।' },
+  'desk.replacesCaptions': { en: 'This replaces the captions you have now (you can undo).', bn: 'এটি এখনকার ক্যাপশন বদলে দেবে (আগের অবস্থায় ফেরানো যাবে)।' },
+  'desk.modelsOnDisk': { en: 'Speech models on this computer: %@.', bn: 'এই কম্পিউটারে কথা চেনার মডেল: %@।' },
+  'desk.deleteModels': { en: 'Delete', bn: 'মুছুন' },
   'desk.fps': { en: 'Frame rate', bn: 'ফ্রেম রেট' }
 }
 
