@@ -1,5 +1,7 @@
 # Chalchitra Studio (চলচ্চিত্র স্টুডিও)
 
+[![CI](https://github.com/ssmugdho7/filmify/actions/workflows/ci.yml/badge.svg)](https://github.com/ssmugdho7/filmify/actions/workflows/ci.yml)
+
 A native macOS video maker for YouTube, Facebook Reels, tutorials and ads. Bangla and English UI.
 
 | Feature | Where it lives |

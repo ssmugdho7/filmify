@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac-native:
+    name: macOS app (Swift)
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift version
+        run: swift --version
+      - name: Test (Whisper model download tests are skipped)
+        run: ./scripts/test.sh
+      - name: Build .app
+        run: ./scripts/build-app.sh release
+      - name: Upload app
+        uses: actions/upload-artifact@v4
+        with:
+          name: Chalchitra-mac-native
+          path: build/Chalchitra.app
+          if-no-files-found: warn
+
+  desktop:
+    name: Desktop app (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - id: present
+        name: Is the cross-platform app here yet?
+        working-directory: .
+        shell: bash
+        run: |
+          if [ -f apps/desktop/package.json ]; then echo "yes=true" >> "$GITHUB_OUTPUT"; else echo "yes=false" >> "$GITHUB_OUTPUT"; echo "apps/desktop not created yet; skipping."; fi
+      - if: steps.present.outputs.yes == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - if: steps.present.outputs.yes == 'true'
+        run: npm ci
+      - if: steps.present.outputs.yes == 'true'
+        name: Lint and typecheck
+        run: npm run typecheck
+      - if: steps.present.outputs.yes == 'true'
+        name: Unit and export tests
+        run: npm test
+      - if: steps.present.outputs.yes == 'true'
+        name: Build installer (unsigned)
+        run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - if: steps.present.outputs.yes == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Chalchitra-${{ runner.os }}
+          path: |
+            apps/desktop/release/*.dmg
+            apps/desktop/release/*.exe
+          if-no-files-found: warn
