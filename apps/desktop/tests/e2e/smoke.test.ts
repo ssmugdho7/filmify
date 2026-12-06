@@ -4,7 +4,8 @@ import { resolve } from 'node:path'
 import { writeFileSync } from 'node:fs'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { decodePNG } from './png'
-import { _electron as electron, type ElectronApplication, type Page } from 'playwright-core'
+import type { ElectronApplication, Page } from 'playwright-core'
+import { launch } from './helpers'
 
 let app: ElectronApplication
 let page: Page
@@ -12,10 +13,10 @@ const consoleLines: string[] = []
 const appDir = resolve(__dirname, '../..')
 
 beforeAll(async () => {
-  app = await electron.launch({ args: ['.'], cwd: resolve(__dirname, '../..') })
-  page = await app.firstWindow()
+  ;({ app, page } = await launch())
   page.on('console', (m) => consoleLines.push(`${m.type()}: ${m.text()}`))
   page.on('pageerror', (e) => consoleLines.push(`pageerror: ${e}`))
+  await page.click('[data-testid=nav-editor]')
   await page.waitForSelector('[data-testid=preview-canvas]')
 })
 
@@ -58,9 +59,10 @@ describe('app smoke test', () => {
   })
 
   it('adds and edits a text layer, then undoes', async () => {
-    await page.getByRole('button', { name: /^(Text|টেক্সট)$/ }).click()
+    await page.click('[data-testid=tool-text]')
+    await page.click('[data-testid=add-text]')
     await expect.poll(() => page.locator('[data-testid=clip]').count()).toBe(1)
-    await page.locator('[data-testid=text-input]').fill('Smoke test নমস্কার')
+    await page.locator('[data-testid=clipbar-text]').fill('Smoke test নমস্কার')
     await expect.poll(() => page.locator('[data-testid=clip]').first().textContent()).toContain('নমস্কার')
     // New text fades in over 0.6 s, so look one second in.
     await page.locator('[data-testid=preview-canvas]').click()
@@ -74,18 +76,19 @@ describe('app smoke test', () => {
   })
 
   it('switches the interface to Bangla and back', async () => {
-    const before = await page.locator('.toolbar').textContent()
+    const before = await page.locator('.nav').textContent()
     await page.locator('button.lang').click()
-    const after = await page.locator('.toolbar').textContent()
+    const after = await page.locator('.nav').textContent()
     expect(before).not.toBe(after)
     expect(/[ঀ-৿]/.test(after ?? '')).toBe(true)
     await page.locator('button.lang').click()
   })
 
-  it('adds a shape and plays without errors', async () => {
+  it('adds a sticker and plays without errors', async () => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(String(e)))
-    await page.locator('.toolbar select').first().selectOption('star')
+    await page.click('[data-testid=tool-stickers]')
+    await page.click('[data-testid="emoji-🔥"]')
     await expect.poll(() => page.locator('[data-testid=clip]').count()).toBe(1)
     await page.locator('[data-testid=preview-canvas]').click()
     await page.keyboard.press('Space')

@@ -4,6 +4,35 @@ The cross-platform version of Chalchitra Studio: Electron + React + TypeScript. 
 files as the native macOS app (`../../Chalchitra`) and uses the same templates, styles, fonts, sounds and strings from
 [`../../shared`](../../shared/README.md). Plan and milestones: [`docs/CROSS_PLATFORM_PLAN.md`](../../docs/CROSS_PLATFORM_PLAN.md).
 
+## What's inside
+
+Open the app and **Home** asks what you want to make: Ad, Reel/Short, YouTube, Tutorial, Music video, Captions, Edit a
+video or Voice-over. You can also type a wish ("a tiktok for my shop", "বিজ্ঞাপন বানাতে চাই"). Each choice shows 3–5 steps
+and tips, and **Start** opens the right page set up for it. The left bar has every page: Ad Maker, Editor, Record,
+Captions, Voice, Music Video, Brand Kit, Learn and Settings.
+
+The **Editor** keeps the everyday tools in one row:
+
+- Split, Delete (closes the gap), Speed, Zoom (presets or zoom to a spot), Text, Hook ideas
+- Stickers & GIFs, Transitions (with "Apply to all"), Motion graphics
+- Audio, Voice (record at the playhead, clean up, effects, text to speech), Captions
+- Filters, Canvas, Background, Undo/Redo
+
+Selecting a clip shows its own tools. The first visit runs a short guided tour on a sample project. Replay it, or any
+single feature, from **?** or **Learn**. Shortcuts: S split, Delete, Space play, Ctrl/⌘ + scroll zooms the timeline,
+? shows them all.
+
+| Home | Editor | Ad Maker |
+|---|---|---|
+| ![Home](../../docs/screenshots/en-02-home-howto.png) | ![Editor](../../docs/screenshots/en-05-zoom.png) | ![Ad Maker](../../docs/screenshots/en-13-ad-templates.png) |
+| ![হোম](../../docs/screenshots/bn-01-home.png) | ![ট্যুর](../../docs/screenshots/bn-03-tour-preview.png) | ![শিখুন](../../docs/screenshots/bn-20-learn.png) |
+
+Every page in both languages: [`docs/screenshots`](../../docs/screenshots/). Usability review with click counts:
+[`docs/UX_REVIEW.md`](../../docs/UX_REVIEW.md). Refresh the screenshots with `npm run build && node scripts/screenshots.cjs`.
+
+The tour steps live in [`shared/tours/tours.json`](../../shared/tours/tours.json) (English + Bangla), so the text
+can be changed without touching code.
+
 ## Run it
 
 Requirements: Node 22+.
@@ -21,7 +50,7 @@ If your npm blocks install scripts and Electron didn't download, run `node node_
 ```bash
 npm run typecheck
 npm test             # unit tests: project files, timing, speed ramps, ducking, fonts, text wrapping
-npm run test:export  # builds, exports real 9:16 and 16:9 MP4s and checks them, then clicks through the UI
+npm run test:export  # builds, exports real MP4s and checks them, then clicks through the everyday tasks and the tour
 ```
 
 `test:export` writes `export-report.json` (encoder used, time taken). With `ffprobe` installed it also checks the

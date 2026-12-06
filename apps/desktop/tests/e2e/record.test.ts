@@ -2,18 +2,17 @@
 // recording lands on the timeline with its cursor path, a click and cursor effects switched on.
 import { mkdtempSync, readdirSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { _electron as electron, type ElectronApplication, type Page } from 'playwright-core'
+import type { ElectronApplication, Page } from 'playwright-core'
+import { launch } from './helpers'
 
 const dir = mkdtempSync(join(tmpdir(), 'chalchitra-record-'))
 let app: ElectronApplication
 let page: Page
 
 beforeAll(async () => {
-  app = await electron.launch({ args: ['.'], cwd: resolve(__dirname, '../..'), env: { ...process.env, CHALCHITRA_FAKE_CAPTURE: '1', CHALCHITRA_RECORD_DIR: dir } })
-  page = await app.firstWindow()
-  await page.setViewportSize({ width: 1440, height: 900 })
+  ;({ app, page } = await launch({ CHALCHITRA_RECORD_DIR: dir }))
 })
 afterAll(async () => { await app?.close() })
 
@@ -27,6 +26,7 @@ describe('screen recording', () => {
     await page.click('[data-testid=record-stop]')
     await page.waitForSelector('[data-testid=record-stop]', { state: 'detached', timeout: 30_000 })
     await expect.poll(() => page.locator('[data-testid=clip]').count()).toBe(1)
+    await page.waitForSelector('[data-testid=editor]')
 
     const files = readdirSync(dir)
     expect(files).toHaveLength(1)
