@@ -1,11 +1,12 @@
 // Draws one frame of a project with Canvas 2D. Shared by the preview, MP4 export and PNG/JPG frame export, so what
 // you see is what you export. Mirrors the macOS app's FrameRenderer: same positions, sizes and text animations.
 import { applyChromaKey } from './chroma'
+import { applyCursorFX } from './cursorfx'
 import { drawWithTransition } from './transitions'
 import { bandsAt, drawCarousel, drawLogo, drawVisualizer, type AudioLevels } from './effects'
 import type { Clip, ColorAdjust, GradientLayer, MediaItem, Project, ShapeLayer, TextAnimation, TextLayer, Transform } from './model'
 import { canvasSize, contentKind, contentValue, transitionLength } from './model'
-import { ease, stackedClips, transformAt } from './timing'
+import { ease, sourceTime, stackedClips, transformAt } from './timing'
 import { cssFont } from './fonts'
 import { activeCue, captionStyle, drawCaption } from './captions'
 
@@ -99,6 +100,8 @@ export class FrameRenderer {
         const item = this.media.get(contentValue(clip.content, 'media')!)
         if (!item) return
         img = item.kind === 'video' ? sources.videoFrame(clip) : item.kind === 'image' ? sources.image(item) : undefined
+        // Screen recordings: highlight, click ripples and auto-zoom from the recorded cursor.
+        if (img && clip.cursorFX && item.cursor) img = applyCursorFX(img, clip.cursorFX, item.cursor, sourceTime(clip, t))
         fit = true
         break
       }

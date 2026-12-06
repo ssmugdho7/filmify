@@ -64,6 +64,14 @@ beforeAll(async () => {
   b.tracks[2].clips = [newClip(mediaContent(music.id), 0, 3, { fadeOut: 1 }), newClip(mediaContent(sfx.id), 1, 1)]
   writeFileSync(join(dir, 'landscape.json'), serializeProject(b))
 
+  // 2b. A screen recording's cursor effects: highlight ring at the cursor, then an auto-zoom after a click.
+  const cur = newProject(); cur.aspect = 'portrait9x16'
+  const rec = { id: uuid(), url: pathToFileURL(aOut), kind: 'video' as const, duration: 2,
+    cursor: { samples: [{ t: 0, x: 0.25, y: 0.75 }, { t: 2, x: 0.25, y: 0.75 }], clicks: [{ id: uuid(), t: 0.3, x: 0.25, y: 0.75, zoomEnabled: true }] } }
+  cur.media = [rec]
+  cur.tracks[0].clips = [newClip(mediaContent(rec.id), 0, 2, { cursorFX: { highlight: 'ring', highlightColor: rgba(1, 0.85, 0.1, 0.85), click: 'none', autoZoom: true, zoomAmount: 2 } })]
+  writeFileSync(join(dir, 'cursor.json'), serializeProject(cur))
+
   // 3. A transition: a yellow box wipes in from the left over 1 s.
   const w = newProject()
   w.aspect = 'square1x1'
@@ -114,6 +122,7 @@ beforeAll(async () => {
       { name: 'effects', project: join(dir, 'effects.json'), out: join(dir, 'effects.mp4'),
         samples: [{ time: 1, x: 1920 - 43 - 81, y: 43 + 81 }, { time: 1, x: 960, y: 540 }],
         regions: [{ time: 1, x: 192, y: 1080 - 130 - 300, w: 1536, h: 300, from: [0, 0, 0] }] },
+      { name: 'cursor', project: join(dir, 'cursor.json'), out: join(dir, 'cursor.mp4'), samples: [{ time: 0.1, x: 300, y: 1440 }, { time: 0.1, x: 800, y: 200 }, { time: 1.0, x: 800, y: 200 }] },
       { name: 'chroma', project: join(dir, 'chroma.json'), out: join(dir, 'chroma.mp4'), samples: [{ time: 0.5, x: 540, y: 540 }] },
       { name: 'landscape', project: join(dir, 'landscape.json'), out: join(dir, 'landscape.mp4'), samples: [{ time: 1.5, x: 960, y: 540 }, { time: 1.5, x: 288, y: 540 }, { time: 1.5, x: 40, y: 540 }, { time: 2.5, x: 960, y: 540 }] }
     ]
@@ -164,6 +173,14 @@ describe('MP4 export', () => {
     expect(r?.error).toBeUndefined()
     expect([r.width, r.height]).toEqual([1920, 1080])
     expect(r.hasAudio).toBe(true)
+  })
+
+  it('draws cursor effects on screen recordings (highlight, then auto-zoom after a click)', () => {
+    const px = results.cursor.pixels.map((p) => p.rgba)
+    expect(results.cursor.error).toBeUndefined()
+    expect(px[0][0] > 180 && px[0][2] < 90, `ring ${px[0]}`).toBe(true)
+    expect(near(px[1], [26, 153, 77]), `before zoom ${px[1]}`).toBe(true)
+    expect(near(px[2], [255, 204, 0]), `zoomed ${px[2]}`).toBe(true)
   })
 
   it('keys out a green screen', () => {

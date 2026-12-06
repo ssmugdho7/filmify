@@ -6,6 +6,7 @@ import { SettingsDialog } from './SettingsDialog'
 import { AdDialog } from './AdDialog'
 import { BrandDialog } from './BrandDialog'
 import { MusicVideoDialog } from './MusicVideoDialog'
+import { RecordDialog } from './RecordDialog'
 import { useEditor } from '../store'
 import { addCarousel, addLogoLayer, exportCurrentFrame, exportVideo, importMedia, openProject, saveProject } from '../actions'
 
@@ -13,7 +14,7 @@ export function Toolbar() {
   const s = useEditor()
   const { t, project } = s
   const size = canvasSize(project)
-  const [dialog, setDialog] = useState<'caption' | 'voice' | 'script' | 'settings' | 'ad' | 'brand' | 'music' | null>(null)
+  const [dialog, setDialog] = useState<'caption' | 'voice' | 'script' | 'settings' | 'ad' | 'brand' | 'music' | 'record' | null>(null)
   const close = () => setDialog(null)
   return (
     <header className="toolbar">
@@ -53,6 +54,7 @@ export function Toolbar() {
       </div>
       <div className="group ai">
         <button className="accent" onClick={() => setDialog('ad')} data-testid="tool-ad">{t('tool.ad')}</button>
+        <button onClick={() => setDialog('record')} data-testid="tool-record">{t('tool.record')}</button>
         <button onClick={() => setDialog('music')}>{t('tool.music')}</button>
         <button onClick={() => setDialog('script')}>{t('tool.script')}</button>
         <button onClick={() => setDialog('voice')}>{t('tool.voice')}</button>
@@ -83,6 +85,7 @@ export function Toolbar() {
       {dialog === 'ad' && <AdDialog onClose={close} onBrand={() => setDialog('brand')} />}
       {dialog === 'brand' && <BrandDialog onClose={close} />}
       {dialog === 'music' && <MusicVideoDialog onClose={close} />}
+      {dialog === 'record' && <RecordDialog onClose={close} />}
     </header>
   )
 }

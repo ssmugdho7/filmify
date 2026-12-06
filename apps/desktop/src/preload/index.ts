@@ -45,6 +45,15 @@ const api = {
   saveBrand: (kit: BrandKitFile): Promise<BrandKitFile> => call('brand:save', kit),
   pickBrandLogo: (): Promise<BrandKitFile> => call('brand:pickLogo'),
   removeBrandLogo: (): Promise<BrandKitFile> => call('brand:removeLogo'),
+  recordFake: (): Promise<boolean> => call('record:fake'),
+  recordAccess: (): Promise<string> => call('record:access'),
+  recordSources: (): Promise<{ id: string; name: string; displayId: string; thumbnail: string }[]> => call('record:sources'),
+  recordChoose: (id: string): Promise<void> => call('record:choose', id),
+  recordStart: (displayId: string): Promise<void> => call('record:start', displayId),
+  recordStop: (): Promise<{ samples: { t: number; x: number; y: number }[]; clicks: { id: string; t: number; x: number; y: number; zoomEnabled: boolean }[] } | null> => call('record:stop'),
+  recordPath: (ext: string): Promise<string> => call('record:path', ext),
+  minimize: (): Promise<void> => call('window:minimize'),
+  onRecordStop: (fn: () => void): (() => void) => { const h = () => fn(); ipcRenderer.on('record:stopRequested', h); return () => ipcRenderer.removeListener('record:stopRequested', h) },
   testJobs: (): Promise<unknown> => ipcRenderer.invoke('test:jobs'),
   testDone: (report: unknown): Promise<void> => ipcRenderer.invoke('test:done', report)
 }

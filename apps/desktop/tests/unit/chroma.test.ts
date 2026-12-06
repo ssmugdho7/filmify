@@ -22,3 +22,19 @@ describe('green screen', () => {
     expect(d[7]).toBe(255)
   })
 })
+
+describe('cursor effects', async () => {
+  const { cursorAt, zoomAt } = await import('../../src/renderer/src/engine/cursorfx')
+  const track = { samples: [{ t: 0, x: 0, y: 0 }, { t: 1, x: 1, y: 0.5 }], clicks: [{ id: 'a', t: 2, x: 0.5, y: 0.5, zoomEnabled: true }] }
+  const fx = { highlight: 'ring' as const, highlightColor: { r: 1, g: 1, b: 0, a: 1 }, click: 'ripple' as const, autoZoom: true, zoomAmount: 2 }
+
+  it('interpolates the cursor and zooms in, holds and zooms out around a click', () => {
+    expect(cursorAt(track, 0.5)).toEqual({ x: 0.5, y: 0.25 })
+    expect(cursorAt(track, 5)).toEqual({ x: 1, y: 0.5 })
+    expect(zoomAt(fx, track, 1.9).z).toBe(1)
+    expect(zoomAt(fx, track, 2.2).z).toBeCloseTo(1.5, 5)
+    expect(zoomAt(fx, track, 3).z).toBe(2)
+    expect(zoomAt(fx, track, 4.2).z).toBe(1)
+    expect(zoomAt({ ...fx, autoZoom: false }, track, 3).z).toBe(1)
+  })
+})

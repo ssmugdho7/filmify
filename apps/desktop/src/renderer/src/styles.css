@@ -174,3 +174,14 @@ label.inline { display: inline-flex; gap: 4px; align-items: center; font-size: 1
 .swatches label { display: grid; justify-items: center; gap: 2px; font-size: 10px; opacity: 0.85; }
 .swatches input[type=color] { width: 36px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; }
 .toolbar button.accent { background: var(--accent); color: #fff; border-color: transparent; }
+
+/* Screen Record */
+.source-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 260px; overflow-y: auto; }
+.source-grid button { display: grid; gap: 4px; padding: 6px; font-size: 11px; text-align: left; }
+.source-grid button.on { outline: 2px solid var(--accent); }
+.source-grid img { width: 100%; aspect-ratio: 16 / 10; object-fit: contain; background: #000; border-radius: 4px; }
+.source-grid span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.countdown { font-size: 96px; font-weight: 700; text-align: center; padding: 20px 0; }
+.recording { display: flex; gap: 10px; align-items: center; font-size: 22px; font-variant-numeric: tabular-nums; }
+.recording .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--danger, #e33); animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: 0.3 } }

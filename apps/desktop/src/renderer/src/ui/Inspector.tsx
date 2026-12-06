@@ -190,6 +190,36 @@ export function Inspector() {
           )}
         </section>
       )}
+      {media?.cursor && (
+        <section>
+          <h3>{t('insp.cursor')}</h3>
+          <Row label={t('insp.cursor')}>
+            <input type="checkbox" checked={!!clip.cursorFX} onChange={(e) => update((c) => ({ ...c, cursorFX: e.target.checked ? { highlight: 'ring', highlightColor: { r: 1, g: 0.85, b: 0.1, a: 0.85 }, click: 'ripple', autoZoom: true, zoomAmount: 1.8 } : undefined }))} />
+          </Row>
+          {clip.cursorFX && (() => {
+            const fx = clip.cursorFX
+            const setFX = (patch: Partial<typeof fx>) => update((c) => ({ ...c, cursorFX: { ...c.cursorFX!, ...patch } }))
+            return (
+              <>
+                <Row label={t('cursor.highlight')}>
+                  <select value={fx.highlight} onChange={(e) => setFX({ highlight: e.target.value as typeof fx.highlight })}>
+                    {(['none', 'ring', 'glow'] as const).map((k) => <option key={k} value={k}>{t(`cursor.${k}`)}</option>)}
+                  </select>
+                </Row>
+                {fx.highlight !== 'none' && <Row label={t('insp.color')}><Color value={fx.highlightColor} onChange={(c) => setFX({ highlightColor: c })} /></Row>}
+                <Row label={t('cursor.click')}>
+                  <select value={fx.click} onChange={(e) => setFX({ click: e.target.value as typeof fx.click })}>
+                    {(['none', 'ripple', 'pulse', 'spotlight'] as const).map((k) => <option key={k} value={k}>{t(`cursor.${k}`)}</option>)}
+                  </select>
+                </Row>
+                <Row label={t('cursor.autoZoom')}><input type="checkbox" checked={fx.autoZoom} onChange={(e) => setFX({ autoZoom: e.target.checked })} /></Row>
+                {fx.autoZoom && <Row label={t('insp.scale')}><Slider value={fx.zoomAmount} min={1.1} max={3} onChange={(v) => setFX({ zoomAmount: v })} /></Row>}
+                <p className="hint">{media.cursor!.clicks.length} × {t('cursor.click')}</p>
+              </>
+            )
+          })()}
+        </section>
+      )}
       {solid && <section><h3>{t('insp.color')}</h3><Row label={t('desk.fill')}><Color value={solid} onChange={(c) => update((x) => ({ ...x, content: { solid: { _0: c } } }))} /></Row></section>}
       {gradient && (
         <section>
