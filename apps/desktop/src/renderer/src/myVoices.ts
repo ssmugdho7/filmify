@@ -82,7 +82,9 @@ export async function checkClarity(ai: AIState, v: MyVoice, language: 'bn' | 'en
   const path = await speakWith(ai, v, TEST_SENTENCES[language])
   onStatus?.('listen')
   const audio = (await decode(path, 16000)).getChannelData(0)
-  const words = await transcribe(audio, language === 'bn' ? 'bengali' : 'english', 'fast', () => undefined)
+  // Whisper small mishears Bangla badly (and can loop on one syllable), so Bangla is checked with large-v3-turbo,
+  // the same model Auto Captions uses for its best quality.
+  const words = await transcribe(audio, language === 'bn' ? 'bengali' : 'english', language === 'bn' ? 'best' : 'fast', () => undefined)
   const heard = words.map((w) => w.text).join(' ').replace(/\s+/g, ' ').trim()
   const score = clarity(TEST_SENTENCES[language], heard)
   await window.api.updateVoice({ ...v, clarity: { score, language, at: new Date().toISOString() } } as never)
