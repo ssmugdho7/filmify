@@ -5,6 +5,7 @@ import { isReady, listModels, modelFor, PROVIDERS, readyProviders, type AIState,
 import { useAI } from '../aiState'
 import { useEditor } from '../store'
 import { Modal } from './AIDialogs'
+import { TokenSaverControl } from './TokenSaverControl'
 
 const CAPS: Capability[] = ['voice', 'transcription', 'text']
 
@@ -23,6 +24,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
     <Modal title={t('settings.ai')} onClose={onClose} wide>
       <p className="hint">{t('desk.keysPrivacy')}</p>
       {!ai.encryption && <p className="error">{t('desk.noEncryption')}</p>}
+      <TokenSaverControl id="settings-token-saver" />
       <h3>{t('settings.defaults')}</h3>
       {CAPS.map((c) => (
         <label className="row" key={c}><span>{t(`ai.cap.${c}`)}</span>

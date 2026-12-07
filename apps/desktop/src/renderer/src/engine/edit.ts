@@ -1,7 +1,7 @@
 // Everyday editing operations, CapCut-style, as pure functions on a project (the store wraps them for undo).
 // The first visual track is the "main track": it is magnetic, so its clips always sit end to end with no gaps,
 // and deleting, trimming or changing speed there closes the gap (ripple). Other tracks keep their clips in place.
-import type { Clip, Keyframe, MediaItem, Project, Transform, TransitionKind } from './model'
+import type { Clip, Keyframe, MediaItem, Project, Track, Transform, TransitionKind } from './model'
 import { clipEnd, contentKind, contentValue, mediaContent, newClip, newTrack, uuid } from './model'
 import { clampSpeed, sourceSpan, splitClip, withSpeedRamp } from './timing'
 
@@ -47,12 +47,13 @@ export function deleteClip(p: Project, id: string, ripple = true): void {
 }
 
 /** Cuts the part of the clip before (or after) the playhead. */
-export function trimToTime(p: Project, id: string, time: number, side: 'start' | 'end'): void {
+export function trimToTime(p: Project, id: string, time: number, side: 'start' | 'end'): string | null {
   const f = locate(p, id)
-  if (!f || time <= f.clip.start || time >= clipEnd(f.clip)) return
+  if (!f || time <= f.clip.start || time >= clipEnd(f.clip)) return null
   const right = splitAt(p, id, time)
-  if (!right) return
+  if (!right) return null
   deleteClip(p, side === 'start' ? id : right)
+  return side === 'start' ? right : id
 }
 
 export function duplicate(p: Project, id: string): string | null {
@@ -205,4 +206,18 @@ export function insertStill(p: Project, id: string, time: number, still: MediaIt
   track.clips.push(c)
   if (isMainTrack(p, f.ti)) packMain(p)
   return c.id
+}
+
+/** Places a layer on a free visual overlay, adding a track when all overlays overlap. */
+export function addOverlayClip(p: Project, clip: Clip): void {
+  const free = (t: Track) => t.clips.every((c) => clipEnd(c) <= clip.start || c.start >= clipEnd(clip))
+  let ti = p.tracks.findIndex((t, i) => t.kind === 'visual' && i > 0 && free(t))
+  if (ti < 0) {
+    // New tracks go above the last visual track.
+    const lastVisual = p.tracks.map((t) => t.kind).lastIndexOf('visual')
+    const n = p.tracks.filter((t) => t.kind === 'visual').length
+    p.tracks.splice(lastVisual + 1, 0, newTrack('visual', `Overlay ${n}`))
+    ti = lastVisual + 1
+  }
+  p.tracks[ti].clips.push(clip)
 }

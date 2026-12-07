@@ -24,7 +24,7 @@ final class L10n: ObservableObject {
     func f(_ key: String, _ args: CVarArg...) -> String { String(format: t(key), arguments: args) }
 
     static let strings: [String: (String, String)] = [
-        "app.name": ("Chalchitra Studio", "চলচ্চিত্র স্টুডিও"),
+        "app.name": ("Filmify", "ফিল্মিফাই"),
         "menu.new": ("New Project", "নতুন প্রজেক্ট"), "menu.open": ("Open…", "খুলুন…"), "menu.save": ("Save", "সেভ"),
         "tool.script": ("Script to Video", "স্ক্রিপ্ট থেকে ভিডিও"),
         "tool.caption": ("Auto Caption", "অটো ক্যাপশন"),

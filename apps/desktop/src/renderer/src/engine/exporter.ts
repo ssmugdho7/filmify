@@ -15,6 +15,7 @@ export interface ExportOptions {
   /** Where the file goes: a stream of positioned writes, or omitted to get the bytes back. */
   writable?: WritableStream<StreamTargetChunk>
   videoBitrate?: number
+  frameRate?: number
   onProgress?: (fraction: number) => void
   signal?: AbortSignal
   /** Platform size, frame rate and bitrate; default: the project's own canvas. */
@@ -28,7 +29,8 @@ export interface ExportResult { hardware: boolean; codec: VideoCodec; audioCodec
 export async function exportMP4(project: Project, opts: ExportOptions = {}): Promise<ExportResult> {
   const renderer = new FrameRenderer(project)
   const preset = resolvePreset(opts.preset ?? MASTER, project)
-  const { width, height, fps } = preset
+  const { width, height } = preset
+  const fps = opts.frameRate ?? preset.fps
   const sameShape = width === renderer.width && height === renderer.height
   const duration = projectDuration(project)
   const frames = Math.max(1, Math.round(duration * fps))

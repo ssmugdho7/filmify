@@ -54,7 +54,7 @@ const previewHasContent = async () => {
 
 describe('app smoke test', () => {
   it('opens with an empty project', async () => {
-    await expect(page.title()).resolves.toBe('Chalchitra Studio')
+    await expect(page.title()).resolves.toBe('Filmify')
     expect(await page.locator('[data-testid=clip]').count()).toBe(0)
   })
 

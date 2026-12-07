@@ -7,9 +7,11 @@ toolbar of dialogs and an Inspector. The new layout has:
 - a left nav of full pages,
 - a CapCut-style **Editor** with the most-used tools up front,
 - a 5-step **Ad Maker**,
-- a guided **feature tour** and a **Learn** page.
+- **Create Content** for videos from genre presets, notes and footage,
+- **My Voices** and optional AI provider settings with Token Saver,
+- a **first-video tour**, a guided Editor tour and a searchable **Learn** page.
 
-Screenshots of every page in English and Bangla are in [`docs/screenshots`](screenshots/). They are made with
+Screenshots from the previous desktop review are in [`docs/screenshots`](screenshots/). They are made with
 `node apps/desktop/scripts/screenshots.cjs` after `npm run build`.
 
 ## Click counts for the 8 everyday tasks
@@ -28,7 +30,7 @@ previous desktop layout. Each "after" flow is also an automated end-to-end test 
 | 6 | Transition on all cuts | 2 per cut (6 for 4 clips) | 3 | **+** on any cut (1), choose a transition (1), **Apply to all** (1). |
 | 7 | Record and clean a voice-over | not possible (record elsewhere and import) | 3 | **Voice** (1), **Record at the playhead** (1), **Stop** (1). "Clean up automatically" is on by default. It counts down 3-2-1, plays the video while you speak, and turns the music down under the voice. |
 | 8 | Ad from a product photo | 10 (dialog, no photo cut-out) | 9 | **Ad Maker** (1), product name (1), **Add photos** (1), optional **Cut out** (1), **Next** ×2 (2), pick a hook (1), **Next** (1), **Make the ad** (1). **Open in Editor** works at every step. |
-| — | Onboarding (first run) | none | 0 to start | The editor tour starts by itself the first time, on a sample project. **Skip** is one click and is remembered. Replay any feature from **? › Feature tour** or **Learn** (2 clicks). |
+| — | Onboarding (first run) | Editor tour | 1 to start the quick tour | Home explains Create Content, pacing, voice and Token Saver. The first Editor visit offers its own guided tour. Learn can replay both tours in English and Bangla. |
 
 ## Heuristics (Nielsen) and what changed
 
@@ -57,6 +59,49 @@ previous desktop layout. Each "after" flow is also an automated end-to-end test 
   now restores the empty project.
 - **Punch-in at the very end of a clip did nothing.** The zoom now starts early enough to be seen. A unit test covers it.
 
+
+## No-key content benchmark
+
+On December 7, 2026, we ran the same creator briefs through the previous and updated packaged apps on an
+Apple Silicon Mac. Each run used a fresh profile with HTTP and HTTPS blocked and registered zero network
+attempts. English and Bangla narration used installed system voices. FFprobe checked H.264 video, AAC audio,
+dimensions and duration. Timings are from one run of each build and will vary by machine and voice.
+
+| Sample | Runtime | First scene | Longest narration gap | Build to Editor | MP4 export |
+|---|---:|---:|---:|---:|---:|
+| English how-to Reel | 30.0 → 24.8 s | 6.6 → 2.0 s | 3.4 → 1.6 s | 4.3 s → 2.3 s | 4.8 s → 3.8 s |
+| Bangla Islamic Content Reel | 30.0 → 27.5 s | 4.4 → 4.0 s | 2.4 → 1.6 s | 2.3 s → 1.8 s | 4.3 s → 3.8 s |
+| Bangla Storytelling video | 120.0 → 120.0 s | 12.2 → 3.5 s | 1.6 → 1.1 s | 7.3 s → 5.3 s | 16.9 s → 16.9 s |
+
+The two-line medium brief previously produced a 120-second cut with an 80-second narration gap. The updated
+app identifies it as roughly seven seconds of usable material and keeps the brief open for revision. The
+exact-length option remains available when a creator plans to fill the extra time with footage. Compared with
+the previous Reel, the opening now uses the creator's actual question and the cut no longer shows template
+directions such as “Walk through the steps.” The benchmark checks that captions preserve the supplied narration.
+
+For an audience review, the opening should deliver the title's promise and the video should contribute an
+original detail, example or perspective. These checks reflect platform guidance. Audience retention and
+qualified views require data from published videos. [YouTube audience retention guide](https://support.google.com/youtube/answer/9314415) · [Meta's original Reels guidance](https://about.fb.com/news/2026/03/rewarding-original-creators-on-facebook/)
+
+To repeat the benchmark, use [benchmark-content.cjs](../apps/desktop/scripts/benchmark-content.cjs) from the
+desktop app folder. The app checks the three exported videos and the sparse-brief behavior. The benchmark also
+writes the timings and rendered videos to its temporary output folder.
+
+## Client editing and delivery recheck
+
+At the 1100×700 minimum window size, the project controls, tool row, preview and timeline share the
+Editor. The recheck covers keyboard clip selection, Snap, Fit timeline, custom dimensions and project frame
+rate. Switching projects prompts to save, discard or cancel when the current project has changes.
+
+The revision workflow saves and reopens a separate project file, then exports a 640×360 MP4 at 24 fps
+from a 50 fps project. The test reads the output file to verify those dimensions and frame rate. A
+failed output path produces a job error and leaves the dialog ready to close and retry.
+
+AI Edit tests use a mock vision-capable provider. They verify text, a brief and a reference image,
+the review step before applying, one-step undo, and rejection of stale or invalid plans. The English
+and Bangla tours show the editor controls alongside Create Content, local narration and Token Saver.
+The guided exercises run in a practice project with the working project restored afterward.
+
 ## Tests
 
 - **Unit (Vitest):** editing engine, voice FX, hooks, intent matching, stickers, background removal, and the tour
@@ -66,7 +111,9 @@ previous desktop layout. Each "after" flow is also an automated end-to-end test 
   - `record.test.ts`: screen recording.
   - `tasks.test.ts`: Home to Reel, hook, transition to all, MP4 export, split and delete the middle, 2×, zoom in and
     spot zoom, voice record + clean + effect + back to original, ad from a photo.
-  - `tour.test.ts`: auto-start, skip and remember, full editor tour with every target found and every **Try it**
+  - `content.test.ts`: local voice, fitted and exact timing, shot selection, and a narrated MP4 export.
+  - `token-saver.test.ts`: saved opt-in, request size, output-limit handling, local fallbacks and no retries using a mock server.
+  - `tour.test.ts`: Home quick start, auto-start, skip and remember, full editor tour with every target found and every **Try it**
     pressed, the pages tour, a Learn replay found by a Bangla search, and Reset all tips.
   - `export.test.ts`: decoded pixel and sound checks of exports.
 
@@ -75,4 +122,3 @@ previous desktop layout. Each "after" flow is also an automated end-to-end test 
 - Reverse playback.
 - Lottie animations: motion graphics are built from the app's own layers instead.
 - GIPHY search: skipped for licensing. Your own GIF/WebP/APNG files and emoji stickers work.
-- Voice cloning (next milestone).

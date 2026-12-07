@@ -4,8 +4,8 @@
 import type { TextModel } from './ai'
 import type { AspectPreset } from './model'
 
-export type Page = 'home' | 'ad' | 'editor' | 'record' | 'captions' | 'voice' | 'myVoices' | 'music' | 'brand' | 'settings' | 'learn'
-export const PAGES: Page[] = ['home', 'ad', 'editor', 'record', 'captions', 'voice', 'myVoices', 'music', 'brand', 'settings', 'learn']
+export type Page = 'home' | 'content' | 'ad' | 'editor' | 'record' | 'captions' | 'voice' | 'myVoices' | 'music' | 'brand' | 'settings' | 'learn'
+export const PAGES: Page[] = ['home', 'content', 'ad', 'editor', 'record', 'captions', 'voice', 'myVoices', 'music', 'brand', 'settings', 'learn']
 
 export type IntentID = 'ad' | 'reel' | 'youtube' | 'tutorial' | 'music' | 'captions' | 'edit' | 'voiceover'
 type L = { en: string; bn: string }
@@ -172,7 +172,7 @@ export function matchIntent(text: string): IntentID | null {
 export async function resolveIntent(text: string, m: TextModel | null): Promise<IntentID | null> {
   const [a, b] = scoreIntents(text)
   const clear = a.score > 0 && (!b || a.score - b.score >= 0.5)
-  if (clear || !m || !text.trim()) return a.score > 0 ? a.id : null
+  if (clear || !m || m.tokenSaver || !text.trim()) return a.score > 0 ? a.id : null
   try {
     const reply = await m.complete('You route a video-making request to one category. Reply with the category id only.',
       `Categories: ${INTENTS.map((i) => `${i.id} (${i.title.en}: ${i.blurb.en})`).join('; ')}\nRequest: ${text}`, 20)

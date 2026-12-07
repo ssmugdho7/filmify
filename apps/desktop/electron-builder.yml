@@ -1,5 +1,5 @@
 appId: studio.chalchitra.desktop
-productName: Chalchitra Studio
+productName: Filmify
 directories:
   output: release
   buildResources: resources
@@ -20,10 +20,10 @@ mac:
     - target: dmg
       arch: [arm64, x64]
   extendInfo:
-    NSMicrophoneUsageDescription: Chalchitra Studio records your voice for voice-overs and voice cloning.
-    NSCameraUsageDescription: Chalchitra Studio can record your camera in screen recordings.
+    NSMicrophoneUsageDescription: Filmify records your voice for voice-overs and voice cloning.
+    NSCameraUsageDescription: Filmify can record your camera in screen recordings.
 dmg:
-  artifactName: Chalchitra-Studio-${version}-${arch}.dmg
+  artifactName: Filmify-${version}-${arch}.dmg
 win:
   target:
     - target: nsis
@@ -31,5 +31,5 @@ win:
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
-  artifactName: Chalchitra-Studio-Setup-${version}-${arch}.exe
+  artifactName: Filmify-Setup-${version}-${arch}.exe
 publish: null

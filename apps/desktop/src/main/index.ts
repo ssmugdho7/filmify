@@ -1,5 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, shell } from 'electron'
 import { createReadStream, createWriteStream, existsSync, promises as fs } from 'node:fs'
+import { randomUUID } from 'node:crypto'
 import { extname, join, resolve } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
@@ -9,7 +10,11 @@ import { registerRecorder } from './record'
 import { registerVoices } from './voices'
 
 // Tests run with their own data folder so they never touch (or depend on) a real user's voices and settings.
+const legacyData = join(app.getPath('appData'), 'Chalchitra Studio')
+const legacyDevelopmentData = join(app.getPath('appData'), 'chalchitra-studio')
+const previousData = app.isPackaged ? legacyData : legacyDevelopmentData
 if (process.env.CHALCHITRA_USER_DATA) app.setPath('userData', process.env.CHALCHITRA_USER_DATA)
+else if (!existsSync(app.getPath('userData')) && existsSync(previousData)) app.setPath('userData', previousData)
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true, bypassCSP: true } }
@@ -102,7 +107,7 @@ function registerMediaProtocol(): void {
 
 // MARK: - Export writes: the renderer streams positioned chunks; main writes them to disk.
 
-const openFiles = new Map<number, fs.FileHandle>()
+const openFiles = new Map<number, { handle: fs.FileHandle; path: string; temporary?: string }>()
 let nextHandle = 1
 
 function registerIPC(): void {
@@ -123,9 +128,21 @@ function registerIPC(): void {
     return r.canceled ? [] : r.filePaths
   })
 
+  ipcMain.handle('dialog:projectChanges', async (e, lang: 'en' | 'bn') => {
+    const bn = lang === 'bn'
+    const { response } = await dialog.showMessageBox(BrowserWindow.fromWebContents(e.sender)!, {
+      type: 'warning',
+      message: bn ? 'প্রজেক্টের পরিবর্তনগুলো সেভ করবেন?' : 'Save changes to this project?',
+      detail: bn ? 'সেভ না করে এগোলে বর্তমান পরিবর্তনগুলো হারিয়ে যাবে।' : 'Continuing without saving discards your current changes.',
+      buttons: bn ? ['সেভ করুন', 'বাদ দিন', 'বাতিল'] : ['Save', 'Discard', 'Cancel'],
+      defaultId: 0, cancelId: 2, noLink: true
+    })
+    return response === 0 ? 'save' : response === 1 ? 'discard' : 'cancel'
+  })
+
   ipcMain.handle('dialog:openProject', async (e) => {
     const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender)!, {
-      properties: ['openFile'], filters: [{ name: 'Chalchitra project', extensions: ['json'] }]
+      properties: ['openFile'], filters: [{ name: 'Filmify project', extensions: ['json'] }]
     })
     if (r.canceled || !r.filePaths[0]) return null
     return { path: r.filePaths[0], text: await fs.readFile(r.filePaths[0], 'utf8') }
@@ -133,7 +150,7 @@ function registerIPC(): void {
 
   ipcMain.handle('dialog:save', async (e, defaultName: string, kind: 'project' | 'video' | 'image' | 'subtitles') => {
     const filters = {
-      project: [{ name: 'Chalchitra project', extensions: ['json'] }], video: [{ name: 'MP4 video', extensions: ['mp4'] }],
+      project: [{ name: 'Filmify project', extensions: ['json'] }], video: [{ name: 'MP4 video', extensions: ['mp4'] }],
       image: [{ name: 'Image', extensions: ['png', 'jpg'] }], subtitles: [{ name: 'Subtitles', extensions: ['srt'] }]
     }[kind]
     const r = await dialog.showSaveDialog(BrowserWindow.fromWebContents(e.sender)!, { defaultPath: join(app.getPath(kind === 'project' ? 'documents' : 'downloads'), defaultName), filters })
@@ -145,22 +162,46 @@ function registerIPC(): void {
     return r.canceled ? null : r.filePaths[0]
   })
 
+  ipcMain.handle('project:write', async (_e, path: string, text: string) => {
+    const temporary = path + '.' + randomUUID() + '.tmp'
+    try {
+      await fs.writeFile(temporary, text, { encoding: 'utf8', flag: 'wx' })
+      await fs.rename(temporary, path)
+    } finally {
+      await fs.rm(temporary, { force: true })
+    }
+  })
   ipcMain.handle('fs:writeText', (_e, path: string, text: string) => fs.writeFile(path, text, 'utf8'))
   ipcMain.handle('fs:readText', (_e, path: string) => fs.readFile(path, 'utf8'))
   ipcMain.handle('fs:writeBytes', (_e, path: string, data: Uint8Array) => fs.writeFile(path, data))
 
-  ipcMain.handle('file:open', async (_e, path: string) => {
-    const h = await fs.open(path, 'w')
+  ipcMain.handle('file:open', async (_e, path: string, staged = false) => {
+    const temporary = staged ? path + '.' + randomUUID() + '.tmp' : undefined
+    const handle = await fs.open(temporary ?? path, staged ? 'wx' : 'w')
     const id = nextHandle++
-    openFiles.set(id, h)
+    openFiles.set(id, { handle, path, temporary })
     return id
   })
   ipcMain.handle('file:write', async (_e, id: number, position: number, data: Uint8Array) => {
-    await openFiles.get(id)?.write(data, 0, data.byteLength, position)
+    const file = openFiles.get(id)
+    if (!file) throw new Error('The output file is closed.')
+    let offset = 0
+    while (offset < data.byteLength) {
+      const { bytesWritten } = await file.handle.write(data, offset, data.byteLength - offset, position + offset)
+      if (!bytesWritten) throw new Error('Could not write to the output file.')
+      offset += bytesWritten
+    }
   })
-  ipcMain.handle('file:close', async (_e, id: number) => {
-    await openFiles.get(id)?.close()
+  ipcMain.handle('file:close', async (_e, id: number, commit = true) => {
+    const file = openFiles.get(id)
+    if (!file) return
     openFiles.delete(id)
+    try {
+      await file.handle.close()
+      if (file.temporary && commit) await fs.rename(file.temporary, file.path)
+    } finally {
+      if (file.temporary) await fs.rm(file.temporary, { force: true })
+    }
   })
 
   ipcMain.handle('models:info', async () => ({ path: join(modelsDir(), 'hf'), bytes: await folderSize(join(modelsDir(), 'hf')) }))
@@ -181,7 +222,7 @@ function registerIPC(): void {
 function createWindow(): BrowserWindow {
   const win = new BrowserWindow({
     width: 1440, height: 900, minWidth: 1100, minHeight: 700, show: false,
-    title: 'Chalchitra Studio', backgroundColor: '#15161a',
+    title: 'Filmify', backgroundColor: '#15161a',
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
     webPreferences: { preload: join(__dirname, '../preload/index.js'), sandbox: true, contextIsolation: true, backgroundThrottling: false }
   })

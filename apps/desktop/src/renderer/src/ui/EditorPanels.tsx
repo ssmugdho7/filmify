@@ -18,6 +18,8 @@ import { textModel } from '@engine/ai'
 import { findClip, useEditor, type ToolPanel } from '../store'
 import { useAI } from '../aiState'
 import { applyVoiceFX } from '../actions'
+import { AIEditPanel } from './AIEditPanel'
+import { ProjectPanel } from './ProjectPanel'
 import { SoundList, TextPresets } from './MediaPanel'
 import { VoiceRecorder } from './Pages'
 import { CaptionDialog } from './CaptionDialog'
@@ -56,7 +58,7 @@ function NeedClip({ what }: { what: string }) {
 const TITLES: Record<ToolPanel, string> = {
   speed: 'ux.tool.speed', zoom: 'ux.tool.zoom', transitions: 'ux.tool.transitions', text: 'ux.tool.text', stickers: 'ux.tool.stickers', effects: 'ux.tool.effects',
   audio: 'ux.tool.audio', voice: 'ux.tool.voice', captions: 'ux.tool.captions', filters: 'ux.tool.filters', canvas: 'ux.tool.canvas', background: 'ux.tool.background',
-  hooks: 'ux.tool.hooks', volume: 'ux.tool.audio'
+  hooks: 'ux.tool.hooks', volume: 'ux.tool.audio', project: 'ux.projectSettings', aiEdit: 'aiEdit.title'
 }
 
 export function ToolPanelView({ panel }: { panel: ToolPanel }) {
@@ -80,6 +82,8 @@ export function ToolPanelView({ panel }: { panel: ToolPanel }) {
         {panel === 'captions' && <CaptionsPanel />}
         {panel === 'filters' && <FiltersPanel />}
         {panel === 'canvas' && <CanvasPanel />}
+        {panel === 'project' && <ProjectPanel />}
+        {panel === 'aiEdit' && <AIEditPanel />}
         {panel === 'background' && <BackgroundPanel />}
         {panel === 'hooks' && <HooksPanel />}
       </div>

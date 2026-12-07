@@ -7,6 +7,14 @@ export type Lang = 'en' | 'bn'
 
 const local: Record<string, { en: string; bn: string }> = {
   ...UX,
+  'ux.nav.content': { en: 'Create content', bn: 'কনটেন্ট তৈরি' },
+  'ai.tokenSaver': { en: 'Token Saver', bn: 'টোকেন সেভার' },
+  'ai.tokenSaverHint': {
+    en: 'Use built-in suggestions where available and smaller requests for AI writing. Cloud voice billing follows your provider.',
+    bn: 'যেখানে সম্ভব বিল্ট-ইন সাজেশন ব্যবহার করুন। AI রাইটিংয়ের রিকোয়েস্ট ছোট হবে। ক্লাউড ভয়েসের বিল প্রোভাইডারের নিয়মে চলবে।'
+  },
+  'ai.tokenSaverError': { en: 'Could not save the Token Saver setting. Try again.', bn: 'টোকেন সেভার সেটিং সেভ হয়নি। আবার চেষ্টা করুন।' },
+  'ai.tokenBudgetExceeded': { en: 'The draft reached its output limit. Try a shorter draft or turn off Token Saver.', bn: 'ড্রাফট আউটপুটের সীমায় পৌঁছেছে। ছোট ড্রাফট নিন বা টোকেন সেভার বন্ধ করুন।' },
   'desk.aiFallback': { en: 'The AI storyboard could not be used, so the built-in writer wrote it', bn: 'এআই স্টোরিবোর্ড ব্যবহার করা যায়নি, তাই অ্যাপের নিজস্ব লেখক লিখেছে' },
   'desk.unreadableAudio': { en: 'That audio file could not be read.', bn: 'অডিও ফাইলটি পড়া যায়নি।' },
   'desk.pictures': { en: 'Product photos', bn: 'পণ্যের ছবি' },
@@ -36,9 +44,9 @@ const local: Record<string, { en: string; bn: string }> = {
   'desk.ring': { en: 'Ring', bn: 'রিং' },
   'desk.coverFlow': { en: 'Cover flow', bn: 'কভার ফ্লো' },
   'desk.turnSeconds': { en: 'Seconds per turn', bn: 'এক পাক (সেকেন্ড)' },
-  'desk.screenPermission': { en: 'macOS needs permission first: System Settings › Privacy & Security › Screen & System Audio Recording › turn on Chalchitra Studio, then reopen this window.', bn: 'প্রথমে macOS-এর অনুমতি লাগবে: সিস্টেম সেটিংস › প্রাইভেসি ও সিকিউরিটি › স্ক্রিন ও সিস্টেম অডিও রেকর্ডিং › Chalchitra Studio চালু করুন, তারপর এই উইন্ডোটি আবার খুলুন।' },
+  'desk.screenPermission': { en: 'macOS needs permission first: System Settings › Privacy & Security › Screen & System Audio Recording › turn on Filmify, then reopen this window.', bn: 'প্রথমে macOS-এর অনুমতি লাগবে: সিস্টেম সেটিংস › প্রাইভেসি ও সিকিউরিটি › স্ক্রিন ও সিস্টেম অডিও রেকর্ডিং › Filmify চালু করুন, তারপর এই উইন্ডোটি আবার খুলুন।' },
   'desk.stopShortcut': { en: 'Stop anytime with Ctrl/⌘ + Shift + 9.', bn: 'যেকোনো সময় Ctrl/⌘ + Shift + 9 চেপে থামান।' },
-  'desk.recordEmpty': { en: 'Nothing was recorded. On a Mac, check that screen recording is allowed for Chalchitra Studio.', bn: 'কিছুই রেকর্ড হয়নি। ম্যাকে Chalchitra Studio-র জন্য স্ক্রিন রেকর্ডিং অনুমতি আছে কিনা দেখুন।' },
+  'desk.recordEmpty': { en: 'Nothing was recorded. On a Mac, check that screen recording is allowed for Filmify.', bn: 'কিছুই রেকর্ড হয়নি। ম্যাকে Filmify-র জন্য স্ক্রিন রেকর্ডিং অনুমতি আছে কিনা দেখুন।' },
   'desk.import': { en: 'Import media', bn: 'মিডিয়া আনুন' },
   'desk.media': { en: 'Media', bn: 'মিডিয়া' },
   'desk.noMedia': { en: 'Import videos, photos or music, then click + or drag them onto the timeline.', bn: 'ভিডিও, ছবি বা গান আনুন, তারপর + চাপুন বা টাইমলাইনে টেনে আনুন।' },
@@ -80,8 +88,9 @@ const local: Record<string, { en: string; bn: string }> = {
   'desk.modelsOnDisk': { en: 'Speech models on this computer: %@.', bn: 'এই কম্পিউটারে কথা চেনার মডেল: %@।' },
   'desk.deleteModels': { en: 'Delete', bn: 'মুছুন' },
   'ai.builtinVoices': { en: 'Built-in voices (free)', bn: 'বিল্ট-ইন ভয়েস (ফ্রি)' },
-  'desk.noBanglaVoice': { en: 'This computer has no built-in Bangla voice. For Bangla voice-overs add an ElevenLabs or Google Cloud key in Settings › AI Providers.', bn: 'এই কম্পিউটারে বাংলা বিল্ট-ইন ভয়েস নেই। বাংলা ভয়েস-ওভারের জন্য সেটিংস › এআই প্রোভাইডারে ElevenLabs বা Google Cloud কী যোগ করুন।' },
+  'desk.noBanglaVoice': { en: 'No built-in Bangla voice is available. Add a Bangla system voice, choose a configured Bangla-capable voice, or record your own narration.', bn: 'বিল্ট-ইন বাংলা ভয়েস পাওয়া যায়নি। বাংলা সিস্টেম ভয়েস যোগ করুন, সেটআপ করা বাংলা ভয়েস বাছুন, অথবা নিজের ন্যারেশন রেকর্ড করুন।' },
   'desk.voicePlaceholder': { en: 'Type what the voice should say…', bn: 'ভয়েস কী বলবে লিখুন…' },
+  'desk.contentStudioHint': { en: 'Use Create Content for genre presets, paced cuts and scene-by-scene footage.', bn: 'জঁর প্রিসেট, পেসিং ও দৃশ্য অনুযায়ী ফুটেজের জন্য কনটেন্ট তৈরি খুলুন।' },
   'desk.aiWriterHint': { en: 'Tip: add a Claude, OpenAI or Gemini key in Settings › AI Providers and the app can write the script for you.', bn: 'টিপ: সেটিংস › এআই প্রোভাইডারে Claude, OpenAI বা Gemini কী যোগ করলে অ্যাপ নিজেই স্ক্রিপ্ট লিখে দেবে।' },
   'desk.replacesProject': { en: 'This makes a new video in place of the current project (you can undo).', bn: 'এটি বর্তমান প্রজেক্টের জায়গায় নতুন ভিডিও বানাবে (আগের অবস্থায় ফেরানো যাবে)।' },
   'desk.keysPrivacy': { en: 'API keys are encrypted by your computer (Keychain on Mac, Windows data protection) and only sent to the provider they belong to. Media is uploaded only when you use a cloud engine.', bn: 'API কী আপনার কম্পিউটার এনক্রিপ্ট করে রাখে (ম্যাকে কীচেইন, উইন্ডোজে ডেটা প্রোটেকশন) এবং শুধু সেই প্রোভাইডারকেই পাঠানো হয়। ক্লাউড ইঞ্জিন ব্যবহার করলেই কেবল মিডিয়া আপলোড হয়।' },

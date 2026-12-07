@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Builds Chalchitra Studio with only the Command Line Tools (no Xcode needed).
+# Builds Filmify with only the Command Line Tools (no Xcode needed).
 #
 #   ./scripts/build-app.sh            -> build/Chalchitra.app (ad-hoc signed, runs on this Mac)
-#   ./scripts/build-app.sh --install  -> also installs "/Applications/Chalchitra Studio.app"
+#   ./scripts/build-app.sh --install  -> also installs "/Applications/Filmify Native.app"
 #                                        (or ~/Applications if /Applications is not writable),
 #                                        so it shows up in Spotlight, Launchpad and the Dock.
 #   Re-run with --install any time to update the installed copy.
@@ -41,8 +41,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key><string>en</string>
-	<key>CFBundleDisplayName</key><string>Chalchitra Studio</string>
-	<key>CFBundleName</key><string>Chalchitra Studio</string>
+	<key>CFBundleDisplayName</key><string>Filmify</string>
+	<key>CFBundleName</key><string>Filmify</string>
 	<key>CFBundleIconFile</key><string>AppIcon</string>
 	<key>CFBundleIconName</key><string>AppIcon</string>
 	<key>CFBundleExecutable</key><string>Chalchitra</string>
@@ -56,9 +56,9 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 	<key>LSApplicationCategoryType</key><string>public.app-category.video</string>
 	<key>NSHighResolutionCapable</key><true/>
 	<key>NSPrincipalClass</key><string>NSApplication</string>
-	<key>NSMicrophoneUsageDescription</key><string>Chalchitra records your voice for tutorials and voice-overs.</string>
-	<key>NSScreenCaptureUsageDescription</key><string>Chalchitra records your screen for tutorials.</string>
-	<key>NSSpeechRecognitionUsageDescription</key><string>Chalchitra transcribes audio to create captions.</string>
+	<key>NSMicrophoneUsageDescription</key><string>Filmify records your voice for tutorials and voice-overs.</string>
+	<key>NSScreenCaptureUsageDescription</key><string>Filmify records your screen for tutorials.</string>
+	<key>NSSpeechRecognitionUsageDescription</key><string>Filmify transcribes audio to create captions.</string>
 </dict>
 </plist>
 PLIST
@@ -87,7 +87,7 @@ fi
 
 DEST_DIR=/Applications
 [[ -w "$DEST_DIR" ]] || { DEST_DIR="$HOME/Applications"; mkdir -p "$DEST_DIR"; }
-DEST="$DEST_DIR/Chalchitra Studio.app"
+DEST="$DEST_DIR/Filmify Native.app"
 
 # Quit a running copy so it can be replaced.
 if pgrep -x Chalchitra >/dev/null; then
@@ -107,4 +107,4 @@ touch "$DEST"
 "$LSREGISTER" -u "$APP" >/dev/null 2>&1 || true
 rm -rf "$APP"
 echo "Installed $DEST"
-echo "Find it with Spotlight (Cmd-Space, type \"Chalchitra\") or in Launchpad. Update later by re-running: ./scripts/build-app.sh --install"
+echo "Find it with Spotlight (Cmd-Space, type \"Filmify\") or in Launchpad. Update later by re-running: ./scripts/build-app.sh --install"

@@ -1,12 +1,12 @@
 {
-  "name": "chalchitra-studio",
-  "productName": "Chalchitra Studio",
+  "name": "filmify",
+  "productName": "Filmify",
   "version": "0.3.0",
   "description": "Video maker for YouTube, Reels, tutorials and ads, in Bangla and English.",
   "main": "out/main/index.js",
   "license": "UNLICENSED",
   "private": true,
-  "author": "Chalchitra Studio",
+  "author": "Filmify",
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",

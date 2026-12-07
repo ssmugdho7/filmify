@@ -1,5 +1,5 @@
 // "Get hook ideas": five opening lines for the first 3 seconds. With an AI text model they are written for the topic;
-// without one (or if it fails) they come from proven patterns: a question, a bold claim, a number, a secret, a pain.
+// without one (or if it fails) they offer angles the creator can substantiate with their video.
 // A chosen hook goes in as a big animated title over the first 3 seconds.
 import type { TextModel } from './ai'
 import type { Clip, Project, TextAnimation } from './model'
@@ -9,24 +9,24 @@ export type HookLang = 'en' | 'bn'
 
 const PATTERNS: Record<HookLang, ((topic: string) => string)[]> = {
   en: [
-    (t) => `Stop scrolling if you care about ${t}`,
-    (t) => `Nobody tells you this about ${t}`,
-    (t) => `3 things I wish I knew about ${t}`,
-    (t) => `Is ${t} really worth it?`,
-    (t) => `You're doing ${t} wrong. Here's why`,
-    (t) => `I tried ${t} for 30 days`,
-    (t) => `The ${t} secret that changes everything`,
-    (t) => `Watch this before you try ${t}`
+    (t) => `Where do you start with ${t}?`,
+    (t) => `What matters most about ${t}?`,
+    (t) => `What does ${t} look like in practice?`,
+    (t) => `What should you look for in ${t}?`,
+    (t) => `Let's look closer at ${t}`,
+    (t) => `What can ${t} teach us?`,
+    (t) => `A closer look at ${t}`,
+    (t) => `What makes ${t} worth a closer look?`
   ],
   bn: [
-    (t) => `${t} নিয়ে ভাবছেন? স্ক্রল থামান!`,
-    (t) => `${t} নিয়ে এই কথাটা কেউ বলে না`,
-    (t) => `${t} নিয়ে ৩টি জিনিস যা আগে জানা উচিত ছিল`,
-    (t) => `${t} কি আসলেই কাজের?`,
-    (t) => `${t} ভুলভাবে করছেন? কারণটা দেখুন`,
-    (t) => `৩০ দিন ${t} করে যা দেখলাম`,
-    (t) => `${t}-এর যে গোপন কথা সব বদলে দেয়`,
-    (t) => `${t} শুরু করার আগে এটা দেখুন`
+    (t) => `${t} নিয়ে কোথা থেকে শুরু করবেন?`,
+    (t) => `${t} নিয়ে কোন বিষয়টা সবচেয়ে জরুরি?`,
+    (t) => `বাস্তবে ${t} কেমন দেখায়?`,
+    (t) => `${t} দেখার সময় কী খেয়াল করবেন?`,
+    (t) => `চলুন ${t} একটু কাছ থেকে দেখি`,
+    (t) => `${t} থেকে কী শেখা যায়?`,
+    (t) => `${t} নিয়ে একবার বিস্তারিত দেখি`,
+    (t) => `${t} কেন আরও ভালো করে দেখার মতো?`
   ]
 }
 
@@ -41,9 +41,9 @@ export function ruleHooks(topic: string, lang: HookLang, n = 5): string[] {
 }
 
 export function hookPrompt(topic: string, lang: HookLang): string {
-  return `Write 5 different scroll-stopping opening lines (hooks) for a short video about: ${topic}
+  return `Write 5 distinct opening lines for a short video about: ${topic}
 Language: ${lang === 'bn' ? 'Bangla (Bengali script)' : 'English'}. Each at most 10 words, spoken in under 3 seconds.
-Use different angles: a question, a bold claim, a number, curiosity, a pain point. No hashtags, no emoji, no numbering.
+Use concrete questions or payoffs the creator can show. Use supplied facts. Avoid invented numbers, claims and personal experience.
 Reply with a JSON array of 5 strings only.`
 }
 
@@ -64,7 +64,9 @@ export function parseHooks(reply: string): string[] {
 export async function getHooks(m: TextModel | null, topic: string, lang: HookLang): Promise<{ hooks: string[]; ai: boolean }> {
   if (m && topic.trim()) {
     try {
-      const hooks = parseHooks(await m.complete('You write short, punchy video hooks.', hookPrompt(topic, lang), 400))
+      const hooks = parseHooks(m.tokenSaver
+        ? await m.complete('5 distinct hooks as JSON strings. Use only supplied facts.', `${lang} · ≤10 words each\n${topic.trim()}`, lang === 'bn' ? 280 : 150)
+        : await m.complete('Write short video openings the creator can deliver.', hookPrompt(topic, lang), 400))
       if (hooks.length >= 3) return { hooks, ai: true }
     } catch { /* fall through */ }
   }

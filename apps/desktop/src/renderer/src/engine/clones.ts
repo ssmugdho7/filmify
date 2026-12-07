@@ -86,7 +86,7 @@ export function elevenLabsAddForm(v: Pick<MyVoice, 'name' | 'language' | 'consen
     form: {
       fields: [
         ['name', v.name.trim()],
-        ['description', `Cloned in Chalchitra Studio with the speaker's consent (${v.consent.speaker === 'me' ? 'own voice' : 'written permission'}, ${v.consent.at.slice(0, 10)}).`],
+        ['description', `Cloned in Filmify with the speaker's consent (${v.consent.speaker === 'me' ? 'own voice' : 'written permission'}, ${v.consent.at.slice(0, 10)}).`],
         ['remove_background_noise', 'true'],
         ['labels', JSON.stringify({ language: v.language, app: 'chalchitra' })]
       ] as [string, string][],

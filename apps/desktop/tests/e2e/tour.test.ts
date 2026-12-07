@@ -33,6 +33,17 @@ async function walk(total: number) {
 }
 
 describe('feature tour', () => {
+  it('introduces content creation and Token Saver from Home and records completion', async () => {
+    await page.click('[data-testid=quick-start-play]')
+    await page.waitForSelector('[data-testid=tour]')
+    const total = Number((await kicker())!.match(/\/(\d+)/)![1])
+    expect(total).toBeGreaterThanOrEqual(6)
+    await walk(total)
+    expect(await page.evaluate(() => localStorage.getItem('tour.quickStart'))).toBe('done')
+    await page.click('[data-testid=nav-home]')
+    expect(await page.getByTestId('home-quick-start').count()).toBe(0)
+  })
+
   it('starts by itself in the editor; Skip is remembered and puts the empty project back', async () => {
     await page.click('[data-testid=nav-editor]')
     await page.waitForSelector('[data-testid=tour]')
@@ -51,6 +62,10 @@ describe('feature tour', () => {
   })
 
   it('runs the whole editor tour from the Help menu: every step finds its target', async () => {
+    await page.click('[data-testid=tool-text]')
+    await page.getByRole('textbox', { name: 'Project name' }).fill('Client working draft')
+    const session = () => state(page, '(s) => ({ project: s.project, undo: s.undoStack, redo: s.redoStack, dirty: s.dirty, path: s.path })')
+    const before = await session()
     await page.click('[data-testid=help-btn]')
     await page.click('[data-testid=help-tour]')
     await page.waitForSelector('[data-testid=tour]')
@@ -58,6 +73,7 @@ describe('feature tour', () => {
     expect(total).toBeGreaterThanOrEqual(25)
     await walk(total)
     expect(await page.evaluate(() => localStorage.getItem('tour.editor'))).toBe('done')
+    expect(await session()).toEqual(before)
   })
 
   it('runs the tour of the other pages', async () => {

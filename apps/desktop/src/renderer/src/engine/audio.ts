@@ -59,7 +59,7 @@ export function audibleClips(p: Project): AudibleClip[] {
   for (const track of p.tracks) {
     if (track.kind === 'caption' || track.isMuted) continue
     for (const clip of track.clips) {
-      if (contentKind(clip.content) !== 'media') continue
+      if (clip.volume === 0 || contentKind(clip.content) !== 'media') continue
       const item = media.get(contentValue(clip.content, 'media')!)
       if (!item || item.kind === 'image') continue
       out.push({ clip, item, isMusic: track.name !== 'Voice' })

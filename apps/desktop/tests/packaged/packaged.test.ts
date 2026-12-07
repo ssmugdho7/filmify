@@ -41,7 +41,7 @@ describe.skipIf(!exe)('packaged app', () => {
   })
 
   it('opens every page without errors', async () => {
-    for (const p of ['ad', 'editor', 'captions', 'voice', 'myVoices', 'music', 'brand', 'learn', 'settings', 'home']) {
+    for (const p of ['content', 'ad', 'editor', 'captions', 'voice', 'myVoices', 'music', 'brand', 'learn', 'settings', 'home']) {
       await page.click(`[data-testid=nav-${p}]`)
       await page.waitForTimeout(300)
     }

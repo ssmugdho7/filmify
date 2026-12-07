@@ -13,7 +13,7 @@ import { CAPTION_STYLE_LIST } from '@engine/captions'
 import { adSources, pictureSizes } from '../adSources'
 import { useAI } from '../aiState'
 import { useEditor } from '../store'
-import { exportVideo } from '../actions'
+import { exportVideo, openDraft } from '../actions'
 import { VoicePicker } from './VoicePicker'
 import { PreviewPanel } from './PreviewPanel'
 import { Icon } from './Icons'
@@ -48,7 +48,9 @@ export function AdMaker() {
   const tpl = adTemplate(templateId)
 
   const writer = ai ? textModel(ai) : null
-  const [useAIWriter, setUseAIWriter] = useState(true)
+  const [writerChoice, setWriterChoice] = useState<boolean | null>(null)
+  const useAIWriter = writerChoice ?? !writer?.tokenSaver
+  const automaticHookWriter = writer?.tokenSaver ? null : writer
   const [storyboard, setStoryboard] = useState<AdStoryboard | null>(null)
   const [hooks, setHooks] = useState<string[]>([])
   const [note, setNote] = useState<string | null>(null)
@@ -90,7 +92,7 @@ export function AdMaker() {
   useEffect(() => {
     if (step !== 2) return
     if (!storyboard) void write().then(setStoryboard)
-    if (!hooks.length) void getHooks(writer, brief.product || brief.context || t(tpl.titleKey), bangla ? 'bn' : 'en').then((r) => setHooks(r.hooks))
+    if (!hooks.length) void getHooks(automaticHookWriter, brief.product || brief.context || t(tpl.titleKey), bangla ? 'bn' : 'en').then((r) => setHooks(r.hooks))
   }, [step])
 
   const addPhotos = async () => {
@@ -141,8 +143,7 @@ export function AdMaker() {
         ...adSources(info.sharedPath),
         onProgress: (f) => setBusy(`${t('common.working')} ${Math.round(f * 100)}%`)
       })
-      useEditor.getState().edit(() => project)
-      useEditor.setState({ playhead: 0, selectedId: null })
+      if (!await openDraft(project)) return false
       setBuilt(true)
       return true
     } catch (e) { setError(String((e as Error).message ?? e)); return false } finally { setBusy(null) }
@@ -244,15 +245,17 @@ export function AdMaker() {
               <p className="hint">{t('ux.ad.hooksHint')}</p>
               <ul className="hook-list" data-testid="ad-hooks">
                 {hooks.map((h) => (
-                  <li key={h}><button className={storyboard?.scenes[0]?.headline === h ? 'on' : ''} onClick={() => storyboard && scene(0, { headline: h, voice: h })} data-testid="ad-hook">{h}</button></li>
+                  <li key={h}><button className={storyboard?.scenes[0]?.headline === h ? 'on' : ''} onClick={() => storyboard && scene(0, { headline: h })} data-testid="ad-hook">{h}</button></li>
                 ))}
                 {!hooks.length && <li><progress /></li>}
               </ul>
-              <button className="link" onClick={() => void getHooks(writer, brief.product || brief.context || t(tpl.titleKey), bangla ? 'bn' : 'en').then((r) => setHooks(r.hooks))}>{t('ux.ad.moreHooks')}</button>
+              {writer && <button className="link" onClick={() => void getHooks(writer, brief.product || brief.context || t(tpl.titleKey), bangla ? 'bn' : 'en').then((r) => setHooks(r.hooks))}>
+                {writer?.tokenSaver ? t('ux.ad.aiHooks') : t('ux.ad.moreHooks')}
+              </button>}
             </fieldset>
             <fieldset className="group">
               <legend>{t('desk.storyboard')}</legend>
-              {writer ? <label className="inline"><input type="checkbox" checked={useAIWriter} onChange={(e) => setUseAIWriter(e.target.checked)} /> {t('ad.useAI')} · {writer.name}</label>
+              {writer ? <label className="inline"><input type="checkbox" checked={useAIWriter} onChange={(e) => setWriterChoice(e.target.checked)} /> {t('ad.useAI')} · {writer.tokenSaver ? t('ai.tokenSaver') : writer.name}</label>
                 : <p className="hint">{t('ad.noAIHint')}</p>}
               <div className="pair">
                 <button disabled={!!busy} onClick={async () => setStoryboard(await write())} data-testid="ad-write">{t('ux.ad.rewrite')}</button>

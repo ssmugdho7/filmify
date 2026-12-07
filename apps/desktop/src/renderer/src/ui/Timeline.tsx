@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cutPoints, isMainTrack, packMain, reorderMain } from '@engine/edit'
 import type { Clip } from '@engine/model'
 import { clipEnd, contentKind, cueEnd, cueStart, cueText, projectDuration } from '@engine/model'
@@ -17,6 +17,7 @@ export function Timeline() {
   const s = useEditor()
   const { project, pxPerSecond: px, t } = s
   const scroller = useRef<HTMLDivElement>(null)
+  const [snapping, setSnapping] = useState(true)
   // Ctrl/⌘ + scroll (or a trackpad pinch) zooms the timeline around the pointer.
   useEffect(() => {
     const el = scroller.current!
@@ -41,6 +42,7 @@ export function Timeline() {
   }
 
   const snap = (v: number, id: string) => {
+    if (!snapping) return v
     let best = v, dist = SNAP_PX / px
     for (const p of snapPoints(allClips, id, s.playhead)) if (Math.abs(p - v) < dist) { best = p; dist = Math.abs(p - v) }
     return best
@@ -57,7 +59,9 @@ export function Timeline() {
   /** Drag a clip body to move it (also to another track of the same kind); drag an edge to trim. */
   const dragClip = (e: React.PointerEvent, clip: Clip, mode: 'move' | 'left' | 'right') => {
     e.stopPropagation()
+    if (e.button !== 0) return
     s.select(clip.id)
+    const origin = findClip(project, clip.id)!
     const startX = e.clientX, startY = e.clientY
     const orig = { ...clip }
     const isMedia = contentKind(clip.content) === 'media'
@@ -77,8 +81,9 @@ export function Timeline() {
           const endSnap = snap(orig.start + dt + orig.duration, clip.id)
           if (endSnap !== orig.start + dt + orig.duration) c.start = Math.max(0, endSnap - orig.duration)
           const rowDelta = Math.round((ev.clientY - startY) / TRACK_H)
-          const ti = f.ti + rowDelta
-          if (rowDelta && p.tracks[ti] && p.tracks[ti].kind === f.track.kind && ti !== f.ti) {
+          const requested = origin.ti + rowDelta
+          const ti = p.tracks[requested]?.kind === origin.track.kind ? requested : origin.ti
+          if (ti !== f.ti) {
             p.tracks[f.ti].clips.splice(f.ci, 1); p.tracks[ti].clips.push(c)
             return { project: p, dirty: true }
           }
@@ -103,7 +108,12 @@ export function Timeline() {
       useEditor.setState((st) => {
         const p = structuredClone(st.project)
         const f = findClip(p, clip.id)
-        if (!f || !isMainTrack(p, f.ti)) return {}
+        if (!f) return {}
+        if (!isMainTrack(p, f.ti)) {
+          if (!isMainTrack(p, origin.ti)) return {}
+          packMain(p)
+          return { project: p }
+        }
         const mid = f.clip.start + f.clip.duration / 2
         const others = p.tracks[f.ti].clips.filter((x) => x.id !== clip.id)
         reorderMain(p, clip.id, others.filter((x) => x.start + x.duration / 2 < mid).length)
@@ -124,7 +134,7 @@ export function Timeline() {
   }
 
   const ticks: number[] = []
-  const step = px > 150 ? 0.5 : px > 60 ? 1 : px > 25 ? 5 : 10
+  const step = px > 150 ? 0.5 : px > 60 ? 1 : px > 25 ? 5 : px > 5 ? 10 : px > 1 ? 30 : Math.ceil(60 / px / 60) * 60
   for (let x = 0; x <= width / px; x += step) ticks.push(x)
 
   return (
@@ -132,7 +142,13 @@ export function Timeline() {
       <div className="timeline-tools">
         <span className="hint">{t('ux.timelineHint')}</span>
         <span className="spacer" />
-        <label className="inline">{t('desk.zoom')}<input type="range" min={10} max={400} value={px} onChange={(e) => s.setZoom(Number(e.target.value))} aria-label={t('ux.timelineZoom')} /></label>
+        <button aria-pressed={snapping} className={snapping ? 'on' : ''} onClick={() => setSnapping(!snapping)} data-testid="timeline-snap">{t('ux.snap')}</button>
+        <button onClick={() => {
+          const el = scroller.current!
+          s.setZoom((el.clientWidth - HEAD_W - 16) / duration)
+          el.scrollLeft = 0
+        }} data-testid="timeline-fit">{t('ux.fitTimeline')}</button>
+        <label className="inline">{t('desk.zoom')}<input type="range" min={0.5} max={600} step="any" value={px} onChange={(e) => s.setZoom(Number(e.target.value))} aria-label={t('ux.timelineZoom')} /></label>
       </div>
       <div className="tracks" ref={scroller}>
         <div className="tracks-inner" style={{ width: width + HEAD_W }}>
@@ -143,7 +159,7 @@ export function Timeline() {
             <div className={`track ${track.kind} ${isMainTrack(project, ti) ? 'main' : ''}`} key={track.id} style={{ height: TRACK_H }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => onDrop(e, ti)}>
               <div className="track-head" style={{ width: HEAD_W }}>
                 <span title={track.name}>{trackName(track.name, t)}</span>
-                <button className="mini" title={track.kind === 'audio' ? 'Mute' : 'Hide'} aria-pressed={track.kind === 'audio' ? track.isMuted : track.isHidden}
+                <button className="mini" aria-label={`${t(track.kind === 'audio' ? 'ux.trackMute' : 'ux.trackHide')} · ${trackName(track.name, t)}`} aria-pressed={track.kind === 'audio' ? track.isMuted : track.isHidden}
                   onClick={() => s.edit((p) => { const tr = p.tracks[ti]; if (tr.kind === 'audio') tr.isMuted = !tr.isMuted; else tr.isHidden = !tr.isHidden })}>
                   {track.kind === 'audio' ? (track.isMuted ? '🔇' : '🔊') : track.isHidden ? '◌' : '●'}
                 </button>
@@ -161,6 +177,14 @@ export function Timeline() {
                   )) : []), ...track.clips.map((clip) => (
                     <div key={clip.id} className={`clip ${contentKind(clip.content)} ${s.selectedId === clip.id ? 'selected' : ''}`}
                       style={{ left: clip.start * px, width: Math.max(clip.duration * px, 6) }}
+                      role="button" tabIndex={0} aria-pressed={s.selectedId === clip.id}
+                      onKeyDown={(e) => {
+                        if (e.key !== 'Enter' && e.key !== ' ') return
+                        e.preventDefault()
+                        e.stopPropagation()
+                        s.select(clip.id)
+                        s.seek(clip.start)
+                      }}
                       onPointerDown={(e) => dragClip(e, clip, 'move')} data-testid="clip" title={clipLabel(project, clip, t)}>
                       <div className="handle left" onPointerDown={(e) => dragClip(e, clip, 'left')} />
                       <span className="label">{clipLabel(project, clip, t)}</span>

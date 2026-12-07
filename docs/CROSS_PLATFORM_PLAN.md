@@ -1,7 +1,7 @@
 # Cross-platform plan (Mac + Windows)
 
 **Decision (6 Dec 2026):** one app for macOS and Windows, built with Electron. The Swift app stays the working macOS app
-until the new one catches up, then it is renamed "Chalchitra Studio (Mac native)".
+as the native macOS edition of Filmify.
 
 ## Shape
 

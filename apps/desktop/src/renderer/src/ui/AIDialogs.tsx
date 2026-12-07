@@ -1,11 +1,12 @@
 // AI Voice (text → voice-over at the playhead) and Script to Video (script → scenes, voice-over and captions).
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { aiWriter, synthesize, textModel, TONES, type Tone, type VoiceEngine, type VoiceOption } from '@engine/ai'
+import { aiWriter, synthesize, textModel, TONES, WritingBudgetError, type Tone, type VoiceEngine, type VoiceOption } from '@engine/ai'
 import { CAPTION_STYLE_LIST, captionStyle, chunkCues } from '@engine/captions'
 import { ASPECTS, mediaContent, newClip, pathToFileURL, uuid, type AspectPreset, type CaptionStyleID } from '@engine/model'
 import { probeMedia } from '@engine/media'
 import { buildScriptVideo, estimateWordTimings, voiceTrack } from '@engine/scriptToVideo'
 import { useAI } from '../aiState'
+import { openDraft } from '../actions'
 import { useEditor } from '../store'
 import { VoicePicker } from './VoicePicker'
 
@@ -117,12 +118,12 @@ export function ScriptDialog({ onClose }: { onClose: () => void }) {
     try {
       const platform = aspect === 'portrait9x16' ? 'short vertical (Reels/Shorts/TikTok)' : 'YouTube'
       setScript(await aiWriter.script(writer, topic, lang === 'bn' || hasBangla(topic), seconds, platform, tone))
-    } catch (e) { setError(String((e as Error).message ?? e)) } finally { setBusy(null) }
+    } catch (e) { setError(e instanceof WritingBudgetError ? t('ai.tokenBudgetExceeded') : String((e as Error).message ?? e)) } finally { setBusy(null) }
   }
 
   const create = async () => {
     if (!ai || !voice || !script.trim()) return
-    setError(null)
+    setError(null); setBusy(t('common.working'))
     try {
       const project = await buildScriptVideo({
         script, aspect, captionStyle: style, visuals: useMedia ? visuals : [],
@@ -130,16 +131,20 @@ export function ScriptDialog({ onClose }: { onClose: () => void }) {
         onProgress: (d, n) => setBusy(`${t('common.working')} ${d}/${n}`)
       })
       setBusy(t('common.working'))
-      useEditor.getState().edit(() => project)
-      onClose()
+      if (await openDraft(project)) onClose()
     } catch (e) { setError(String((e as Error).message ?? e)) } finally { setBusy(null) }
   }
 
   return (
     <Modal title={t('tool.script')} onClose={onClose} wide>
+      <div className="pair">
+        <p className="hint">{t('desk.contentStudioHint')}</p>
+        <button className="link" disabled={!!busy} onClick={() => { onClose(); useEditor.getState().setPage('content') }}>{t('ux.nav.content')}</button>
+      </div>
       {writer && (
         <fieldset className="group">
           <legend>{t('ai.writeScript')} · {writer.name}</legend>
+          {writer.tokenSaver && <p className="hint">{t('ai.tokenSaver')}</p>}
           <input type="text" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder={t('ai.topic')} />
           <div className="pair">
             <label>{seconds}s <input type="range" min={15} max={300} step={15} value={seconds} onChange={(e) => setSeconds(+e.target.value)} /></label>

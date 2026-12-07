@@ -86,9 +86,9 @@ jobs:
         run: |
           if [ "$RUNNER_OS" = "macOS" ]; then
             app="$(ls -d release/mac-arm64/*.app 2>/dev/null || ls -d release/mac/*.app)"
-            export CHALCHITRA_PACKAGED_APP="$app/Contents/MacOS/Chalchitra Studio"
+            export CHALCHITRA_PACKAGED_APP="$app/Contents/MacOS/Filmify"
           else
-            export CHALCHITRA_PACKAGED_APP="$PWD/release/win-unpacked/Chalchitra Studio.exe"
+            export CHALCHITRA_PACKAGED_APP="$PWD/release/win-unpacked/Filmify.exe"
           fi
           echo "Testing $CHALCHITRA_PACKAGED_APP"
           npx vitest run --config vitest.export.config.ts tests/packaged

@@ -17,6 +17,9 @@ const errors: string[] = []
 
 beforeAll(async () => {
   ;({ app, page } = await launch())
+  await app.evaluate(({ dialog }) => {
+    dialog.showMessageBox = async () => ({ response: 1, checkboxChecked: false })
+  })
   page.on('pageerror', (e) => errors.push(String(e)))
 })
 afterAll(async () => { await app?.close() })

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { musicVideoProject } from '@engine/layers'
 import { probeMedia } from '@engine/media'
 import { ASPECTS, type AspectPreset, type VisualizerLayer } from '@engine/model'
+import { openDraft } from '../actions'
 import { useEditor } from '../store'
 import { Modal } from './AIDialogs'
 
@@ -26,8 +27,7 @@ export function MusicVideoDialog({ onClose }: { onClose: () => void }) {
       const d = (await probeMedia(audio))?.duration
       if (!d) throw new Error(t('desk.unreadableAudio'))
       const project = musicVideoProject(image, audio, d, style, aspect)
-      useEditor.getState().edit(() => project)
-      onClose()
+      if (await openDraft(project)) onClose()
     } catch (e) { setError(String((e as Error).message ?? e)) } finally { setBusy(false) }
   }
 

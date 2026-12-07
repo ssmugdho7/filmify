@@ -38,13 +38,13 @@ final class ScreenRecorder: NSObject, ObservableObject {
         var errorDescription: String? {
             switch self {
             case .screenPermission:
-                return "Chalchitra Studio needs permission to record the screen. Open System Settings › Privacy & Security › " +
-                    "Screen & System Audio Recording, turn on Chalchitra Studio, then quit and reopen the app."
+                return "Filmify needs permission to record the screen. Open System Settings › Privacy & Security › " +
+                    "Screen & System Audio Recording, turn on Filmify, then quit and reopen the app."
             case .micPermission:
-                return "Microphone access is off. Turn on Chalchitra Studio in System Settings › Privacy & Security › " +
+                return "Microphone access is off. Turn on Filmify in System Settings › Privacy & Security › " +
                     "Microphone, or record without the microphone."
             case .nothingToRecord:
-                return "No display or window is available to record. If you just allowed screen recording, quit and reopen Chalchitra Studio."
+                return "No display or window is available to record. If you just allowed screen recording, quit and reopen Filmify."
             case .notRecording:
                 return "The recording did not start, so there is nothing to save."
             }

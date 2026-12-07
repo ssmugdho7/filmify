@@ -1,8 +1,10 @@
-# Chalchitra Studio (চলচ্চিত্র স্টুডিও)
+# Filmify
 
 [![CI](https://github.com/ssmugdho7/filmify/actions/workflows/ci.yml/badge.svg)](https://github.com/ssmugdho7/filmify/actions/workflows/ci.yml)
 
-A native macOS video maker for YouTube, Facebook Reels, tutorials and ads. Bangla and English UI.
+A video maker for YouTube, Facebook Reels, tutorials and ads with English and Bangla UI.
+
+The [macOS and Windows desktop edition](apps/desktop/README.md) includes Create Content. The table and build commands below describe the native Swift macOS edition.
 
 | Feature | Where it lives |
 |---|---|
@@ -40,8 +42,8 @@ xcodebuild -project Chalchitra.xcodeproj -scheme Chalchitra -configuration Debug
 Without Xcode (Command Line Tools only, `xcode-select --install`):
 
 ```bash
-./scripts/build-app.sh --install   # builds and installs "/Applications/Chalchitra Studio.app"
-open -a "Chalchitra Studio"        # or Cmd-Space and type "Chalchitra", or use Launchpad
+./scripts/build-app.sh --install   # builds and installs "/Applications/Filmify Native.app"
+open -a "Filmify Native"        # or Cmd-Space and type "Filmify", or use Launchpad
 ./scripts/test.sh                  # runs the tests, including real exports in every aspect ratio
 ```
 

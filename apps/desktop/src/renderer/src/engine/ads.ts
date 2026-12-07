@@ -214,7 +214,18 @@ export function parseStoryboard(raw: string, imageCount: number): AdStoryboard {
 }
 
 export async function aiStoryboard(m: TextModel, b: AdBrief): Promise<AdStoryboard> {
-  const raw = await m.complete('You are a direct-response video ad writer. Reply with one JSON object and nothing else.', storyboardPrompt(b), 3000)
+  const compact = [
+    `${b.bangla ? 'Bangla' : 'English'} · ${b.seconds}s · ${b.tone} · ${b.product}`,
+    b.context, b.price && `Price: ${b.price}`, b.oldPrice && `Was: ${b.oldPrice}`, b.cta && `Action: ${b.cta}`,
+    b.script && `Preserve spoken script: ${b.script}`, `Media count: ${b.imageCount}`
+  ].filter(Boolean).join('\n')
+  const raw = m.tokenSaver
+    ? await m.complete(
+      'Write 4–6 short scenes using supplied claims. JSON only: {title,language,musicMood,scenes:[{kind,headline,voice,imageIndex,price,oldPrice}]}. Start with hook, end with cta. Use null or zero-based imageIndex. Music: upbeat, calm, corporate or cinematic.',
+      compact,
+      Math.min(3000, Math.max(b.bangla ? 1200 : 780, Math.ceil(b.script.trim().split(/\s+/).length * (b.bangla ? 6.5 : 2)) + 250))
+    )
+    : await m.complete('You are a direct-response video ad writer. Reply with one JSON object and nothing else.', storyboardPrompt(b), 3000)
   return parseStoryboard(raw, b.imageCount)
 }
 
@@ -275,6 +286,12 @@ export interface AdRequest {
   captions?: boolean
   /** Length of an audio file in seconds. */
   durationOf: (path: string) => Promise<number | undefined>
+  /** Exact timeline duration for content presets. Narration stays intact or the build reports that it cannot fit. */
+  targetSeconds?: number
+  /** Keep a content cut within its format while limiting holds after each spoken or readable beat. */
+  contentPacing?: { minimum: number; holdSeconds: number }
+  /** Two independent system voice jobs at most. Cloud calls still run one at a time. */
+  parallelVoices?: boolean
   onProgress?: (fraction: number) => void
   signal?: AbortSignal
 }
@@ -335,7 +352,7 @@ export function fitScale(img: Size | undefined, canvas: Size, box: { w: number; 
 }
 
 function addScene(p: Project, L: Layout, ti: { img: number; text: number }, tpl: AdTemplate, brand: BrandKit, scene: AdScene,
-  image: MediaItem | null, sizes: Map<string, Size>, bangla: boolean, title: string, start: number, length: number): void {
+  image: MediaItem | null, sizes: Map<string, Size>, bangla: boolean, title: string, start: number, length: number, limitFootage = false): void {
   const end = start + length
   const light = tpl.background.type === 'light'
   const photoBg = tpl.background.type === 'image'
@@ -349,7 +366,7 @@ function addScene(p: Project, L: Layout, ti: { img: number; text: number }, tpl:
   const box = L.landscape ? { x: 0.27, y: 0.52, w: 0.44, h: 0.7 } : L.portrait ? { x: 0.5, y: 0.42, w: 0.7, h: 0.3 } : { x: 0.5, y: 0.45, w: 0.6, h: 0.5 }
   const imgScale = image ? fitScale(sizes.get(image.id), { width: L.W, height: L.H }, box) : 0.5
   const textX = L.landscape && showImage ? 0.69 : 0.5
-  const wrap = L.landscape && showImage ? 0.52 : undefined
+  const wrap = L.landscape && showImage ? (limitFootage ? 0.47 : 0.52) : L.portrait && limitFootage ? 0.78 : undefined
   const ys = showImage
     ? (L.landscape ? { head: 0.3, sub: 0.47, extra: 0.66 } : L.portrait ? { head: 0.17, sub: 0.63, extra: 0.67 } : { head: 0.1, sub: 0.78, extra: 0.86 })
     : (L.portrait ? { head: 0.36, sub: 0.48, extra: 0.58 } : { head: 0.36, sub: 0.52, extra: 0.66 })
@@ -366,16 +383,30 @@ function addScene(p: Project, L: Layout, ti: { img: number; text: number }, tpl:
         { baseTransform: tf(box.x, box.y), transitionIn: 'zoomIn', transitionDuration: 0.5 })
       p.tracks[ti.img].clips.push(blob)
     }
-    const c = newClip(mediaContent(image.id), start + 0.1, length - 0.1, {
+    const footage = limitFootage && image.kind === 'video'
+    const delay = limitFootage ? 0 : 0.1
+    const span = footage ? Math.min(length - delay, image.duration) : length - delay
+    const c = newClip(mediaContent(image.id), start + delay, span, {
+      ...(footage ? { volume: 0 } : {}),
       keyframes: [kf(0, tf(box.x, box.y, imgScale)), kf(length, tf(box.x, box.y - 0.01, imgScale * 1.08), 'linear')],
-      transitionIn: scene.kind === 'after' ? 'wipeRight' : 'bounceIn', transitionDuration: 0.55, fadeOut: 0.2
+      transitionIn: limitFootage ? 'none' : scene.kind === 'after' ? 'wipeRight' : 'bounceIn',
+      transitionDuration: 0.55, fadeOut: limitFootage ? Math.min(0.2, span / 3) : 0.2
     })
     c.baseTransform = tf(box.x, box.y, imgScale)
     p.tracks[ti.img].clips.push(c)
   }
+  if (limitFootage && !showImage && scene.kind !== 'hook') {
+    const frame = newClip(shapeContent({
+      kind: 'roundedRect',
+      size: { width: L.W * (L.portrait ? 0.87 : 0.86), height: L.H * (L.portrait ? 0.4 : 0.52) },
+      fill: rgba(0, 0, 0, 0.18), stroke: rgba(1, 1, 1, 0.14), strokeWidth: 2 * L.k
+    }), start, length, { baseTransform: tf(0.5, L.portrait ? 0.4 : 0.45) })
+    p.tracks[ti.img].clips.push(frame)
+  }
 
   const clips: Clip[] = []
-  switch (scene.kind === 'countdown' && [...scene.headline].length > 3 ? 'feature' : scene.kind) {
+  const withPicture = limitFootage && showImage && scene.kind === 'endCard'
+  switch (withPicture || (scene.kind === 'countdown' && [...scene.headline].length > 3) ? 'feature' : scene.kind) {
     case 'countdown':
       clips.push(textClip(scene.headline, L, 420, accent, 'slam', head, { y: 0.45, start, end }))
       break
@@ -398,8 +429,12 @@ function addScene(p: Project, L: Layout, ti: { img: number; text: number }, tpl:
       const label = scene.kind === 'cta' ? (brand.cta.trim() ? ctaButton(brand.cta, bangla) : scene.headline) : null
       // When the button already says the headline, the headline shows the brand or product name instead.
       const headline = label && label === scene.headline ? (brand.name.trim() || title) : scene.headline
-      clips.push(textClip(up(headline), L, 110, ink, tpl.headlineAnimation, head, { y: y - 0.1, start, end }))
-      if (scene.subhead) clips.push(textClip(scene.subhead, L, 52, ink, tpl.subAnimation, body, { y: y + 0.02, start: start + 0.35, end }))
+      const size = limitFootage ? 88 : 110
+      clips.push(textClip(up(headline), L, size, ink, tpl.headlineAnimation, head, { y: y - 0.1, wrap, start, end }))
+      if (scene.subhead) {
+        const detailY = limitFootage ? y - 0.06 + textHalfHeight(up(headline), size, wrap ?? 0.8, L) : y + 0.02
+        clips.push(textClip(scene.subhead, L, 52, ink, tpl.subAnimation, body, { y: detailY, wrap, start: start + 0.35, end }))
+      }
       if (label) {
         clips.push(textClip(label, L, 64, brandColor(brand, 'light'), 'bounce', head, { y: y + 0.12, box: brandColor(brand, 'accent'), start: start + 0.6, end }))
       }
@@ -418,9 +453,12 @@ function addScene(p: Project, L: Layout, ti: { img: number; text: number }, tpl:
         if (scene.subhead) clips.push(textClip(scene.subhead, L, 44, brandColor(brand, 'dark'), 'slideIn', body, { x, y: L.portrait ? 0.67 : 0.87, wrap: 0.5, box: brandColor(brand, 'light'), start: start + 0.5, end }))
         break
       }
-      const size = scene.kind === 'hook' || scene.kind === 'title' || scene.kind === 'greeting' ? 120 : 96
+      const size = limitFootage
+        ? scene.kind === 'hook' ? 108 : 88
+        : scene.kind === 'hook' || scene.kind === 'title' || scene.kind === 'greeting' ? 120 : 96
       const tag = scene.kind === 'before' ? rgba(0.85, 0.2, 0.2) : scene.kind === 'after' ? rgba(0.1, 0.65, 0.3) : undefined
-      clips.push(textClip(up(scene.headline), L, size, ink, tpl.headlineAnimation, head, { x: textX, y: headY, wrap, box: tag, stroke: photoBg ? { ...BLACK } : undefined, start, end }))
+      const animation = limitFootage && scene.kind === 'hook' ? 'none' : tpl.headlineAnimation
+      clips.push(textClip(up(scene.headline), L, size, ink, animation, head, { x: textX, y: headY, wrap, box: tag, stroke: photoBg ? { ...BLACK } : undefined, start, end }))
       // Below the headline, however many lines it wraps to.
       const below = headY + textHalfHeight(up(scene.headline), size, wrap ?? (L.landscape ? 0.8 : 0.86), L)
       if (!showImage && !photoBg && !tag) {
@@ -431,7 +469,8 @@ function addScene(p: Project, L: Layout, ti: { img: number; text: number }, tpl:
       }
       if (scene.subhead) {
         const y = photoBg ? Math.max(headY + 0.08, below + 0.04) : showImage ? ys.sub : Math.max(ys.sub + 0.03, below + 0.07)
-        clips.push(textClip(scene.subhead, L, 56, photoBg ? { ...WHITE } : ink, tpl.subAnimation, body, { x: textX, y, wrap, start: start + 0.4, end }))
+        const reveal = limitFootage && scene.kind !== 'hook' ? Math.min(length * 0.45, 2.4) : 0.4
+        clips.push(textClip(scene.subhead, L, limitFootage ? 46 : 56, photoBg ? { ...WHITE } : ink, tpl.subAnimation, body, { x: textX, y, wrap, start: start + reveal, end }))
       }
     }
   }
@@ -445,6 +484,28 @@ function addScene(p: Project, L: Layout, ti: { img: number; text: number }, tpl:
 }
 
 const audioItem = (path: string, duration: number): MediaItem => ({ id: uuid(), url: pathToFileURL(path), kind: 'audio', duration })
+
+export class SceneDurationError extends Error {
+  constructor(readonly minimumSeconds: number) { super(`The narration needs at least ${minimumSeconds} seconds.`) }
+}
+
+export class SparseContentError extends Error {
+  constructor(readonly fittedSeconds: number, readonly requiredSeconds: number) {
+    super(`This material fits about ${fittedSeconds}s. The selected format starts at ${requiredSeconds}s.`)
+  }
+}
+
+export function fitSceneLengths(weights: number[], minimums: number[], target: number): number[] {
+  const minimum = minimums.reduce((sum, value) => sum + value, 0)
+  if (minimum - target > 1e-6) throw new SceneDurationError(Math.ceil(minimum))
+  const extra = Math.max(0, target - minimum)
+  const totalWeight = weights.reduce((sum, value) => sum + value, 0)
+  const fitted = minimums.map((value, index) => value + extra * weights[index] / totalWeight)
+  // Put the rounding remainder in the last scene.
+  const last = fitted.length - 1
+  fitted[last] = target - fitted.slice(0, last).reduce((sum, value) => sum + value, 0)
+  return fitted
+}
 
 export async function buildAd(req: AdRequest): Promise<Project> {
   const sb = req.storyboard, tpl = req.template, brand = req.brand
@@ -462,17 +523,34 @@ export async function buildAd(req: AdRequest): Promise<Project> {
   // 1. Voice: one line per scene, or the user's recording spread over the scenes.
   const sceneVoice: (MediaItem | null)[] = sb.scenes.map(() => null)
   const recorded = req.recordedVoice ?? null
-  if (!recorded && req.speak) {
-    for (const [i, s] of sb.scenes.entries()) {
-      if (req.signal?.aborted) throw new DOMException('Cancelled', 'AbortError')
-      const line = s.voice?.trim()
-      if (line) {
-        const path = await req.speak(line)
+  const target = req.targetSeconds
+  let minimumLength = sb.scenes.length * 1.2
+  const checkDuration = () => {
+    if (target !== undefined && minimumLength - target > 1e-6) throw new SceneDurationError(Math.ceil(minimumLength))
+  }
+  checkDuration()
+  const speak = req.speak
+  if (!recorded && speak) {
+    const batchSize = req.parallelVoices ? 2 : 1
+    for (let start = 0; start < sb.scenes.length; start += batchSize) {
+      req.signal?.throwIfAborted()
+      const batch = await Promise.allSettled(sb.scenes.slice(start, start + batchSize).map(async (scene) => {
+        const line = scene.voice?.trim()
+        if (!line) return null
+        const path = await speak(line)
         const d = await req.durationOf(path)
         if (!d) throw new Error('The voice-over file could not be read.')
-        sceneVoice[i] = audioItem(path, d)
+        return audioItem(path, d)
+      }))
+      req.signal?.throwIfAborted()
+      for (const [index, result] of batch.entries()) {
+        if (result.status === 'rejected') throw result.reason
+        const item = result.value
+        sceneVoice[start + index] = item
+        if (item) minimumLength += Math.max(0, item.duration + 0.28 - 1.2)
       }
-      req.onProgress?.((0.8 * (i + 1)) / sb.scenes.length)
+      checkDuration()
+      req.onProgress?.((0.8 * (start + batch.length)) / sb.scenes.length)
     }
   }
 
@@ -487,6 +565,29 @@ export async function buildAd(req: AdRequest): Promise<Project> {
     const weights = sb.scenes.map((s) => Math.max([...(s.voice || s.headline)].length, 8))
     const total = weights.reduce((a, b) => a + b, 0), span = recorded.duration + 0.6
     lengths = weights.map((w) => Math.max((span * w) / total, 1.2))
+  }
+
+  const timed = target !== undefined
+  if (timed) {
+    const pace = req.contentPacing
+    const minimums = sceneVoice.map((item, i) => item
+      ? Math.max(1.2, item.duration + 0.28)
+      : pace ? lengths[i] : 1.2)
+    if (pace) {
+      const holds = sb.scenes.map((scene, i) => {
+        const media = scene.imageIndex == null ? null : req.images[scene.imageIndex]
+        // Give a real shot time to be seen. A still title card only earns the normal pacing allowance.
+        const footage = media?.kind === 'video' ? Math.max(0, media.duration - minimums[i]) : 0
+        const extra = Math.min(footage, pace.holdSeconds)
+        return i === 0 && sb.scenes.length > 1 ? Math.min(0.65, pace.holdSeconds) : pace.holdSeconds + extra
+      })
+      const supported = minimums.reduce((sum, value, i) => sum + value + holds[i], 0)
+      const fitted = Math.min(target, supported)
+      if (fitted < pace.minimum) throw new SparseContentError(Math.floor(fitted), pace.minimum)
+      lengths = fitSceneLengths(holds, minimums, fitted)
+    } else {
+      lengths = fitSceneLengths(lengths, minimums, target)
+    }
   }
 
   // 3. Scenes.
@@ -505,20 +606,20 @@ export async function buildAd(req: AdRequest): Promise<Project> {
       bg.color.brightness = -0.12
     } else {
       const colors = backgroundColors(tpl, brand).slice()
-      if (scene.kind === 'after' || scene.kind === 'cta') colors.reverse()
+      if (scene.kind === 'after' || scene.kind === 'cta' || (timed && scene.kind === 'endCard')) colors.reverse()
       bg = newClip(gradientContent({ colors, angle: 100 + (Math.trunc(t * 37) % 60), drift: 5 }), t, len)
     }
     bg.transitionIn = i === 0 ? 'crossfade' : tpl.transition
     bg.transitionDuration = 0.45
     p.tracks[ti.bg].clips.push(bg)
-    addScene(p, L, ti, tpl, brand, scene, image, req.sizes, bangla, sb.title, t, len)
+    addScene(p, L, ti, tpl, brand, scene, image, req.sizes, bangla, sb.title, t, len, timed)
 
     const v = sceneVoice[i]
     if (v) {
       p.media.push(v)
       p.tracks[ti.voice].clips.push(newClip(mediaContent(v.id), t + 0.15, v.duration))
       words.push(estimateWordTimings(scene.voice ?? '', t + 0.15, v.duration))
-    } else if (recorded && scene.voice?.trim()) {
+    } else if ((recorded || timed) && scene.voice?.trim()) {
       words.push(estimateWordTimings(scene.voice, t, len))
     }
     if (i > 0 && sfx) {

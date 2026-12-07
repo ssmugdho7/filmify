@@ -18,6 +18,7 @@ import { ResetTips } from './Tour'
 
 const NAV: { page: Page; icon: string; key: string }[] = [
   { page: 'home', icon: 'home', key: 'ux.nav.home' },
+  { page: 'content', icon: 'play', key: 'ux.nav.content' },
   { page: 'ad', icon: 'megaphone', key: 'ux.nav.ad' },
   { page: 'editor', icon: 'scissors', key: 'ux.nav.editor' },
   { page: 'record', icon: 'screen', key: 'ux.nav.record' },
@@ -29,7 +30,7 @@ const NAV: { page: Page; icon: string; key: string }[] = [
   { page: 'learn', icon: 'help', key: 'ux.nav.learn' }
 ]
 
-export function Nav() {
+export function Nav({ inactive = false }: { inactive?: boolean }) {
   const page = useEditor((s) => s.page), t = useEditor((s) => s.t), lang = useEditor((s) => s.lang)
   const go = (p: Page) => useEditor.getState().setPage(p)
   const item = (p: Page, icon: string, key: string) => (
@@ -38,8 +39,8 @@ export function Nav() {
     </button>
   )
   return (
-    <nav className="nav" aria-label={t('ux.nav')}>
-      <div className="nav-brand" title={t('app.name')}>চ</div>
+    <nav className="nav" aria-label={t('ux.nav')} inert={inactive}>
+      <div className="nav-brand" title={t('app.name')}>F</div>
       {NAV.map((n) => item(n.page, n.icon, n.key))}
       <div className="spacer" />
       {item('settings', 'gear', 'ux.nav.settings')}

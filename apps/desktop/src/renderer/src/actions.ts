@@ -3,25 +3,71 @@ import { exportFrame, exportMP4 } from '@engine/exporter'
 import { findClip, useEditor, type ExportJob, type ExportState } from './store'
 import { encodeWAV } from '@engine/ai'
 import { insertStill, replaceMedia } from '@engine/edit'
-import { contentValue, fileURLToPath, pathToFileURL, uuid, type MediaItem } from '@engine/model'
+import { contentValue, fileURLToPath, pathToFileURL, uuid, type MediaItem, type Project } from '@engine/model'
 import type { VoiceFX } from '@engine/voicefx'
 import { PLATFORMS, type ReframeMode } from '@engine/presets'
 
 const s = () => useEditor.getState()
 const safeName = (n: string) => n.replace(/[\\/:*?"<>|]+/g, '-').trim() || 'Untitled'
 
-export async function openProject(): Promise<void> {
-  const r = await window.api.openProject()
-  if (!r) return
-  try { s().loadProject(r.text, r.path) } catch (e) { s().setError(String(e)) }
+let saving = false
+let replacing = false
+
+async function replaceProject(replace: () => Promise<boolean>): Promise<boolean> {
+  if (replacing || saving || s().tour || s().exportState) return false
+  replacing = true
+  try {
+    if (s().dirty) {
+      const choice = await window.api.confirmProjectChanges(s().lang)
+      if (choice === 'cancel' || (choice === 'save' && !(await saveProject()))) return false
+    }
+    return await replace()
+  } catch (e) {
+    s().setError(String(e))
+    return false
+  } finally {
+    replacing = false
+  }
 }
 
-export async function saveProject(as = false): Promise<void> {
-  let path = s().path
-  if (!path || as) path = await window.api.saveDialog(`${safeName(s().project.name)}.chalchitra.json`, 'project')
-  if (!path) return
-  await window.api.writeText(path, s().saveText())
-  s().markSaved(path)
+export async function createProject(): Promise<boolean> {
+  return replaceProject(async () => { s().newProject(); return true })
+}
+
+export async function openDraft(project: Project): Promise<boolean> {
+  return replaceProject(async () => {
+    s().newProject()
+    useEditor.setState({ project, dirty: true, guide: null, startAction: null })
+    return true
+  })
+}
+
+export async function openProject(): Promise<boolean> {
+  return replaceProject(async () => {
+    const r = await window.api.openProject()
+    if (!r) return false
+    s().loadProject(r.text, r.path)
+    return true
+  })
+}
+
+export async function saveProject(as = false): Promise<boolean> {
+  if (saving || s().tour) return false
+  saving = true
+  try {
+    let path = s().path
+    if (!path || as) path = await window.api.saveDialog(`${safeName(s().project.name)}.filmify.json`, 'project')
+    if (!path) return false
+    const saved = s().project
+    await window.api.writeProject(path, s().saveText())
+    s().markSaved(path, saved)
+    return !s().dirty
+  } catch (e) {
+    s().setError(String(e))
+    return false
+  } finally {
+    saving = false
+  }
 }
 
 export async function importMedia(): Promise<void> {
@@ -30,21 +76,27 @@ export async function importMedia(): Promise<void> {
 }
 
 /** Writes positioned chunks from the exporter straight to a file through the main process. */
-export async function fileWritable(path: string): Promise<{ writable: WritableStream<{ type: 'write'; data: Uint8Array; position: number }>; close: () => Promise<void> }> {
-  const id = await window.api.fileOpen(path)
+export async function fileWritable(path: string, staged = false): Promise<{ writable: WritableStream<{ type: 'write'; data: Uint8Array; position: number }>; close: (commit?: boolean) => Promise<void> }> {
+  const id = await window.api.fileOpen(path, staged)
   const writable = new WritableStream<{ type: 'write'; data: Uint8Array; position: number }>({
     write: (chunk) => window.api.fileWrite(id, chunk.position, chunk.data)
   })
-  return { writable, close: () => window.api.fileClose(id) }
+  return { writable, close: (commit) => window.api.fileClose(id, commit) }
 }
 
 /** Opens the export sheet (pick platforms and how to reframe). */
 export function exportVideo(): void {
-  s().setExportState({ phase: 'choose', jobs: [] })
+  const st = s()
+  if (st.exportState || st.tour) return
+  if (!st.project.tracks.some((t) => t.clips.length) && !st.project.captions.length) {
+    st.setError(st.t('export.empty'))
+    return
+  }
+  st.setExportState({ phase: 'choose', jobs: [] })
 }
 
 /** Exports the project once per chosen platform. One platform asks for a file name; several ask for a folder. */
-export async function runExports(presetIds: string[], mode: ReframeMode): Promise<void> {
+export async function runExports(presetIds: string[], mode: ReframeMode, frameRate?: number, videoBitrate?: number): Promise<void> {
   const project = s().project
   const presets = presetIds.map((id) => PLATFORMS.find((p) => p.id === id)!).filter(Boolean)
   if (!presets.length) return
@@ -68,16 +120,21 @@ export async function runExports(presetIds: string[], mode: ReframeMode): Promis
   update(0, {})
   for (let i = 0; i < jobs.length; i++) {
     if (abort.signal.aborted) { update(i, { done: true, error: s().t('export.cancelled') }); continue }
-    const out = await fileWritable(jobs[i].path)
     try {
-      await exportMP4(project, {
-        writable: out.writable, signal: abort.signal, preset: presets[i], reframe: mode,
-        onProgress: (progress) => update(i, { progress })
-      })
-      await out.close()
+      const out = await fileWritable(jobs[i].path, true)
+      let complete = false
+      try {
+        await exportMP4(project, {
+          writable: out.writable, signal: abort.signal, preset: presets[i], reframe: mode, frameRate, videoBitrate,
+          onProgress: (progress) => update(i, { progress })
+        })
+        abort.signal.throwIfAborted()
+        complete = true
+      } finally {
+        await out.close(complete)
+      }
       update(i, { progress: 1, done: true })
     } catch (e) {
-      await out.close()
       update(i, { done: true, error: abort.signal.aborted ? s().t('export.cancelled') : String(e) })
     }
   }
@@ -187,8 +244,8 @@ export async function applyVoiceFX(clipId: string, fx: VoiceFX): Promise<void> {
 }
 
 export async function openRecent(path: string): Promise<boolean> {
-  try {
+  return replaceProject(async () => {
     s().loadProject(await window.api.readText(path), path)
     return true
-  } catch (e) { s().setError(String((e as Error).message ?? e)); return false }
+  })
 }

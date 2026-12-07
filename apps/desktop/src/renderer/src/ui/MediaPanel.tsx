@@ -4,7 +4,7 @@ import { cssFont } from '@engine/fonts'
 import { MUSIC_BEDS, REELS_TEMPLATES, SOUND_EFFECTS, TEXT_PRESETS, presetClip, soundItem, type Sound } from '@engine/templates'
 import { mediaURL } from '@engine/media'
 import { useEditor } from '../store'
-import { importMedia } from '../actions'
+import { importMedia, openDraft } from '../actions'
 
 export const formatTime = (s: number) => {
   const m = Math.floor(s / 60), sec = s - m * 60
@@ -97,7 +97,7 @@ export function ReelsList() {
       <ul className="template-list">
         {REELS_TEMPLATES.map((r) => (
           <li key={r.id}>
-            <button onClick={() => useEditor.getState().edit(() => r.make(lang === 'bn'))} data-testid={`reels-${r.id}`}>
+            <button onClick={() => void openDraft(r.make(lang === 'bn'))} data-testid={`reels-${r.id}`}>
               <span className="tpl-thumb" aria-hidden>9:16</span>{t(r.titleKey)}
             </button>
           </li>

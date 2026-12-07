@@ -33,16 +33,16 @@ targets:
     info:
       path: Chalchitra/Resources/Info.plist
       properties:
-        CFBundleDisplayName: Chalchitra Studio
-        CFBundleName: Chalchitra Studio
+        CFBundleDisplayName: Filmify
+        CFBundleName: Filmify
         CFBundleIconFile: AppIcon
         NSHighResolutionCapable: true
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, bn]
         LSApplicationCategoryType: public.app-category.video
-        NSMicrophoneUsageDescription: "Chalchitra records your voice for tutorials and voice-overs."
-        NSScreenCaptureUsageDescription: "Chalchitra records your screen for tutorials."
-        NSSpeechRecognitionUsageDescription: "Chalchitra transcribes audio to create captions."
+        NSMicrophoneUsageDescription: "Filmify records your voice for tutorials and voice-overs."
+        NSScreenCaptureUsageDescription: "Filmify records your screen for tutorials."
+        NSSpeechRecognitionUsageDescription: "Filmify transcribes audio to create captions."
     entitlements:
       path: Chalchitra/Resources/Chalchitra.entitlements
       properties:

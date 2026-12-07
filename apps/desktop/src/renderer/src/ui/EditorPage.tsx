@@ -1,13 +1,13 @@
 // The Editor page, kept simple: a big preview, one row of large labelled tools that are always there, a bar of
 // actions for the selected clip, and the timeline. Panels open on the right; the full Inspector (keyframes and
 // exact numbers) is folded away under "Advanced".
-import { useEffect, useState, type ReactElement } from 'react'
+import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { ASPECTS, TEXT_ANIMATIONS, contentKind, contentValue, textContent, type AspectPreset, type TextLayer } from '@engine/model'
 import { duplicate, splitAt } from '@engine/edit'
 import { intent } from '@engine/intents'
 import { FAMILIES } from '@engine/fonts'
 import { findClip, useEditor, type ToolPanel } from '../store'
-import { exportCurrentFrame, exportVideo, freezeFrame, importToTimeline, openProject, saveProject } from '../actions'
+import { createProject, exportCurrentFrame, exportVideo, freezeFrame, importToTimeline, openProject, saveProject } from '../actions'
 import { PreviewPanel } from './PreviewPanel'
 import { Timeline } from './Timeline'
 import { Inspector } from './Inspector'
@@ -21,6 +21,7 @@ import { localKV, shouldAutoStart } from '@engine/tour'
 type Tool = { id: ToolPanel | 'split' | 'delete' | 'undo' | 'redo' | 'add'; icon: string; key: string; shortcut?: string }
 const TOOLS: Tool[] = [
   { id: 'add', icon: 'plus', key: 'ux.tool.add', shortcut: 'Ctrl/⌘ I' },
+  { id: 'aiEdit', icon: 'sparkle', key: 'aiEdit.title' },
   { id: 'split', icon: 'split', key: 'ux.tool.split', shortcut: 'S' },
   { id: 'delete', icon: 'trash', key: 'ux.tool.delete', shortcut: 'Delete' },
   { id: 'speed', icon: 'speed', key: 'ux.tool.speed' },
@@ -60,9 +61,11 @@ export function EditorPage() {
   const [script, setScript] = useState(false)
   const [help, setHelp] = useState(false)
   const [media, setMedia] = useState(false)
+  const inspector = useRef<HTMLDetailsElement>(null)
+  useEffect(() => { if (panel && inspector.current) inspector.current.open = false }, [panel])
 
   // The first time in the editor, the feature tour starts by itself (until finished or skipped).
-  useEffect(() => { if (shouldAutoStart(localKV(), 'editor')) startTour('editor') }, [])
+  useEffect(() => { if (!useEditor.getState().tour && shouldAutoStart(localKV(), 'editor')) startTour('editor') }, [])
   // A start-page choice can ask the editor to open the file picker or the script box first.
   useEffect(() => {
     const a = useEditor.getState().startAction
@@ -73,9 +76,10 @@ export function EditorPage() {
   }, [])
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
+      if (useEditor.getState().tour || useEditor.getState().exportState) return
+      if (e.key === 'Escape') { useEditor.getState().setPanel(null); setHelp(false); return }
       if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) return
       if (e.key === '?') setHelp((h) => !h)
-      else if (e.key === 'Escape') { useEditor.getState().setPanel(null); setHelp(false) }
       else if (!e.metaKey && !e.ctrlKey && e.key.toLowerCase() === 'z') runTool('zoom')
       else if (!e.metaKey && !e.ctrlKey && e.key.toLowerCase() === 't') runTool('text')
     }
@@ -105,11 +109,12 @@ export function EditorPage() {
           ) : <PreviewPanel />}
         </div>
         <aside className="side">
-          {panel ? <ToolPanelView panel={panel} /> : guide ? <GuideCard /> : <SideHint />}
-          <details className="advanced" data-testid="advanced">
-            <summary>{t('ux.advanced')}</summary>
+          <details ref={inspector} className="advanced" data-testid="advanced"
+            onToggle={(e) => { if (e.currentTarget.open) useEditor.getState().setPanel(null) }}>
+            <summary>{t('ux.clipInspector')}</summary>
             <Inspector />
           </details>
+          {panel ? <ToolPanelView panel={panel} /> : guide ? <GuideCard /> : <SideHint />}
         </aside>
       </div>
       <ToolRow />
@@ -128,9 +133,10 @@ function EditorTopBar({ onHelp, onMedia, media }: { onHelp: () => void; onMedia:
     <header className="toolbar editor-top">
       <input className="project-name" value={project.name} onChange={(e) => s.edit((p) => { p.name = e.target.value })} aria-label={t('ux.projectName')} />
       <div className="group">
-        <button onClick={s.newProject} title="Ctrl/⌘ N">{t('menu.new')}</button>
-        <button onClick={() => openProject()} title="Ctrl/⌘ O">{t('menu.open')}</button>
-        <button onClick={() => saveProject()} title="Ctrl/⌘ S">{t('menu.save')}{s.dirty ? ' •' : ''}</button>
+        <button onClick={() => void createProject()} title="Ctrl/⌘ N" data-testid="project-new">{t('menu.new')}</button>
+        <button onClick={() => void openProject()} title="Ctrl/⌘ O" data-testid="project-open">{t('menu.open')}</button>
+        <button onClick={() => void saveProject()} title="Ctrl/⌘ S" data-testid="project-save">{t('menu.save')}{s.dirty ? ' •' : ''}</button>
+        <button onClick={() => void saveProject(true)} title="Shift Ctrl/⌘ S" data-testid="project-save-as">{t('ux.saveAs')}</button>
         <button className={media ? 'on' : ''} onClick={onMedia} aria-pressed={media} data-testid="toggle-media">{t('ux.library')}</button>
       </div>
       <label className="inline aspect-pick">
@@ -139,10 +145,14 @@ function EditorTopBar({ onHelp, onMedia, media }: { onHelp: () => void; onMedia:
           {project.customSize && <option value="custom">{t('ux.custom')}</option>}
         </select>
       </label>
+      <button className={s.panel === 'project' ? 'on' : ''} onClick={() => runTool('project')} aria-pressed={s.panel === 'project'} data-testid="project-settings">{t('ux.projectSettings')}</button>
       <div className="spacer" />
-      <HelpMenu onShortcuts={onHelp} />
+      <div className="group delivery-actions">
+        <HelpMenu onShortcuts={onHelp} />
       <button onClick={() => exportCurrentFrame()} title="Shift Ctrl/⌘ E">{t('tool.frame')}</button>
-      <button className="primary" onClick={() => exportVideo()} title="Ctrl/⌘ E" data-testid="export">{t('tool.export')}</button>
+      <button className="primary" onClick={exportVideo} title="Ctrl/⌘ E" data-testid="export"
+        disabled={!project.tracks.some((t) => t.clips.length) && !project.captions.length}>{t('tool.export')}</button>
+      </div>
     </header>
   )
 }
@@ -155,7 +165,7 @@ function ToolRow() {
       {TOOLS.map((tool) => {
         const disabled = (tool.id === 'undo' && !canUndo) || (tool.id === 'redo' && !canRedo) || (tool.id === 'delete' && !sel)
         return (
-          <button key={tool.id} className={`tool ${panel === tool.id ? 'on' : ''} ${tool.id === 'add' ? 'accent' : ''}`} disabled={disabled}
+          <button key={tool.id} className={`tool ${panel === tool.id ? 'on' : ''} ${tool.id === 'add' || tool.id === 'aiEdit' ? 'accent' : ''} ${['speed', 'text', 'audio', 'filters', 'undo'].includes(tool.id) ? 'group-start' : ''}`} disabled={disabled}
             onClick={() => runTool(tool.id)} title={tool.shortcut ? `${t(tool.key)} (${tool.shortcut})` : t(tool.key)} data-testid={`tool-${tool.id}`} aria-pressed={panel === tool.id}>
             <Icon name={tool.icon} size={24} />
             <span>{t(tool.key)}</span>
@@ -301,6 +311,7 @@ function HelpMenu({ onShortcuts }: { onShortcuts: () => void }) {
       {open && (
         <div className="menu" role="menu" onPointerDown={(e) => e.stopPropagation()}>
           {item(t('ux.featureTour'), () => startTour('editor'), 'help-tour')}
+          {item(t('ux.takeQuickTour'), () => startTour('quickStart'), 'help-quick-start')}
           {item(`${t('ux.shortcuts')}  ?`, onShortcuts, 'help-shortcuts')}
           {item(t('ux.nav.learn'), () => useEditor.getState().setPage('learn'), 'help-learn')}
         </div>

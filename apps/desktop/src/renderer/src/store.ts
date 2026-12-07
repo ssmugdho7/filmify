@@ -4,14 +4,14 @@ import {
   clipEnd, contentKind, contentValue, gradientContent, mediaContent, newClip, newProject, newShapeLayer, newTextLayer,
   newTrack, parseProject, pathToFileURL, projectDuration, rgba, serializeProject, shapeContent, solidContent, textContent, uuid
 } from '@engine/model'
-import { deleteClip, isMainTrack, packMain, reorderMain, splitAt } from '@engine/edit'
+import { deleteClip, isMainTrack, packMain, reorderMain, splitAt, addOverlayClip } from '@engine/edit'
 import type { IntentID, Page } from '@engine/intents'
 import type { TourPos } from '@engine/tour'
 import { probeMedia } from '@engine/media'
 import type { Lang } from './i18n'
 import { translate } from './i18n'
 
-export type ToolPanel = 'speed' | 'zoom' | 'transitions' | 'text' | 'stickers' | 'effects' | 'audio' | 'voice' | 'captions' | 'filters' | 'canvas' | 'background' | 'hooks' | 'volume'
+export type ToolPanel = 'speed' | 'zoom' | 'transitions' | 'text' | 'stickers' | 'effects' | 'audio' | 'voice' | 'captions' | 'filters' | 'canvas' | 'background' | 'hooks' | 'volume' | 'project' | 'aiEdit'
 export interface RecentProject { path: string; name: string; at: number }
 
 export interface ExportJob { presetId: string; name: string; path: string; progress: number; done: boolean; error?: string }
@@ -61,7 +61,7 @@ interface EditorState {
   newProject: () => void
   loadProject: (text: string, path: string | null) => void
   saveText: () => string
-  markSaved: (path: string) => void
+  markSaved: (path: string, saved: Project) => void
   importFiles: (paths: string[]) => Promise<MediaItem[]>
   addMediaToTimeline: (item: MediaItem, at?: number, trackIndex?: number) => void
   addText: (text?: string) => void
@@ -146,17 +146,17 @@ export const useEditor = create<EditorState>((set, get) => ({
   seek: (t) => set({ playhead: Math.min(Math.max(t, 0), projectDuration(get().project)) }),
   setPlaying: (v) => set({ playing: v }),
   setLang: (l) => { localStorage.setItem('lang', l); set({ lang: l }) },
-  setZoom: (px) => set({ pxPerSecond: Math.min(Math.max(px, 10), 600) }),
+  setZoom: (px) => set({ pxPerSecond: Math.min(Math.max(px, 0.5), 600) }),
   setError: (e) => set({ error: e }),
   setExportState: (s) => set({ exportState: s }),
 
-  newProject: () => set({ project: newProject(), path: null, dirty: false, selectedId: null, playhead: 0, undoStack: [], redoStack: [] }),
+  newProject: () => set({ project: newProject(), path: null, dirty: false, selectedId: null, playhead: 0, playing: false, undoStack: [], redoStack: [] }),
   loadProject: (text, path) => {
     const project = parseProject(text)
-    set({ project, path, dirty: false, selectedId: null, playhead: 0, undoStack: [], redoStack: [], ...(path ? { recent: remember(path, project.name) } : {}) })
+    set({ project, path, dirty: false, selectedId: null, playhead: 0, playing: false, undoStack: [], redoStack: [], ...(path ? { recent: remember(path, project.name) } : {}) })
   },
   saveText: () => serializeProject(get().project),
-  markSaved: (path) => set({ path, dirty: false, recent: remember(path, get().project.name) }),
+  markSaved: (path, saved) => set({ path, dirty: get().project !== saved, recent: remember(path, saved.name) }),
 
   importFiles: async (paths) => {
     const items: MediaItem[] = []
@@ -257,18 +257,7 @@ export const useEditor = create<EditorState>((set, get) => ({
 /** Puts a new layer on the lowest overlay track that is free for its whole length, adding a track if none is. */
 function addOverlay(clip: Clip): void {
   const s = useEditor.getState()
-  s.edit((p) => {
-    const free = (t: Track) => t.clips.every((c) => clipEnd(c) <= clip.start || c.start >= clipEnd(clip))
-    let ti = p.tracks.findIndex((t, i) => t.kind === 'visual' && i > 0 && free(t))
-    if (ti < 0) {
-      // New tracks go above the last visual track.
-      const lastVisual = p.tracks.map((t) => t.kind).lastIndexOf('visual')
-      const n = p.tracks.filter((t) => t.kind === 'visual').length
-      p.tracks.splice(lastVisual + 1, 0, newTrack('visual', `Overlay ${n}`))
-      ti = lastVisual + 1
-    }
-    p.tracks[ti].clips.push(clip)
-  })
+  s.edit((p) => addOverlayClip(p, clip))
   useEditor.setState({ selectedId: clip.id })
 }
 

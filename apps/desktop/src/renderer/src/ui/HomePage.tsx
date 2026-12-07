@@ -4,10 +4,12 @@ import { useEffect, useState } from 'react'
 import { INTENTS, intent, resolveIntent, type IntentID } from '@engine/intents'
 import { textModel } from '@engine/ai'
 import { ASPECTS } from '@engine/model'
+import { finishTour, localKV, tourResult } from '@engine/tour'
 import { useAI } from '../aiState'
 import { useEditor } from '../store'
 import { openProject, openRecent } from '../actions'
 import { Icon } from './Icons'
+import { startTour } from './Tour'
 
 export function HomePage() {
   const t = useEditor((s) => s.t), lang = useEditor((s) => s.lang)
@@ -19,6 +21,9 @@ export function HomePage() {
   const [picked, setPicked] = useState<IntentID | null>(null)
   const [thinking, setThinking] = useState(false)
   const [unsure, setUnsure] = useState(false)
+  const tour = useEditor((s) => s.tour)
+  const [dismissed, setDismissed] = useState(false)
+  const showQuickStart = !tour && !dismissed && !tourResult(localKV(), 'quickStart')
 
   const ask = async () => {
     if (!wish.trim()) return
@@ -49,7 +54,20 @@ export function HomePage() {
           <button className="primary" type="submit" disabled={!wish.trim() || thinking}>{thinking ? t('common.working') : t('ux.suggest')}</button>
         </form>
         {unsure && <p className="hint">{t('ux.wishUnsure')}</p>}
+        <button className="home-content-link" onClick={() => useEditor.getState().setPage('content')} data-testid="home-create-content">
+          <Icon name="play" /> {t('ux.nav.content')} →
+        </button>
       </header>
+      {showQuickStart && <section className="home-quick-start" aria-labelledby="quick-start-title" data-testid="home-quick-start">
+        <div>
+          <h2 id="quick-start-title">{t('ux.quickStart')}</h2>
+          <p className="hint">{t('ux.quickStartHint')}</p>
+        </div>
+        <div className="pair">
+          <button className="primary" onClick={() => startTour('quickStart')} data-testid="quick-start-play">{t('ux.takeQuickTour')}</button>
+          <button className="link" onClick={() => { finishTour(localKV(), 'quickStart', 'skipped'); setDismissed(true) }} data-testid="quick-start-dismiss">{t('ux.quickStartDismiss')}</button>
+        </div>
+      </section>}
 
       <div className="home-body">
         <div className="intent-grid" role="list">
@@ -91,7 +109,7 @@ export function HomePage() {
               <Icon name="folder" /> <span>{r.name || r.path.split(/[\\/]/).pop()}</span> <small>{new Date(r.at).toLocaleDateString(lang === 'bn' ? 'bn-BD' : undefined)}</small>
             </button>
           ))}
-          <button className="recent-item" onClick={async () => { await openProject(); if (useEditor.getState().path) useEditor.getState().setPage('editor') }}><Icon name="folder" /> {t('ux.openProject')}</button>
+          <button className="recent-item" onClick={async () => { if (await openProject()) useEditor.getState().setPage('editor') }}><Icon name="folder" /> {t('ux.openProject')}</button>
           {!recent.length && !hasWork && <span className="hint">{t('ux.noRecent')}</span>}
         </div>
       </section>

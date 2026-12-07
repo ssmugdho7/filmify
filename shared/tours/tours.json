@@ -2,6 +2,19 @@
  "version": 1,
  "tours": [
   {
+   "id": "quickStart",
+   "title": {
+    "en": "Filmify quick start",
+    "bn": "Filmify কুইক স্টার্ট"
+   },
+   "features": [
+    "home",
+    "content",
+    "editorOverview",
+    "tokenSaver"
+   ]
+  },
+  {
    "id": "editor",
    "title": {
     "en": "Editor tour",
@@ -11,6 +24,8 @@
     "preview",
     "timeline",
     "add",
+    "clientSetup",
+    "aiEditing",
     "split",
     "delete",
     "speed",
@@ -41,6 +56,7 @@
    },
    "features": [
     "home",
+    "content",
     "ad",
     "record",
     "captionsPage",
@@ -49,6 +65,7 @@
     "music",
     "brand",
     "settings",
+    "tokenSaver",
     "learn"
    ]
   }
@@ -72,8 +89,8 @@
       "bn": "প্রিভিউ"
      },
      "text": {
-      "en": "Your video as it will look. Drag a selected layer here to move it; Space plays and pauses.",
-      "bn": "ভিডিওটি যেমন দেখাবে। বাছাই করা লেয়ার এখানে টেনে সরান; Space চাপলে চলবে/থামবে।"
+      "en": "Play the sample to check framing and pacing. The practice project keeps your current edits and undo history safe.",
+      "bn": "ফ্রেমিং ও পেসিং দেখতে নমুনা চালান। প্র্যাকটিস প্রজেক্টে বর্তমান এডিট ও আনডু হিস্ট্রি নিরাপদ থাকে।"
      },
      "prepare": "sample",
      "tryIt": "play"
@@ -98,8 +115,8 @@
       "bn": "টাইমলাইন"
      },
      "text": {
-      "en": "Clips in order. The top row is magnetic: no gaps. Drag edges to trim, drag clips to reorder, Ctrl/⌘ + scroll to zoom.",
-      "bn": "ক্লিপগুলো ক্রমানুসারে। উপরের সারি চুম্বকের মতো: ফাঁক থাকে না। কিনারা টেনে ট্রিম, ক্লিপ টেনে সাজান, Ctrl/⌘ + স্ক্রল করে জুম।"
+      "en": "Drag the ruler to scrub. Drag clip edges to trim, or the body to move. Fit timeline shows the whole cut. Turn Snap off to place a clip freely.",
+      "bn": "রুলার টেনে স্ক্রাব করুন। ক্লিপের প্রান্ত টেনে ট্রিম করুন, মাঝখান টেনে সরান। পুরো টাইমলাইন দেখুন দিয়ে সব কাট দেখুন। ক্লিপ ঠিক জায়গায় বসাতে স্ন্যাপ বন্ধ করুন।"
      },
      "prepare": "sample"
     }
@@ -630,8 +647,8 @@
       "bn": "অ্যাডভান্সড"
      },
      "text": {
-      "en": "Exact numbers, keyframes, cursor effects and more, folded away until you need them.",
-      "bn": "সঠিক সংখ্যা, কীফ্রেম, কার্সর ইফেক্ট আরও অনেক কিছু, দরকার না হওয়া পর্যন্ত ভাঁজ করা।"
+      "en": "Select a clip and open the Inspector. Set timing, position, crop, color and keyframes precisely. Audio clips show mix controls instead.",
+      "bn": "ক্লিপ বেছে ইন্সপেক্টর খুলুন। টাইমিং, পজিশন, ক্রপ, কালার ও কীফ্রেম নিখুঁতভাবে সেট করুন। অডিও ক্লিপের জন্য মিক্স কন্ট্রোল পাবেন।"
      }
     }
    ]
@@ -654,8 +671,8 @@
       "bn": "এক্সপোর্ট"
      },
      "text": {
-      "en": "Save an MP4 for one or several platforms at once. “Frame” saves the current picture as PNG/JPG.",
-      "bn": "এক বা একাধিক প্ল্যাটফর্মের জন্য একসাথে MP4 রাখুন। “ফ্রেম” বর্তমান ছবি PNG/JPG হিসেবে রাখে।"
+      "en": "For client review, choose Project size for a full-size MP4. Add a platform preset for another aspect ratio. Open Encoding settings if the delivery needs a specific frame rate or bitrate.",
+      "bn": "ক্লায়েন্ট রিভিউয়ের জন্য পুরো সাইজের MP4 পেতে প্রজেক্ট সাইজ বাছুন। অন্য অ্যাসপেক্ট রেশিওর জন্য প্ল্যাটফর্ম প্রিসেট যোগ করুন। নির্দিষ্ট ফ্রেম রেট বা বিটরেট লাগলে এনকোডিং সেটিংস খুলুন।"
      }
     }
    ]
@@ -684,6 +701,93 @@
     }
    ]
   },
+   {
+    "id": "editorOverview",
+    "group": "editor",
+    "page": "editor",
+    "title": {
+     "en": "Editor workspace",
+     "bn": "এডিটর ওয়ার্কস্পেস"
+    },
+    "tip": null,
+    "steps": [
+     {
+      "target": ".tool-row",
+      "page": "editor",
+      "title": {
+       "en": "Refine your video in the Editor",
+       "bn": "এডিটরে ভিডিওটি ঠিক করুন"
+      },
+      "text": {
+       "en": "Import footage or open a draft from Create Content. The timeline holds your clips, the preview shows the cut, and the Inspector opens exact clip controls. Open Help for a practice project.",
+       "bn": "ফুটেজ ইমপোর্ট করুন বা কনটেন্ট তৈরি থেকে ড্রাফট খুলুন। টাইমলাইনে ক্লিপ, প্রিভিউয়ে পুরো কাট, আর ইন্সপেক্টরে ক্লিপের নিখুঁত কন্ট্রোল পাবেন। প্র্যাকটিস প্রজেক্টের জন্য হেল্প খুলুন।"
+      }
+     }
+    ]
+   },
+   {
+    "id": "clientSetup",
+    "group": "editor",
+    "page": "editor",
+    "title": {
+     "en": "Start and save a client project",
+     "bn": "ক্লায়েন্টের প্রজেক্ট শুরু ও সেভ করুন"
+    },
+    "tip": null,
+    "steps": [
+     {
+      "target": "[data-testid=project-settings]",
+      "page": "editor",
+      "title": {
+       "en": "Set up the project",
+       "bn": "প্রজেক্ট সেটআপ করুন"
+      },
+      "text": {
+       "en": "Pick the aspect ratio in the toolbar. Open Project settings to set custom dimensions, frame rate, background and caption styles.",
+       "bn": "টুলবারে অ্যাসপেক্ট রেশিও বাছুন। কাস্টম সাইজ, ফ্রেম রেট, ব্যাকগ্রাউন্ড ও ক্যাপশন স্টাইল পেতে প্রজেক্ট সেটিংস খুলুন।"
+      },
+      "panel": "project",
+      "prepare": "sample"
+     },
+     {
+      "target": "[data-testid=project-save-as]",
+      "page": "editor",
+      "title": {
+       "en": "Keep a version for client revisions",
+       "bn": "ক্লায়েন্টের রিভিশনের জন্য আলাদা ভার্সন রাখুন"
+      },
+      "text": {
+       "en": "Save the editable project first. Use Save As before a round of revisions. Keep your source footage and audio in place so the project can reopen them.",
+       "bn": "আগে এডিট করা যায় এমন প্রজেক্ট সেভ করুন। রিভিশন শুরুর আগে নতুন নামে সেভ করুন। প্রজেক্টে আবার খুলতে মূল ফুটেজ ও অডিও একই জায়গায় রাখুন।"
+      }
+     }
+    ]
+   },
+  {
+   "id": "aiEditing",
+   "group": "editor",
+   "page": "editor",
+   "title": {
+    "en": "AI editing",
+    "bn": "AI দিয়ে এডিট"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=ai-edit-inputs]",
+     "page": "editor",
+     "title": {
+      "en": "Prompt for an edit",
+      "bn": "এডিটের জন্য প্রম্পট দিন"
+     },
+     "text": {
+      "en": "Open AI Edit, then type an instruction, attach a brief or reference image, or dictate it. Review the edits before applying them as one undoable change.",
+      "bn": "AI এডিট খুলে নির্দেশনা লিখুন, ব্রিফ বা রেফারেন্স ছবি দিন, অথবা মুখে বলুন। প্রস্তাবগুলো দেখে প্রয়োগ করুন। একবার আনডু করলেই সব ফেরত যাবে।"
+     },
+     "panel": "aiEdit"
+    }
+   ]
+  },
   {
    "id": "home",
    "group": "pages",
@@ -695,27 +799,87 @@
    "tip": null,
    "steps": [
     {
-     "target": "[data-testid=wish]",
+     "target": "[data-testid=home-create-content]",
      "page": "home",
      "title": {
-      "en": "Say what you want",
-      "bn": "কী চান লিখুন"
+      "en": "Start a video",
+      "bn": "ভিডিও শুরু করুন"
      },
      "text": {
-      "en": "Type it in your own words, in Bangla or English, and the app suggests how to do it.",
-      "bn": "নিজের ভাষায় লিখুন, বাংলা বা ইংরেজিতে, অ্যাপ বলে দেবে কীভাবে করবেন।"
+      "en": "Use Create Content to make a video from notes, a script and your own footage. The cards below open other tools like Ad Maker and Record.",
+      "bn": "নোট, স্ক্রিপ্ট ও নিজের ফুটেজ দিয়ে ভিডিও বানাতে কনটেন্ট তৈরি খুলুন। নিচের কার্ড থেকে অ্যাড মেকার ও রেকর্ডের মতো টুলে যান।"
      }
     },
     {
-     "target": "[data-testid=intent-reel]",
+     "target": "[data-testid=wish]",
      "page": "home",
      "title": {
-      "en": "Or pick a card",
-      "bn": "অথবা একটি কার্ড বাছুন"
+      "en": "Find a tool",
+      "bn": "টুল খুঁজুন"
      },
      "text": {
-      "en": "Each card shows the steps and opens the right page ready to go.",
-      "bn": "প্রতিটি কার্ড ধাপগুলো দেখায় ও ঠিক পাতাটি তৈরি অবস্থায় খোলে।"
+      "en": "Type what you want to make in English or Bangla. Filmify suggests a starting page, and each card shows what to do next.",
+      "bn": "ইংরেজি বা বাংলায় কী বানাতে চান লিখুন। Filmify শুরুর পেজ দেখায়, আর প্রতিটি কার্ডে পরের ধাপ পাবেন।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "content",
+   "group": "pages",
+   "page": "content",
+   "title": {
+    "en": "Create content",
+    "bn": "কনটেন্ট তৈরি"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=content-genre-howto]",
+     "page": "content",
+     "title": {
+      "en": "Pick a genre",
+      "bn": "একটি জঁর বাছুন"
+     },
+     "text": {
+      "en": "Choose from 12 presets, including Islamic Content and Storytelling. Each sets a look and gives you a different way to structure the video.",
+      "bn": "ইসলামিক কনটেন্ট ও স্টোরিটেলিংসহ ১২টি প্রিসেট থেকে বাছুন। প্রতিটির ভিজ্যুয়াল স্টাইল ও ভিডিও সাজানোর ধরন আলাদা।"
+     }
+    },
+    {
+     "target": "[data-testid=content-notes]",
+     "page": "content",
+     "title": {
+      "en": "Start with a real detail",
+      "bn": "বাস্তব ডিটেইল দিয়ে শুরু করুন"
+     },
+     "text": {
+      "en": "Write the opening and the payoff in your own words. Add an example or original footage, then review the proposed scenes and choose the shot for each.",
+      "bn": "শুরুর কথা ও শেষের ফল নিজের ভাষায় লিখুন। উদাহরণ বা নিজের ফুটেজ যোগ করুন। তারপর দৃশ্যগুলো দেখে প্রতিটির শট বাছুন।"
+     }
+    },
+    {
+     "target": "[data-testid=content-pacing]",
+     "page": "content",
+     "title": {
+      "en": "Keep the cut moving",
+      "bn": "ভিডিওর গতি ধরে রাখুন"
+     },
+     "text": {
+      "en": "Fit the material shortens long holds. Use Keep exact length when you plan to fill the time with footage or a deliberate pause.",
+      "bn": "কনটেন্ট অনুযায়ী দৈর্ঘ্য বাছলে লম্বা বিরতি ছোট হয়। ফুটেজ বা পরিকল্পিত বিরতি দিয়ে সময় পূরণ করতে চাইলে নির্দিষ্ট দৈর্ঘ্য রাখুন বাছুন।"
+     }
+    },
+    {
+     "target": "[data-testid=content-voice]",
+     "page": "content",
+     "title": {
+      "en": "Narrate and edit",
+      "bn": "ন্যারেশন ও এডিট করুন"
+     },
+     "text": {
+      "en": "Use a built-in voice without model tokens, or choose a voice you set up. Generate the timeline, refine it in the Editor and export an MP4.",
+      "bn": "মডেল টোকেন ছাড়া বিল্ট-ইন ভয়েস ব্যবহার করুন, অথবা সেটআপ করা ভয়েস বাছুন। টাইমলাইন তৈরি করে এডিটরে ঠিক করুন ও MP4 এক্সপোর্ট করুন।"
      }
     }
    ]
@@ -738,8 +902,8 @@
       "bn": "পাঁচটি ধাপ"
      },
      "text": {
-      "en": "Product and photos, template, hook and words, voice and music, then preview and export.",
-      "bn": "পণ্য ও ছবি, টেমপ্লেট, হুক ও লেখা, ভয়েস ও মিউজিক, তারপর প্রিভিউ ও এক্সপোর্ট।"
+      "en": "Give the ad a real product detail or proof point. Filmify builds a storyboard locally by default with Token Saver. An AI draft stays available when you choose it.",
+      "bn": "অ্যাডে পণ্যের বাস্তব ডিটেইল বা প্রমাণ যোগ করুন। টোকেন সেভার চালু থাকলে Filmify ডিফল্টভাবে লোকাল স্টোরিবোর্ড বানায়। চাইলে AI ড্রাফটও নিতে পারেন।"
      }
     },
     {
@@ -798,8 +962,8 @@
       "bn": "ক্যাপশন"
      },
      "text": {
-      "en": "Add a video, choose the language, get subtitles you can fix word by word.",
-      "bn": "ভিডিও আনুন, ভাষা বাছুন, সাবটাইটেল পান যা শব্দ ধরে ঠিক করা যায়।"
+      "en": "Add a video with speech, then use on-device Whisper or a configured cloud engine. Review the words and export captions or burn them into the video.",
+      "bn": "কথা আছে এমন ভিডিও দিন। অন-ডিভাইস Whisper বা সেটআপ করা ক্লাউড ইঞ্জিন বাছুন। শব্দগুলো দেখে ক্যাপশন এক্সপোর্ট করুন বা ভিডিওতে বসান।"
      }
     }
    ]
@@ -822,8 +986,8 @@
       "bn": "ভয়েস-ওভার"
      },
      "text": {
-      "en": "Left: text to speech. Right: record your own voice.",
-      "bn": "বাঁয়ে: লেখা থেকে কণ্ঠ। ডানে: নিজের কণ্ঠ রেকর্ড।"
+      "en": "Create a voice-over with a built-in or configured voice, or record your own. Find the cloned voices you set up under My Voices.",
+      "bn": "বিল্ট-ইন বা সেটআপ করা ভয়েস দিয়ে ভয়েস-ওভার বানান, অথবা নিজে রেকর্ড করুন। সেটআপ করা ক্লোনড ভয়েস My Voices-এ পাবেন।"
      }
     }
    ]
@@ -940,6 +1104,30 @@
    ]
   },
   {
+   "id": "tokenSaver",
+   "group": "pages",
+   "page": "settings",
+   "title": {
+    "en": "Token Saver",
+    "bn": "টোকেন সেভার"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=settings-token-saver]",
+     "page": "settings",
+     "title": {
+      "en": "Choose how much AI writing to use",
+      "bn": "কতটা AI রাইটিং ব্যবহার করবেন বাছুন"
+     },
+     "text": {
+      "en": "Turn on Token Saver for smaller AI writing requests and built-in suggestions. With no API key, you can still build videos, use system voices and edit captions.",
+      "bn": "AI রাইটিংয়ের রিকোয়েস্ট ছোট করতে ও বিল্ট-ইন সাজেশন পেতে টোকেন সেভার চালু করুন। API কী ছাড়াও ভিডিও তৈরি, সিস্টেম ভয়েস ও ক্যাপশন এডিট করা যায়।"
+     }
+    }
+   ]
+  },
+  {
    "id": "learn",
    "group": "pages",
    "page": "learn",
@@ -957,8 +1145,8 @@
       "bn": "শিখুন"
      },
      "text": {
-      "en": "Every feature as a short tour. Search and press Play.",
-      "bn": "প্রতিটি ফিচারের ছোট ট্যুর। খুঁজুন ও প্লে চাপুন।"
+      "en": "Replay the quick start or search for one tool. You can revisit a guide in English or Bangla whenever you need it.",
+      "bn": "কুইক স্টার্ট আবার দেখুন বা নির্দিষ্ট টুল খুঁজুন। দরকার হলে ইংরেজি বা বাংলায় যেকোনো গাইড আবার দেখতে পারবেন।"
      }
     }
    ]

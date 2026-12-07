@@ -189,20 +189,41 @@ export async function synthesize(s: AIState, engine: VoiceEngine, text: string, 
 export const ANTHROPIC_VERSION = '2026-10-21'
 const FALLBACK_MODELS = new Set(['claude-fable-5-2', 'claude-fable-5-1', 'claude-opus-5-5', 'claude-opus-5', 'claude-sonnet-5-5'])
 
-export interface TextModel { name: string; complete(system: string, prompt: string, maxTokens: number): Promise<string> }
+export interface ReferenceImage { mime: 'image/jpeg'; data: string }
+export interface TextModel {
+  name: string
+  tokenSaver?: boolean
+  complete(system: string, prompt: string, maxTokens: number, image?: ReferenceImage): Promise<string>
+}
+
+export class WritingBudgetError extends Error {
+  constructor() { super('The draft reached the output limit. Try a shorter draft or turn off Token Saver.') }
+}
+
+/** Give Bangla more room than English. Caps are allowances, not estimates of billed usage. */
+export function compactWritingBudget(words: number, bangla: boolean): number {
+  return Math.ceil((bangla ? 5.8 : 1.65) * words) + (bangla ? 72 : 48)
+}
 
 export function textModel(s: AIState, p?: ProviderID | null): TextModel | null {
   const id = p ?? s.routing.text ?? readyProviders(s, 'text')[0]
   if (!id || !isReady(s, id)) return null
   const model = modelFor(s, id, 'text')
+  const tokenSaver = s.tokenSaver === true
+  const requestOptions = tokenSaver ? { timeoutMs: 180_000, retry: false as const } : { timeoutMs: 600_000 }
   switch (id) {
     case 'anthropic': return {
-      name: `Claude (${model})`,
-      async complete(system, prompt, maxTokens) {
+      name: `Claude (${model})`, tokenSaver,
+      async complete(system, prompt, maxTokens, image) {
         const headers: Record<string, string> = { 'anthropic-version': ANTHROPIC_VERSION }
-        const json: Record<string, unknown> = { model, max_tokens: maxTokens, system, messages: [{ role: 'user', content: prompt }] }
-        if (FALLBACK_MODELS.has(model)) { headers['anthropic-beta'] = 'server-side-fallback-2026-07-01'; json.fallbacks = 'default' }
-        const o = await request<{ stop_reason?: string; stop_details?: { explanation?: string }; content?: { type: string; text?: string }[] }>({ provider: id, path: '/v1/messages', headers, json, timeoutMs: 600_000 })
+        const content = image ? [
+          { type: 'image', source: { type: 'base64', media_type: image.mime, data: image.data } },
+          { type: 'text', text: prompt }
+        ] : prompt
+        const json: Record<string, unknown> = { model, max_tokens: maxTokens, system, messages: [{ role: 'user', content }] }
+        if (!tokenSaver && FALLBACK_MODELS.has(model)) { headers['anthropic-beta'] = 'server-side-fallback-2026-07-01'; json.fallbacks = 'default' }
+        const o = await request<{ stop_reason?: string; stop_details?: { explanation?: string }; content?: { type: string; text?: string }[] }>({ provider: id, path: '/v1/messages', headers, json, ...requestOptions })
+        if (tokenSaver && o.stop_reason === 'max_tokens') throw new WritingBudgetError()
         if (o.stop_reason === 'refusal') throw new Error(`Claude declined the request. ${o.stop_details?.explanation ?? ''}`)
         const text = (o.content ?? []).filter((b) => b.type === 'text').map((b) => b.text ?? '').join('')
         if (!text) throw new Error('Claude returned an empty answer.')
@@ -210,24 +231,33 @@ export function textModel(s: AIState, p?: ProviderID | null): TextModel | null {
       }
     }
     case 'gemini': return {
-      name: `Gemini (${model})`,
-      async complete(system, prompt, maxTokens) {
-        const o = await request<{ candidates?: { content?: { parts?: { text?: string }[] } }[] }>({ provider: id, path: `/models/${encodeURIComponent(model)}:generateContent`, timeoutMs: 600_000, json: {
-          systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: maxTokens }
+      name: `Gemini (${model})`, tokenSaver,
+      async complete(system, prompt, maxTokens, image) {
+        const o = await request<{ candidates?: { finishReason?: string; content?: { parts?: { text?: string; thought?: boolean }[] } }[] }>({ provider: id, path: `/models/${encodeURIComponent(model)}:generateContent`, ...requestOptions, json: {
+          systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: image ? [{ inlineData: { mimeType: image.mime, data: image.data } }, { text: prompt }] : [{ text: prompt }] }], generationConfig: { maxOutputTokens: maxTokens }
         } })
-        const text = (o.candidates?.[0]?.content?.parts ?? []).map((x) => x.text ?? '').join('')
+        const answer = o.candidates?.[0]
+        if (tokenSaver && answer?.finishReason === 'MAX_TOKENS') throw new WritingBudgetError()
+        const text = (answer?.content?.parts ?? []).filter((x) => !x.thought).map((x) => x.text ?? '').join('')
         if (!text) throw new Error('Gemini returned an empty answer.')
         return text
       }
     }
     case 'openAI': case 'groq': case 'openAICompatible': return {
-      name: model,
-      async complete(system, prompt, maxTokens) {
+      name: model, tokenSaver,
+      async complete(system, prompt, maxTokens, image) {
         if (!model) throw new Error('Set a text model in Settings › AI Providers first.')
-        const o = await request<{ choices?: { message?: { content?: string } }[] }>({ provider: id, path: '/chat/completions', timeoutMs: 600_000, json: {
-          model, max_completion_tokens: maxTokens, messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }]
+        const budget = id === 'openAICompatible' && tokenSaver ? { max_tokens: maxTokens } : { max_completion_tokens: maxTokens }
+        const content = image ? [
+          { type: 'text', text: prompt },
+          { type: 'image_url', image_url: { url: `data:${image.mime};base64,${image.data}` } }
+        ] : prompt
+        const o = await request<{ choices?: { finish_reason?: string; message?: { content?: string } }[] }>({ provider: id, path: '/chat/completions', ...requestOptions, json: {
+          model, ...budget, messages: [{ role: 'system', content: system }, { role: 'user', content }]
         } })
-        const text = o.choices?.[0]?.message?.content
+        const answer = o.choices?.[0]
+        if (tokenSaver && answer?.finish_reason === 'length') throw new WritingBudgetError()
+        const text = answer?.message?.content
         if (!text) throw new Error(`${model} returned an empty answer.`)
         return text
       }
@@ -256,6 +286,11 @@ export const aiWriter = {
   async script(m: TextModel, topic: string, bangla: boolean, seconds: number, platform: string, tone: Tone): Promise<string> {
     const lang = bangla ? 'Bangla (বাংলা), natural spoken Bangladeshi style' : 'English'
     const words = Math.max(Math.round((seconds * 140) / 60), 20)
+    if (m.tokenSaver) return (await m.complete(
+      'Return only original spoken narration. Separate scenes with blank lines. Use supplied facts and a specific opening.',
+      `${lang} · ${tone} · ${platform} · about ${words} words\n${topic.trim()}`,
+      Math.min(4000, compactWritingBudget(words, bangla))
+    )).trim()
     return (await m.complete(
       'You write voice-over scripts for short videos. Output only the script text that will be spoken, with no headings, stage directions, emojis or markdown. Separate scenes with one blank line. Each scene is one or two short sentences that work as on-screen captions.',
       `Write a ${tone} ${platform} video script in ${lang} about: ${topic}\nTarget length: about ${seconds} seconds (~${words} words). Start with a strong hook in the first scene and end with a short call to action.`,

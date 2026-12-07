@@ -119,7 +119,7 @@ export function registerRecorder(): void {
   })
 
   ipcMain.handle('record:path', async (_e, ext: string) => {
-    const dir = process.env.CHALCHITRA_RECORD_DIR || join(app.getPath('videos'), 'Chalchitra Studio', 'Recordings')
+    const dir = process.env.CHALCHITRA_RECORD_DIR || join(app.getPath('videos'), 'Filmify', 'Recordings')
     await fs.mkdir(dir, { recursive: true })
     const d = new Date(), pad = (n: number) => String(n).padStart(2, '0')
     const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}.${pad(d.getMinutes())}.${pad(d.getSeconds())}`

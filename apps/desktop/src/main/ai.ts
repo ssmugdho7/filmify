@@ -30,8 +30,8 @@ const NAMES: Record<ProviderID, string> = {
   openAICompatible: 'Custom server'
 }
 
-/** Where voice-overs and other generated audio go (kept so projects reopen): Movies/Videos › Chalchitra Studio › Generated. */
-export const generatedDir = () => join(app.getPath('videos'), 'Chalchitra Studio', 'Generated')
+/** Where voice-overs and other generated audio go (kept so projects reopen): Movies/Videos › Filmify › Generated. */
+export const generatedDir = () => join(app.getPath('videos'), 'Filmify', 'Generated')
 export async function newGeneratedPath(ext: string, prefix = 'Voice'): Promise<string> {
   await fs.mkdir(generatedDir(), { recursive: true })
   const stamp = new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')
@@ -40,15 +40,36 @@ export async function newGeneratedPath(ext: string, prefix = 'Voice'): Promise<s
 
 // MARK: - Settings (base URLs, model names, which provider does what) and keys
 
-interface Settings { configs: Partial<Record<ProviderID, { baseURL: string; models: Record<string, string> }>>; routing: Record<string, ProviderID | null> }
+export interface AISettings {
+  configs: Partial<Record<ProviderID, { baseURL: string; models: Record<string, string> }>>
+  routing: Record<string, ProviderID | null>
+  tokenSaver?: boolean
+}
 const settingsPath = () => join(app.getPath('userData'), 'ai-settings.json')
 const keysPath = () => join(app.getPath('userData'), 'ai-keys.json')
 
 async function readJSON<T>(path: string, fallback: T): Promise<T> {
   try { return JSON.parse(await fs.readFile(path, 'utf8')) as T } catch { return fallback }
 }
-const loadSettings = () => readJSON<Settings>(settingsPath(), { configs: {}, routing: {} })
+const loadSettings = () => readJSON<AISettings>(settingsPath(), { configs: {}, routing: {} })
 const loadKeys = () => readJSON<Partial<Record<ProviderID, string>>>(keysPath(), {})
+let settingsWrites: Promise<void> = Promise.resolve()
+
+function saveSettings(update: Partial<AISettings>): Promise<void> {
+  const write = settingsWrites.catch(() => undefined).then(async () => {
+    const previous = await loadSettings()
+    const next: AISettings = {
+      configs: update.configs ?? previous.configs,
+      routing: update.routing ?? previous.routing,
+      tokenSaver: update.tokenSaver ?? previous.tokenSaver ?? false
+    }
+    const path = settingsPath(), temp = path + '.tmp'
+    await fs.writeFile(temp, JSON.stringify(next, null, 2), { mode: 0o600 })
+    await fs.rename(temp, path)
+  })
+  settingsWrites = write
+  return write
+}
 
 async function getKey(p: ProviderID): Promise<string | null> {
   const enc = (await loadKeys())[p]
@@ -86,6 +107,8 @@ export interface AIRequest {
   /** 'json' (default) parses the reply; 'file' saves it to the Generated folder with this extension. */
   response?: { kind: 'json' } | { kind: 'file'; ext: string }
   timeoutMs?: number
+  /** A compact writing request may opt out of retries to avoid resending work after a timeout. */
+  retry?: false
 }
 
 export async function aiRequest(req: AIRequest): Promise<unknown> {
@@ -107,6 +130,7 @@ export async function aiRequest(req: AIRequest): Promise<unknown> {
     body = JSON.stringify(req.json)
   }
   const name = NAMES[req.provider]
+  const attempts = req.retry === false ? 1 : 4
   let delay = 1000
   for (let attempt = 1; ; attempt++) {
     const ctrl = new AbortController()
@@ -116,7 +140,7 @@ export async function aiRequest(req: AIRequest): Promise<unknown> {
       res = await net.fetch(url, { method: req.method ?? (body ? 'POST' : 'GET'), headers, body, signal: ctrl.signal })
     } catch (e) {
       clearTimeout(timer)
-      if (attempt < 4) { await sleep(delay); delay *= 2; continue }
+      if (attempt < attempts) { await sleep(delay); delay *= 2; continue }
       throw new Error(`Could not reach ${name}: ${(e as Error).message}`)
     }
     clearTimeout(timer)
@@ -129,10 +153,10 @@ export async function aiRequest(req: AIRequest): Promise<unknown> {
         return { path }
       }
       const text = await res.text()
-      try { return text ? JSON.parse(text) : {} } catch { throw new Error(`${name} returned a response Chalchitra could not read.`) }
+      try { return text ? JSON.parse(text) : {} } catch { throw new Error(`${name} returned a response Filmify could not read.`) }
     }
     const text = await res.text().catch(() => '')
-    if (attempt < 4 && retryable(res.status)) {
+    if (attempt < attempts && retryable(res.status)) {
       const after = Number(res.headers.get('retry-after'))
       await sleep(Math.min(Number.isFinite(after) && after > 0 ? after * 1000 : delay, 30_000)); delay *= 2
       continue
@@ -198,9 +222,7 @@ export function registerAI(): void {
     const s = await loadSettings(), keys = await loadKeys()
     return { ...s, hasKey: Object.fromEntries(PROVIDERS.map((p) => [p, !!keys[p]])), encryption: safeStorage.isEncryptionAvailable() }
   })
-  ipcMain.handle('ai:saveSettings', async (_e, s: Settings) => {
-    await fs.writeFile(settingsPath(), JSON.stringify({ configs: s.configs ?? {}, routing: s.routing ?? {} }, null, 2))
-  })
+  ipcMain.handle('ai:saveSettings', (_e, update: Partial<AISettings>) => saveSettings(update))
   ipcMain.handle('ai:setKey', async (_e, p: ProviderID, key: string) => {
     if (!PROVIDERS.includes(p)) throw new Error('Unknown provider')
     const keys = await loadKeys()
