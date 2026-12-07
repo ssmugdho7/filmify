@@ -31,11 +31,16 @@ mkdirSync(out, { recursive: true })
     await nav('editor')
     await page.waitForSelector('[data-testid=tour]')
     await shot(`${lang}-03-tour-preview`)
-    for (let i = 0; i < 5; i++) await page.click('[data-testid=tour-next]')
+    for (let i = 0; i < 50; i++) {
+      if ((await page.locator('.tour-bubble h3').textContent())?.match(/2×|2x|Speed|স্পিড/i)) break
+      await page.click('[data-testid=tour-next]')
+    }
     await page.waitForTimeout(400)
     await shot(`${lang}-04-tour-speed`)
     // Close the tour but keep its sample project to show the panels on (Skip would put the empty project back).
     await page.evaluate(() => globalThis.__editor.setState({ tour: null }))
+    const more = page.getByTestId('more-tools')
+    if (await more.getAttribute('aria-expanded') === 'false') await more.click()
 
     for (const [panel, name] of [['zoom', '05-zoom'], ['transitions', '06-transitions'], ['text', '07-text'], ['voice', '08-voice'], ['hooks', '09-hooks'], ['effects', '10-motion']]) {
       await page.click(`[data-testid=tool-${panel}]`)

@@ -104,6 +104,7 @@ function lines(stream: NodeJS.ReadableStream, fn: (line: string) => void) {
 interface Sidecar { proc: ChildProcessWithoutNullStreams; ready: Promise<void>; pending: Map<string, { resolve: (p: string) => void; reject: (e: Error) => void }> }
 const running = new Map<LocalEngine, Sidecar>()
 let nextId = 1
+let generating = 0
 
 /** Starts (once) the engine's sidecar and waits for its model to load. */
 async function sidecar(engine: LocalEngine): Promise<Sidecar> {
@@ -131,7 +132,7 @@ async function sidecar(engine: LocalEngine): Promise<Sidecar> {
       reject(e)
       for (const p of pending.values()) p.reject(e)
       pending.clear()
-      running.delete(engine)
+      if (running.get(engine)?.proc === proc) running.delete(engine)
     })
   })
   const s = { proc, ready, pending }
@@ -195,6 +196,14 @@ export function registerVoices(): void {
   ipcMain.handle('voices:remove', (_e, id: string) => removeVoice(id))
   ipcMain.handle('voices:localStatus', () => localStatus())
   ipcMain.handle('voices:localSetup', (_e, engine: LocalEngine) => setupEngine(engine))
-  ipcMain.handle('voices:localSpeak', (_e, id: string, text: string, language: string) => localSpeak(id, text, language))
+  ipcMain.handle('voices:localSpeak', async (_e, id: string, text: string, language: string) => {
+    generating++
+    try { return await localSpeak(id, text, language) }
+    finally { generating-- }
+  })
+  ipcMain.handle('voices:unload', () => {
+    if (generating) throw new Error('Wait for the current voice generation to finish and try again.')
+    stopVoiceEngines()
+  })
   app.on('will-quit', stopVoiceEngines)
 }

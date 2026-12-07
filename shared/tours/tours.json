@@ -11,6 +11,7 @@
     "home",
     "content",
     "editorOverview",
+    "record",
     "tokenSaver"
    ]
   },
@@ -25,6 +26,8 @@
     "timeline",
     "add",
     "clientSetup",
+    "workspace",
+    "annotate",
     "aiEditing",
     "split",
     "delete",
@@ -788,6 +791,79 @@
     }
    ]
   },
+   {
+    "id": "workspace",
+    "group": "editor",
+    "page": "editor",
+    "title": {
+     "en": "Workspace",
+     "bn": "ওয়ার্কস্পেস"
+    },
+    "tip": null,
+    "steps": [
+     {
+      "target": "[data-testid=editor-view]",
+      "page": "editor",
+      "title": {
+       "en": "Make room for the cut",
+       "bn": "কাটের জন্য জায়গা রাখুন"
+      },
+      "text": {
+       "en": "Use View to hide the Library, Inspector or clip actions. Choose a compact or expanded timeline. Filmify remembers your workspace.",
+       "bn": "ভিউ থেকে লাইব্রেরি, ইন্সপেক্টর বা ক্লিপ অ্যাকশন লুকান। কমপ্যাক্ট বা বড় টাইমলাইন বাছুন। Filmify ওয়ার্কস্পেস মনে রাখবে।"
+      }
+     },
+     {
+      "target": "[data-testid=more-tools]",
+      "page": "editor",
+      "title": {
+       "en": "Open additional tools",
+       "bn": "বাড়তি টুল খুলুন"
+      },
+      "text": {
+       "en": "More tools reveals speed, zoom, transitions, color and effects. Common editing tools stay in the first row.",
+       "bn": "আরও টুলে স্পিড, জুম, ট্রানজিশন, কালার ও ইফেক্ট দেখুন। সাধারণ এডিটিং টুল প্রথম সারিতেই থাকে।"
+      }
+     },
+     {
+      "target": "[data-testid=preview-focus]",
+      "page": "editor",
+      "title": {
+       "en": "Review the cut without panels",
+       "bn": "প্যানেল ছাড়া কাট দেখুন"
+      },
+      "text": {
+       "en": "Preview expands playback and keeps the playhead. Back to editing or Escape restores your workspace.",
+       "bn": "প্রিভিউ প্লেব্যাক বড় করে এবং প্লেহেড রাখে। এডিটে ফিরুন বা Escape চাপলে ওয়ার্কস্পেস ফিরবে।"
+      }
+     }
+    ]
+   },
+   {
+    "id": "annotate",
+    "group": "editor",
+    "page": "editor",
+    "title": {
+     "en": "Annotate a frame",
+     "bn": "ফ্রেম অ্যানোটেট"
+    },
+    "tip": null,
+    "steps": [
+     {
+      "target": "[data-testid=tool-annotate]",
+      "page": "editor",
+      "title": {
+       "en": "Point to a detail",
+       "bn": "ডিটেইল দেখিয়ে দিন"
+      },
+      "text": {
+       "en": "Pause at the detail, choose Annotate, and draw with a pen, arrow or box. Cut or move the resulting mark on the timeline.",
+       "bn": "ডিটেইলে থামুন, অ্যানোটেট খুলুন, তারপর কলম, তীর বা বক্স দিয়ে আঁকুন। তৈরি চিহ্ন টাইমলাইনে কাটুন বা সরান।"
+      },
+      "panel": "annotate"
+     }
+    ]
+   },
   {
    "id": "home",
    "group": "pages",
@@ -799,15 +875,15 @@
    "tip": null,
    "steps": [
     {
-     "target": "[data-testid=home-create-content]",
+     "target": "[data-testid=home-starts]",
      "page": "home",
      "title": {
       "en": "Start a video",
       "bn": "ভিডিও শুরু করুন"
      },
      "text": {
-      "en": "Use Create Content to make a video from notes, a script and your own footage. The cards below open other tools like Ad Maker and Record.",
-      "bn": "নোট, স্ক্রিপ্ট ও নিজের ফুটেজ দিয়ে ভিডিও বানাতে কনটেন্ট তৈরি খুলুন। নিচের কার্ড থেকে অ্যাড মেকার ও রেকর্ডের মতো টুলে যান।"
+      "en": "Start with a brief, a recording or existing footage. The choices below show the steps for each workflow.",
+      "bn": "ব্রিফ, রেকর্ডিং বা আগের ফুটেজ দিয়ে শুরু করুন। নিচের কার্ডে প্রতিটি কাজের ধাপ দেখুন।"
      }
     },
     {
@@ -931,15 +1007,15 @@
    "tip": null,
    "steps": [
     {
-     "target": ".page-card",
+     "target": "[data-testid=record-settings]",
      "page": "record",
      "title": {
       "en": "Screen Record",
       "bn": "স্ক্রিন রেকর্ড"
      },
      "text": {
-      "en": "Pick a screen or window; clicks get ripples and automatic zoom. Stop with Ctrl/⌘ + Shift + 9.",
-      "bn": "স্ক্রিন বা উইন্ডো বাছুন; ক্লিকে রিপল ও অটো জুম। Ctrl/⌘ + Shift + 9 দিয়ে থামান।"
+      "en": "Choose Screen, Camera or Audio. While recording the full display, use Ctrl/⌘ + Shift + 8 to freeze and draw. Stop, review the take, then open it in the Editor.",
+      "bn": "স্ক্রিন, ক্যামেরা বা অডিও বাছুন। পুরো স্ক্রিন রেকর্ডের সময় Ctrl/⌘ + Shift + 8 দিয়ে ফ্রিজ করে আঁকুন। থামিয়ে রেকর্ডিং দেখুন, তারপর এডিটরে খুলুন।"
      }
     }
    ]
@@ -1097,8 +1173,8 @@
       "bn": "সেটিংস"
      },
      "text": {
-      "en": "Optional AI services for voices and writing, and “Reset all tips”.",
-      "bn": "ভয়েস ও লেখার জন্য ঐচ্ছিক এআই সার্ভিস, আর “সব টিপ আবার দেখান”।"
+      "en": "Turn off optional modules, clear downloaded speech models, configure AI or replay the tours.",
+      "bn": "ঐচ্ছিক মডিউল বন্ধ করুন, স্পিচ মডেলের ডাউনলোড মুছুন, AI সেটআপ করুন বা ট্যুর আবার দেখুন।"
      }
     }
    ]

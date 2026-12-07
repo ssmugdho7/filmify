@@ -32,6 +32,8 @@ const sharedDir = app.isPackaged ? join(process.resourcesPath, 'shared') : resol
 
 /** AI models (speech recognition) downloaded on first use. */
 const modelsDir = () => join(app.getPath('userData'), 'models')
+let modelDownloads = 0
+let clearingModels = false
 
 /**
  * media://hf/<org>/<model>/resolve/<rev>/<file>: a model file from Hugging Face, downloaded once into the app's data
@@ -41,20 +43,29 @@ async function serveModelFile(rel: string, request: Request): Promise<Response> 
   if (!/^(onnx-community|Xenova)\/[\w.-]+\/resolve\/[\w.-]+\/[\w./-]+$/.test(rel) || rel.includes('..')) return new Response('forbidden', { status: 403 })
   const local = join(modelsDir(), 'hf', ...rel.split('/'))
   if (existsSync(local)) return serveFile(local, request)
+  if (clearingModels) return new Response('Model storage is being cleared', { status: 503 })
   const range = request.headers.get('range')
-  if (range) return net.fetch(`https://huggingface.co/${rel}`, { headers: { Range: range } }) // a size probe: pass through
-  const res = await net.fetch(`https://huggingface.co/${rel}`)
-  if (!res.ok || !res.body) return new Response(null, { status: res.status })
-  await fs.mkdir(join(local, '..'), { recursive: true })
-  const part = `${local}.${process.pid}-${Math.random().toString(36).slice(2)}.part`
-  const [toApp, toDisk] = res.body.tee()
-  pipeline(Readable.fromWeb(toDisk as never), createWriteStream(part))
-    .then(() => fs.rename(part, local))
-    .catch(() => fs.rm(part, { force: true }))
-  const headers = new Headers({ 'Content-Type': res.headers.get('content-type') ?? 'application/octet-stream' })
-  const len = res.headers.get('content-length')
-  if (len) headers.set('Content-Length', len)
-  return new Response(toApp, { headers })
+  if (range) return net.fetch(`https://huggingface.co/${rel}`, { headers: { Range: range } })
+  modelDownloads++
+  let caching = false
+  try {
+    const res = await net.fetch(`https://huggingface.co/${rel}`, { signal: request.signal })
+    if (!res.ok || !res.body) return new Response(null, { status: res.status })
+    await fs.mkdir(join(local, '..'), { recursive: true })
+    const part = `${local}.${process.pid}-${Math.random().toString(36).slice(2)}.part`
+    const [toApp, toDisk] = res.body.tee()
+    caching = true
+    void pipeline(Readable.fromWeb(toDisk as never), createWriteStream(part))
+      .then(() => fs.rename(part, local))
+      .catch(() => fs.rm(part, { force: true }).catch(() => undefined))
+      .finally(() => { modelDownloads-- })
+    const headers = new Headers({ 'Content-Type': res.headers.get('content-type') ?? 'application/octet-stream' })
+    const len = res.headers.get('content-length')
+    if (len) headers.set('Content-Length', len)
+    return new Response(toApp, { headers })
+  } finally {
+    if (!caching) modelDownloads--
+  }
 }
 
 async function folderSize(dir: string): Promise<number> {
@@ -205,7 +216,12 @@ function registerIPC(): void {
   })
 
   ipcMain.handle('models:info', async () => ({ path: join(modelsDir(), 'hf'), bytes: await folderSize(join(modelsDir(), 'hf')) }))
-  ipcMain.handle('models:delete', async () => { await fs.rm(join(modelsDir(), 'hf'), { recursive: true, force: true }) })
+  ipcMain.handle('models:delete', async () => {
+    if (clearingModels || modelDownloads) throw new Error('Wait for the current model download to finish and try again.')
+    clearingModels = true
+    try { await fs.rm(join(modelsDir(), 'hf'), { recursive: true, force: true }) }
+    finally { clearingModels = false }
+  })
 
   ipcMain.handle('shell:show', (_e, path: string) => shell.showItemInFolder(path))
   ipcMain.handle('shell:open', (_e, path: string) => shell.openPath(path))

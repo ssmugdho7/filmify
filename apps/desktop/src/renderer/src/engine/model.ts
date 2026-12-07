@@ -1,3 +1,5 @@
+import { parseInk, type InkMark } from './ink'
+
 // Project model. The JSON is the same as the macOS app's (Chalchitra/Model/Project.swift), so a project saved in one
 // app opens in the other. Swift's decoder fails on a missing key that has no `?`, so `serializeProject` always writes
 // every such key, and `parseProject` fills defaults for anything an older file leaves out.
@@ -127,6 +129,7 @@ export interface Clip {
   z?: number
   /** The hook title over the first seconds (replaced when a new hook is chosen). */
   isHook?: boolean
+  annotation?: InkMark
 }
 
 export type TrackKind = 'visual' | 'audio' | 'caption'
@@ -281,7 +284,8 @@ function parseClip(v: unknown): Clip {
     transitionDuration: typeof o.transitionDuration === 'number' ? o.transitionDuration : undefined,
     speedRamp: Array.isArray(o.speedRamp) ? o.speedRamp.map((x) => num(x, 1)) : undefined,
     z: typeof o.z === 'number' ? o.z : undefined,
-    isHook: o.isHook === true ? true : undefined
+    isHook: o.isHook === true ? true : undefined,
+    annotation: parseInk(o.annotation)
   }
 }
 

@@ -46,6 +46,7 @@ describe('everyday editing tasks', () => {
   })
 
   it('adds a text hook for the first 3 seconds', async () => {
+    await click('more-tools')
     await click('tool-hooks')
     await page.fill('[data-testid=hook-topic]', 'summer sale')
     await click('hook-get')

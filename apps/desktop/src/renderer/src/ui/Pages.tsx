@@ -1,6 +1,6 @@
 // The left navigation and the pages that are not the editor: Record, Captions, Voice, Music Video, Brand Kit and
 // Settings are full pages (the same forms the editor opens), and each one hands its result to the Editor.
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Page } from '@engine/intents'
 import { mediaContent, newClip, pathToFileURL, uuid } from '@engine/model'
 import { probeMedia } from '@engine/media'
@@ -9,10 +9,11 @@ import { useEditor } from '../store'
 import { applyVoiceFX, importToTimeline } from '../actions'
 import { AsPage, VoiceDialog } from './AIDialogs'
 import { CaptionDialog } from './CaptionDialog'
-import { RecordDialog } from './RecordDialog'
-import { MusicVideoDialog } from './MusicVideoDialog'
+const MusicVideoDialog = lazy(() => import('./MusicVideoDialog').then((module) => ({ default: module.MusicVideoDialog })))
 import { BrandDialog } from './BrandDialog'
 import { SettingsDialog } from './SettingsDialog'
+import { ModulesPanel } from './ModulesPanel'
+import { moduleEnabled, useModules } from '../modules'
 import { Icon } from './Icons'
 import { ResetTips } from './Tour'
 
@@ -32,6 +33,7 @@ const NAV: { page: Page; icon: string; key: string }[] = [
 
 export function Nav({ inactive = false }: { inactive?: boolean }) {
   const page = useEditor((s) => s.page), t = useEditor((s) => s.t), lang = useEditor((s) => s.lang)
+  const disabled = useModules((s) => s.disabled)
   const go = (p: Page) => useEditor.getState().setPage(p)
   const item = (p: Page, icon: string, key: string) => (
     <button key={p} className={page === p ? 'on' : ''} onClick={() => go(p)} aria-current={page === p ? 'page' : undefined} data-testid={p === 'record' ? 'tool-record' : `nav-${p}`}>
@@ -41,7 +43,7 @@ export function Nav({ inactive = false }: { inactive?: boolean }) {
   return (
     <nav className="nav" aria-label={t('ux.nav')} inert={inactive}>
       <div className="nav-brand" title={t('app.name')}>F</div>
-      {NAV.map((n) => item(n.page, n.icon, n.key))}
+      {NAV.filter((n) => moduleEnabled(n.page, disabled)).map((n) => item(n.page, n.icon, n.key))}
       <div className="spacer" />
       {item('settings', 'gear', 'ux.nav.settings')}
       <button className="lang" onClick={() => useEditor.getState().setLang(lang === 'en' ? 'bn' : 'en')} title={t('common.language')}>
@@ -66,11 +68,6 @@ function PageFrame({ children, intro }: { children: ReactNode; intro?: string })
   )
 }
 
-export function RecordPage() {
-  const t = useEditor((s) => s.t)
-  return <PageFrame intro={t('ux.intro.record')}><RecordDialog onClose={finished} /></PageFrame>
-}
-
 export function MusicPage() {
   const t = useEditor((s) => s.t)
   return <PageFrame intro={t('ux.intro.music')}><MusicVideoDialog onClose={finished} /></PageFrame>
@@ -82,7 +79,7 @@ export function BrandPage() {
 }
 
 export function SettingsPage() {
-  return <PageFrame><div className="page-columns"><SettingsDialog onClose={() => useEditor.getState().setPage('home')} /><ResetTips /></div></PageFrame>
+  return <PageFrame><div className="page-columns"><div className="settings-stack"><ModulesPanel /><ResetTips /></div><SettingsDialog onClose={() => useEditor.getState().setPage('home')} /></div></PageFrame>
 }
 
 export function CaptionsPage() {

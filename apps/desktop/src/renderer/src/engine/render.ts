@@ -1,5 +1,6 @@
 // Draws one frame of a project with Canvas 2D. Shared by the preview, MP4 export and PNG/JPG frame export, so what
 // you see is what you export. Mirrors the macOS app's FrameRenderer: same positions, sizes and text animations.
+import { drawInk } from './ink'
 import { applyChromaKey } from './chroma'
 import { applyCursorFX } from './cursorfx'
 import { drawWithTransition } from './transitions'
@@ -90,6 +91,18 @@ export class FrameRenderer {
 
   private drawClip(ctx: Ctx, clip: Clip, t: number, sources: FrameSources): void {
     const { width: W, height: H } = this
+    if (clip.annotation) {
+      const tr = transformAt(clip, t)
+      ctx.save()
+      ctx.globalAlpha *= tr.opacity
+      ctx.translate(tr.x * W, tr.y * H)
+      ctx.rotate(tr.rotation * Math.PI / 180)
+      ctx.scale(tr.scale, tr.scale)
+      ctx.translate(-W / 2, -H / 2)
+      drawInk(ctx, clip.annotation, W, H)
+      ctx.restore()
+      return
+    }
     const kind = contentKind(clip.content)
     let img: Drawable | undefined
     let size = { width: 0, height: 0 }

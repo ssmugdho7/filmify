@@ -5,10 +5,11 @@
 //   NSEvent.pressedMouseButtons (no Accessibility permission needed); on Windows a PowerShell loop polls
 //   GetAsyncKeyState. Positions are normalized to the recorded screen, top-left origin, like the macOS app.
 // - Ctrl/⌘ + Shift + 9 stops a recording from anywhere.
-import { BrowserWindow, app, desktopCapturer, globalShortcut, ipcMain, screen, session, systemPreferences } from 'electron'
+import { BrowserWindow, webContents, app, desktopCapturer, globalShortcut, ipcMain, screen, session, systemPreferences } from 'electron'
 import { spawn, type ChildProcess } from 'node:child_process'
 import { promises as fs } from 'node:fs'
 import { join } from 'node:path'
+import { randomUUID } from 'node:crypto'
 
 /** Test mode: a synthetic screen (drawn by the window) and one click half a second in, so CI can run the whole flow. */
 const fake = process.env.CHALCHITRA_FAKE_CAPTURE === '1'
@@ -16,11 +17,15 @@ const fake = process.env.CHALCHITRA_FAKE_CAPTURE === '1'
 if (fake) { app.commandLine.appendSwitch('use-fake-device-for-media-stream'); app.commandLine.appendSwitch('use-fake-ui-for-media-stream') }
 
 export const STOP_SHORTCUT = 'CommandOrControl+Shift+9'
+const DRAW_SHORTCUT = 'CommandOrControl+Shift+8'
 
 interface Sample { t: number; x: number; y: number }
 interface Click { id: string; t: number; x: number; y: number; zoomEnabled: boolean }
 
-let chosen: string | null = null
+let chosen: { id: string; owner: number } | null = null
+let releaseWindow: (() => void) | undefined
+let simulatedClick: NodeJS.Timeout | undefined
+let cursorPaused = false
 let started = 0
 let display: Electron.Display | null = null
 let samples: Sample[] = []
@@ -64,6 +69,7 @@ function startClickPoller(): void {
         : null
   } catch { poller = null }
   poller?.stdout?.on('data', (d: Buffer) => {
+    if (cursorPaused || !display) return
     for (const _ of d.toString().split('\n').filter((l) => l.trim() === 'd')) {
       const p = normalized()
       if (p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1) clicks.push({ id: crypto.randomUUID().toUpperCase(), t: (Date.now() - started) / 1000, ...p, zoomEnabled: true })
@@ -76,16 +82,27 @@ function stopTracking(): void {
   timer = null
   poller?.kill()
   poller = null
-  globalShortcut.unregister(STOP_SHORTCUT)
+  clearTimeout(simulatedClick)
+  if (globalShortcut.isRegistered(STOP_SHORTCUT)) globalShortcut.unregister(STOP_SHORTCUT)
+  if (globalShortcut.isRegistered(DRAW_SHORTCUT)) globalShortcut.unregister(DRAW_SHORTCUT)
+  releaseWindow?.()
+  releaseWindow = undefined
 }
 
 export function registerRecorder(): void {
   // getDisplayMedia in the window gets the source picked in our own picker.
-  session.defaultSession.setDisplayMediaRequestHandler(async (_req, callback) => {
-    const sources = await desktopCapturer.getSources({ types: ['screen', 'window'] })
-    const source = sources.find((s) => s.id === chosen) ?? sources.find((s) => s.id.startsWith('screen:'))
-    // System sound can be captured on Windows only; on macOS use the microphone.
-    callback(source ? { video: source, ...(process.platform === 'win32' ? { audio: 'loopback' as const } : {}) } : {})
+  session.defaultSession.setDisplayMediaRequestHandler(async (request, callback) => {
+    const choice = chosen
+    if (!choice || !request.frame || webContents.fromFrame(request.frame)?.id !== choice.owner) {
+      callback(null)
+      return
+    }
+    chosen = null
+    try {
+      const sources = await desktopCapturer.getSources({ types: ['screen', 'window'], thumbnailSize: { width: 0, height: 0 } })
+      const source = sources.find((entry) => entry.id === choice.id)
+      callback(source ? { video: source, ...(request.audioRequested && process.platform === 'win32' ? { audio: 'loopback' as const } : {}) } : null)
+    } catch { callback(null) }
   })
 
   ipcMain.handle('record:access', () => process.platform === 'darwin' ? systemPreferences.getMediaAccessStatus('screen') : 'granted')
@@ -96,26 +113,38 @@ export function registerRecorder(): void {
     const own = BrowserWindow.getAllWindows().map((w) => w.getMediaSourceId())
     return list.filter((s) => !own.includes(s.id)).map((s) => ({ id: s.id, name: s.name, displayId: s.display_id, thumbnail: s.thumbnail.toDataURL() }))
   })
-  ipcMain.handle('record:choose', (_e, id: string) => { chosen = id })
+  ipcMain.handle('record:choose', (e, id: string) => { chosen = { id, owner: e.sender.id } })
 
   ipcMain.handle('record:start', (e, displayId: string) => {
     stopTracking()
     samples = []; clicks = []
     started = Date.now()
+    cursorPaused = false
     // Cursor data only makes sense for a whole screen; window recordings get none.
     display = displayId ? screen.getAllDisplays().find((d) => String(d.id) === displayId) ?? null : null
     if (display) {
-      timer = setInterval(() => { const p = normalized(); samples.push({ t: (Date.now() - started) / 1000, ...p }) }, 33)
-      if (fake) setTimeout(() => clicks.push({ id: crypto.randomUUID().toUpperCase(), t: 0.5, x: 0.5, y: 0.5, zoomEnabled: true }), 500)
+      timer = setInterval(() => { if (cursorPaused) return; const p = normalized(); samples.push({ t: (Date.now() - started) / 1000, ...p }) }, 33)
+      if (fake) simulatedClick = setTimeout(() => clicks.push({ id: crypto.randomUUID().toUpperCase(), t: 0.5, x: 0.5, y: 0.5, zoomEnabled: true }), 500)
       else startClickPoller()
     }
     const win = BrowserWindow.fromWebContents(e.sender)
-    globalShortcut.register(STOP_SHORTCUT, () => { win?.webContents.send('record:stopRequested'); win?.restore(); win?.focus() })
+    const requestStop = () => { if (win && !win.isDestroyed()) win.webContents.send('record:stopRequested') }
+    const close = (event: Electron.Event) => { event.preventDefault(); requestStop() }
+    win?.on('close', close)
+    releaseWindow = () => { win?.removeListener('close', close) }
+    const canStop = globalShortcut.register(STOP_SHORTCUT, requestStop)
+    const canDraw = globalShortcut.register(DRAW_SHORTCUT, () => {
+      if (win && !win.isDestroyed()) win.webContents.send('record:drawRequested')
+    })
+    return { canStop, canDraw }
   })
 
   ipcMain.handle('record:stop', () => {
     stopTracking()
-    return display ? { samples, clicks } : null
+    chosen = null
+    const cursor = display ? { samples, clicks } : null
+    display = null
+    return cursor
   })
 
   ipcMain.handle('record:path', async (_e, ext: string) => {
@@ -123,9 +152,15 @@ export function registerRecorder(): void {
     await fs.mkdir(dir, { recursive: true })
     const d = new Date(), pad = (n: number) => String(n).padStart(2, '0')
     const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}.${pad(d.getMinutes())}.${pad(d.getSeconds())}`
-    return join(dir, `Recording ${stamp}.${ext.replace(/[^a-z0-9]/gi, '') || 'webm'}`)
+    return join(dir, `Recording ${stamp} ${randomUUID().slice(0, 6)}.${ext.replace(/[^a-z0-9]/gi, '') || 'webm'}`)
   })
 
+  ipcMain.handle('record:cursorPaused', (_e, paused: boolean) => { cursorPaused = paused })
+  ipcMain.handle('record:reveal', (e) => {
+    const win = BrowserWindow.fromWebContents(e.sender)
+    if (win?.isMinimized()) win.restore()
+    win?.focus()
+  })
   ipcMain.handle('window:minimize', (e) => BrowserWindow.fromWebContents(e.sender)?.minimize())
   app.on('will-quit', () => stopTracking())
 }

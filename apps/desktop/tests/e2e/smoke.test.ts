@@ -87,6 +87,7 @@ describe('app smoke test', () => {
   it('adds a sticker and plays without errors', async () => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(String(e)))
+    await page.click('[data-testid=more-tools]')
     await page.click('[data-testid=tool-stickers]')
     await page.click('[data-testid="emoji-🔥"]')
     await expect.poll(() => page.locator('[data-testid=clip]').count()).toBe(1)

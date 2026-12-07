@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { canvasSize, projectDuration } from '@engine/model'
+import { canvasSize, newClip, newTrack, shapeContent, projectDuration } from '@engine/model'
 import { FrameRenderer } from '@engine/render'
 import { transformAt } from '@engine/timing'
 import { findClip, useEditor } from '../store'
 import { PreviewSources } from '../preview'
+import type { InkStyle } from '@engine/ink'
+import { InkSurface } from './InkTools'
 import { formatTime } from './MediaPanel'
 
-export function PreviewPanel() {
+export function PreviewPanel({ ink, inkSeconds = 3 }: { ink?: InkStyle; inkSeconds?: number } = {}) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const project = useEditor((s) => s.project)
   const playhead = useEditor((s) => s.playhead)
   const playing = useEditor((s) => s.playing)
+  const focused = useEditor((s) => s.focusPreview)
   const selectedId = useEditor((s) => s.selectedId)
   const picking = useEditor((s) => s.pickPoint !== null)
   const t = useEditor((s) => s.t)
@@ -23,11 +26,13 @@ export function PreviewPanel() {
     const c = canvasRef.current
     if (!c) return
     const s = useEditor.getState()
-    sources.sync(s.project, s.playhead, s.playing)
-    renderer.render(c.getContext('2d')!, s.playhead, sources)
+    const time = Math.min(s.playhead, Math.max(0, projectDuration(s.project) - 1 / s.project.fps))
+    sources.sync(s.project, time, s.playing)
+    renderer.render(c.getContext('2d')!, time, sources)
   }
   sources.onReady = () => { if (!useEditor.getState().playing) draw() }
 
+  useEffect(() => () => sources.dispose(), [sources])
   useEffect(draw, [renderer, playhead, size.width, size.height])
 
   // Playback clock: the playhead follows real time; media elements follow the playhead.
@@ -55,7 +60,7 @@ export function PreviewPanel() {
       return
     }
     const f = findClip(s.project, s.selectedId)
-    if (!f) return
+    if (!f || focused) return
     const rect = e.currentTarget.getBoundingClientRect()
     const startX = e.clientX, startY = e.clientY
     const local = s.playhead - f.clip.start
@@ -96,12 +101,35 @@ export function PreviewPanel() {
           onPointerDown={onPointerDown}
           data-testid="preview-canvas"
         />
+        {ink && !focused && <InkSurface width={size.width} height={size.height} style={ink} commit={(annotation) => {
+          const s = useEditor.getState()
+          const end = projectDuration(s.project)
+          const start = s.playhead >= end - 1 / s.project.fps ? Math.max(0, end - inkSeconds) : s.playhead
+          const duration = Math.min(inkSeconds, end - start)
+          // A transparent shape keeps the clip readable by older desktop project readers.
+          const mark = newClip(shapeContent({ kind: 'rectangle', size: { width: 2, height: 2 }, strokeWidth: 0 }), start, duration, { annotation, z: 50 })
+          s.edit((project) => {
+            let track = project.tracks.find((entry) => entry.name === 'Annotations' && entry.kind === 'visual')
+            if (!track) { track = newTrack('visual', 'Annotations'); project.tracks.push(track) }
+            track.isHidden = false
+            track.clips.push(mark)
+          })
+          s.select(mark.id)
+          s.seek(start)
+        }} />}
       </div>
       <div className="transport">
         <button className="play" onClick={() => useEditor.getState().setPlaying(!playing)} aria-label={playing ? t('desk.pause') : t('desk.play')}>
           {playing ? '❚❚' : '▶'}
         </button>
         <span className="time">{formatTime(playhead)} / {formatTime(duration)}</span>
+        <input className="preview-seek" type="range" min={0} max={duration} step={1 / project.fps}
+          value={playhead} aria-label={t('ux.previewSeek')} onChange={(e) => {
+            const s = useEditor.getState()
+            s.setPlaying(false)
+            s.seek(Number(e.target.value))
+          }} />
+        {focused && <button onClick={() => useEditor.setState({ focusPreview: false })} data-testid="preview-exit">{t('ux.exitPreview')}</button>}
         <span className="dims">{size.width}×{size.height} · {project.fps} fps</span>
       </div>
     </section>

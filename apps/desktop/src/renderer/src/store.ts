@@ -11,7 +11,7 @@ import { probeMedia } from '@engine/media'
 import type { Lang } from './i18n'
 import { translate } from './i18n'
 
-export type ToolPanel = 'speed' | 'zoom' | 'transitions' | 'text' | 'stickers' | 'effects' | 'audio' | 'voice' | 'captions' | 'filters' | 'canvas' | 'background' | 'hooks' | 'volume' | 'project' | 'aiEdit'
+export type ToolPanel = 'speed' | 'zoom' | 'transitions' | 'text' | 'stickers' | 'effects' | 'audio' | 'voice' | 'captions' | 'filters' | 'canvas' | 'background' | 'hooks' | 'volume' | 'project' | 'aiEdit' | 'annotate'
 export interface RecentProject { path: string; name: string; at: number }
 
 export interface ExportJob { presetId: string; name: string; path: string; progress: number; done: boolean; error?: string }
@@ -24,6 +24,8 @@ interface EditorState {
   selectedId: string | null
   playhead: number
   playing: boolean
+  focusPreview: boolean
+  captureActive: boolean
   lang: Lang
   pxPerSecond: number
   error: string | null
@@ -105,6 +107,8 @@ export const useEditor = create<EditorState>((set, get) => ({
   selectedId: null,
   playhead: 0,
   playing: false,
+  focusPreview: false,
+  captureActive: false,
   lang: savedLang,
   pxPerSecond: 80,
   error: null,
@@ -119,7 +123,7 @@ export const useEditor = create<EditorState>((set, get) => ({
   startAction: null,
   tour: null,
 
-  setPage: (page) => set({ page, panel: null, pickPoint: null, playing: false }),
+  setPage: (page) => set({ page, panel: null, pickPoint: null, playing: false, focusPreview: false }),
   setGuide: (guide) => set({ guide }),
   setPanel: (panel) => set({ panel, pickPoint: null }),
   setPickPoint: (pickPoint) => set({ pickPoint }),
@@ -265,11 +269,12 @@ function addOverlay(clip: Clip): void {
 export function trackName(name: string, t: (k: string) => string): string {
   const m = name.match(/^(Video|Overlay)(?: (\d+))?$/)
   if (m) return `${t(m[1] === 'Video' ? 'track.video' : 'track.overlay')}${m[2] ? ' ' + m[2] : ''}`
-  const known: Record<string, string> = { Music: 'track.music', Captions: 'track.captions', Voice: 'track.voice', Logo: 'tool.logo', Text: 'tool.text', SFX: 'sfx.title' }
+  const known: Record<string, string> = { Annotations: 'ink.track', Music: 'track.music', Captions: 'track.captions', Voice: 'track.voice', Logo: 'tool.logo', Text: 'tool.text', SFX: 'sfx.title' }
   return known[name] ? t(known[name]) : name
 }
 
 export const clipLabel = (p: Project, c: Clip, t: (k: string) => string): string => {
+  if (c.annotation) return `${t('ink.title')} · ${t(`ink.${c.annotation.kind}`)}`
   switch (contentKind(c.content)) {
     case 'media': { const m = p.media.find((x) => x.id === contentValue(c.content, 'media')); return m ? decodeURIComponent(m.url.split('/').pop() ?? '') : '?' }
     case 'text': return contentValue(c.content, 'text')!.text

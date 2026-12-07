@@ -13,6 +13,7 @@ it('exports an Islamic Content Reel with system narration and builds a 2-minute 
     const errors: string[] = []
     page.on('pageerror', (err) => errors.push(err.message))
     await click('nav-content')
+    await page.getByTestId('content-studio').waitFor()
     expect(await page.title()).toBe('Filmify')
     expect(await page.getByTestId(/^content-genre-/).count()).toBe(12)
     await click('content-genre-islamic')

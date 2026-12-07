@@ -7,12 +7,16 @@ import { ASPECTS } from '@engine/model'
 import { finishTour, localKV, tourResult } from '@engine/tour'
 import { useAI } from '../aiState'
 import { useEditor } from '../store'
+import { moduleEnabled, useModules } from '../modules'
 import { openProject, openRecent } from '../actions'
 import { Icon } from './Icons'
 import { startTour } from './Tour'
 
 export function HomePage() {
   const t = useEditor((s) => s.t), lang = useEditor((s) => s.lang)
+  const disabled = useModules((s) => s.disabled)
+  const choices = INTENTS.filter((item) => moduleEnabled(item.page, disabled))
+  const quick = ['content', 'tutorial', 'edit'].flatMap((id) => choices.filter((item) => item.id === id))
   const recent = useEditor((s) => s.recent)
   const hasWork = useEditor((s) => s.project.tracks.some((tr) => tr.clips.length > 0))
   const ai = useAI((s) => s.state), loadAI = useAI((s) => s.load)
@@ -28,7 +32,7 @@ export function HomePage() {
   const ask = async () => {
     if (!wish.trim()) return
     setThinking(true); setUnsure(false)
-    const id = await resolveIntent(wish, ai ? textModel(ai) : null)
+    const id = await resolveIntent(wish, ai ? textModel(ai) : null, choices)
     setThinking(false)
     if (id) setPicked(id); else setUnsure(true)
   }
@@ -38,25 +42,26 @@ export function HomePage() {
     const empty = s.project.tracks.every((tr) => !tr.clips.length)
     if (empty && i.page === 'editor') s.setAspect(i.aspect)
     s.setGuide(id)
-    useEditor.setState({ startAction: i.start ?? null })
+    useEditor.setState({ startAction: i.page === 'editor' ? i.start ?? null : null })
     s.setPage(i.page)
   }
 
-  const chosen = picked ? intent(picked) : null
-  const other = lang === 'bn' ? 'en' : 'bn'
+  const chosen = choices.find((item) => item.id === picked)
   return (
     <div className="home" data-testid="home">
       <header className="home-hero">
         <h1>{t('ux.homeTitle')}</h1>
-        <p className="other-lang" lang={other}>{t(`ux.homeTitle.${other}`)}</p>
         <form className="wish" onSubmit={(e) => { e.preventDefault(); void ask() }}>
           <input type="text" value={wish} onChange={(e) => { setWish(e.target.value); setUnsure(false) }} placeholder={t('ux.wishPlaceholder')} aria-label={t('ux.wishPlaceholder')} data-testid="wish" />
           <button className="primary" type="submit" disabled={!wish.trim() || thinking}>{thinking ? t('common.working') : t('ux.suggest')}</button>
         </form>
         {unsure && <p className="hint">{t('ux.wishUnsure')}</p>}
-        <button className="home-content-link" onClick={() => useEditor.getState().setPage('content')} data-testid="home-create-content">
-          <Icon name="play" /> {t('ux.nav.content')} →
-        </button>
+        <div className="home-starts" data-testid="home-starts">
+          {quick.map((entry) => <button key={entry.id} className="home-start" onClick={() => start(entry.id)}
+            data-testid={entry.id === 'content' ? 'home-create-content' : `home-start-${entry.id}`}>
+            <Icon name={entry.icon} size={20} /><span>{entry.title[lang]}</span>
+          </button>)}
+        </div>
       </header>
       {showQuickStart && <section className="home-quick-start" aria-labelledby="quick-start-title" data-testid="home-quick-start">
         <div>
@@ -69,10 +74,10 @@ export function HomePage() {
         </div>
       </section>}
 
-      <div className="home-body">
-        <div className="intent-grid" role="list">
-          {INTENTS.map((i) => (
-            <button key={i.id} role="listitem" className={`intent-card ${picked === i.id ? 'on' : ''}`} onClick={() => setPicked(i.id)} data-testid={`intent-${i.id}`} aria-pressed={picked === i.id}>
+      <div className={`home-body ${chosen ? 'has-guide' : ''}`}>
+        <div className="intent-grid" role="group" aria-label={t('ux.ideas')}>
+          {choices.filter((i) => !quick.includes(i)).map((i) => (
+            <button key={i.id} className={`intent-card ${picked === i.id ? 'on' : ''}`} onClick={() => setPicked(i.id)} data-testid={`intent-${i.id}`} aria-pressed={picked === i.id}>
               <Icon name={i.icon} size={30} />
               <strong>{i.title[lang]}</strong>
               <span>{i.blurb[lang]}</span>
@@ -80,28 +85,21 @@ export function HomePage() {
           ))}
         </div>
 
-        <aside className="howto" data-testid="howto" aria-live="polite">
-          {chosen ? (
-            <>
+        {chosen && <aside className="howto" data-testid="howto" aria-live="polite">
               <h2><Icon name={chosen.icon} /> {chosen.title[lang]}</h2>
-              <p className="hint">{t('ux.howTo')} · {ASPECTS[chosen.aspect].label}</p>
+              <p className="hint">{chosen.page === 'record' ? t('capture.mode.screen') + ' · ' + t('capture.mode.camera') + ' · ' + t('capture.mode.audio') : ASPECTS[chosen.aspect].label}</p>
               <ol className="steps">{chosen.steps.map((s, k) => <li key={k}>{s[lang]}</li>)}</ol>
               {chosen.tips.length > 0 && (
                 <div className="tips"><strong>{t('ux.tips')}</strong><ul>{chosen.tips.map((s, k) => <li key={k}>{s[lang]}</li>)}</ul></div>
               )}
               <button className="primary big" onClick={() => start(chosen.id)} data-testid="intent-start">{t('ux.start')} →</button>
-            </>
-          ) : (
-            <div className="empty">
-              <Icon name="sparkle" size={36} />
-              <p>{t('ux.pickHint')}</p>
-            </div>
-          )}
-        </aside>
+        </aside>}
       </div>
 
       <section className="recent">
-        <h2>{t('ux.recent')}</h2>
+        <div className="recent-head"><h2>{t('ux.recent')}</h2>
+          <button className="link" onClick={() => useEditor.getState().setPage('settings')} data-testid="home-modules">{t('modules.title')}</button>
+        </div>
         <div className="recent-list">
           {hasWork && <button className="recent-item current" onClick={() => useEditor.getState().setPage('editor')}><Icon name="scissors" /> {t('ux.continue')}</button>}
           {recent.map((r) => (

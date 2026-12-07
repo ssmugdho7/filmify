@@ -1,7 +1,7 @@
 // The editor's tool panels (right side): one per button in the tool row. Each does the common job in one or two
 // clicks — presets first, a slider or two after — and works on the selected clip, or on the clip under the playhead
 // when nothing is selected.
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import rampsJson from '@shared/styles/speed-ramps.json'
 import type { Clip, Project, TextAnimation, TransitionKind } from '@engine/model'
 import { ASPECTS, TEXT_ANIMATIONS, TRANSITIONS, clipEnd, contentKind, contentValue, newProject, newTextLayer, newClip, pathToFileURL, rgba, textContent, uuid, type AspectPreset } from '@engine/model'
@@ -18,7 +18,6 @@ import { textModel } from '@engine/ai'
 import { findClip, useEditor, type ToolPanel } from '../store'
 import { useAI } from '../aiState'
 import { applyVoiceFX } from '../actions'
-import { AIEditPanel } from './AIEditPanel'
 import { ProjectPanel } from './ProjectPanel'
 import { SoundList, TextPresets } from './MediaPanel'
 import { VoiceRecorder } from './Pages'
@@ -38,6 +37,8 @@ const LOOK_CSS: Record<string, string> = {
 }
 
 /** The clip a tool acts on: the selected one, or the main-track clip under the playhead. */
+const AIEditPanel = lazy(() => import('./AIEditPanel').then((module) => ({ default: module.AIEditPanel })))
+
 export function targetClip(p: Project, selectedId: string | null, playhead: number): Clip | null {
   const sel = findClip(p, selectedId)
   if (sel) return sel.clip
@@ -58,7 +59,7 @@ function NeedClip({ what }: { what: string }) {
 const TITLES: Record<ToolPanel, string> = {
   speed: 'ux.tool.speed', zoom: 'ux.tool.zoom', transitions: 'ux.tool.transitions', text: 'ux.tool.text', stickers: 'ux.tool.stickers', effects: 'ux.tool.effects',
   audio: 'ux.tool.audio', voice: 'ux.tool.voice', captions: 'ux.tool.captions', filters: 'ux.tool.filters', canvas: 'ux.tool.canvas', background: 'ux.tool.background',
-  hooks: 'ux.tool.hooks', volume: 'ux.tool.audio', project: 'ux.projectSettings', aiEdit: 'aiEdit.title'
+  hooks: 'ux.tool.hooks', volume: 'ux.tool.audio', project: 'ux.projectSettings', aiEdit: 'aiEdit.title', annotate: 'ink.title'
 }
 
 export function ToolPanelView({ panel }: { panel: ToolPanel }) {
@@ -83,7 +84,7 @@ export function ToolPanelView({ panel }: { panel: ToolPanel }) {
         {panel === 'filters' && <FiltersPanel />}
         {panel === 'canvas' && <CanvasPanel />}
         {panel === 'project' && <ProjectPanel />}
-        {panel === 'aiEdit' && <AIEditPanel />}
+        {panel === 'aiEdit' && <Suspense fallback={<p role="status">{t('common.working')}</p>}><AIEditPanel /></Suspense>}
         {panel === 'background' && <BackgroundPanel />}
         {panel === 'hooks' && <HooksPanel />}
       </div>

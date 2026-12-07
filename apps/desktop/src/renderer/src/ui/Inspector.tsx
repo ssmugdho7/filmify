@@ -4,6 +4,7 @@ import { SHAPES, TEXT_ANIMATIONS, contentKind, contentValue } from '@engine/mode
 import { FAMILIES } from '@engine/fonts'
 import { findClip, useEditor } from '../store'
 import { translateName } from '../i18n'
+import { InkTools } from './InkTools'
 import { ProjectPanel } from './ProjectPanel'
 
 const LOOKS: [string, string | undefined][] = [
@@ -53,7 +54,7 @@ export function Inspector() {
 
   const text = contentValue(clip.content, 'text')
   const setText = (patch: Partial<TextLayer>) => update((c) => ({ ...c, content: { text: { _0: { ...text!, ...patch } } } }))
-  const shape = contentValue(clip.content, 'shape')
+  const shape = clip.annotation ? undefined : contentValue(clip.content, 'shape')
   const setShape = (patch: Partial<ShapeLayer>) => update((c) => ({ ...c, content: { shape: { _0: { ...shape!, ...patch } } } }))
   const logo = contentValue(clip.content, 'logo')
   const setLogo = (patch: Partial<LogoLayer>) => update((c) => ({ ...c, content: { logo: { _0: { ...logo!, ...patch } } } }))
@@ -105,6 +106,10 @@ export function Inspector() {
         </section>
       )}
 
+      {clip.annotation && <section>
+        <h3>{t('ink.title')}</h3>
+        <InkTools style={clip.annotation} change={(style) => update((c) => c.annotation ? { ...c, annotation: { ...c.annotation, ...style } } : c)} />
+      </section>}
       {shape && (
         <section>
           <h3>{t('tool.shapes')}</h3>

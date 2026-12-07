@@ -35,6 +35,8 @@ const P: Record<string, string> = {
   detach: 'M3 8h10v8H3zM16 10v4M19 8v8M22 11v2',
   crop: 'M6 2v16h16M2 6h16v16',
   help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01',
+  pen: 'm4 17 12-12 3 3L7 20H4v-3zm10-10 3 3M4 22h16',
+  camera: 'M3 6h12v12H3zM15 10l6-3v10l-6-3',
   record: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z',
   fade: 'M3 20 21 4v16z',
   font: 'M4 20 10 4h1l6 16M6.5 14h8',

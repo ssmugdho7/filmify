@@ -102,6 +102,17 @@ the review step before applying, one-step undo, and rejection of stale or invali
 and Bangla tours show the editor controls alongside Create Content, local narration and Token Saver.
 The guided exercises run in a practice project with the working project restored afterward.
 
+## Recording, annotation and workspace checks
+
+The 1100×700 desktop layout keeps the preview, primary tools and timeline together. Additional tools,
+clip actions, properties and timeline height can be changed independently. Playback focus shows the
+same rendered cut as the timeline.
+
+Recording checks use synthetic screen, camera and microphone sources. They verify audio-only output,
+camera video, and a freeze-and-draw mark in the recorded pixels. Editor checks confirm the annotation
+track appears in a frame export and disappears when hidden. Module checks exercise persistent
+workspace selection and remove a local cache fixture while preserving a project file.
+
 ## Tests
 
 - **Unit (Vitest):** editing engine, voice FX, hooks, intent matching, stickers, background removal, and the tour

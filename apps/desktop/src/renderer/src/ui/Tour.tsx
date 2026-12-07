@@ -6,8 +6,9 @@ import { applyZoom, setSpeed, transitionToAll } from '@engine/edit'
 import { ruleHooks, insertHook } from '@engine/hooks'
 import { addClips, emojiClip, motionClips } from '@engine/stickers'
 import { MUSIC_BEDS, soundItem } from '@engine/templates'
-import { TOURS, finishTour, localKV, resetAll, sampleProject, searchFeatures, stepsOf, titleOf, type Feature } from '@engine/tour'
+import { TOURS, type TourStep, finishTour, localKV, resetAll, sampleProject, searchFeatures, stepsOf, titleOf, type Feature } from '@engine/tour'
 import { isMainTrack } from '@engine/edit'
+import { moduleEnabled, useModules } from '../modules'
 import { useEditor, type ToolPanel } from '../store'
 import { targetClip } from './EditorPanels'
 import { Icon } from './Icons'
@@ -16,8 +17,12 @@ let sharedPath = ''
 void window.api?.info().then((i) => { sharedPath = i.sharedPath }).catch(() => undefined)
 
 /** Starts a tour (or one feature's steps) from anywhere. */
+const availableStep = (step: TourStep, disabled: ReturnType<typeof useModules.getState>['disabled']) =>
+  moduleEnabled(step.page, disabled) && (step.panel !== 'aiEdit' || moduleEnabled('aiEdit', disabled))
+
 export function startTour(id: string): void {
-  useEditor.setState({ tour: { id, index: 0, total: stepsOf(id).length } })
+  const total = stepsOf(id).filter((step) => availableStep(step, useModules.getState().disabled)).length
+  if (total) useEditor.setState({ tour: { id, index: 0, total } })
 }
 
 /** Editor practice uses a separate project and restores the working session when the tour ends. */
@@ -68,7 +73,8 @@ export function TourOverlay() {
   const tour = useEditor((s) => s.tour), lang = useEditor((s) => s.lang), t = useEditor((s) => s.t)
   const [box, setBox] = useState<DOMRect | null>(null)
   const [tried, setTried] = useState(false)
-  const steps = tour ? stepsOf(tour.id) : []
+  const disabled = useModules((s) => s.disabled)
+  const steps = tour ? stepsOf(tour.id).filter((step) => availableStep(step, disabled)) : []
   const step = tour ? steps[tour.index] : undefined
   const end = (result: 'done' | 'skipped') => {
     const cur = useEditor.getState().tour
@@ -154,7 +160,8 @@ export function TourOverlay() {
 export function LearnPage() {
   const t = useEditor((s) => s.t), lang = useEditor((s) => s.lang)
   const [q, setQ] = useState('')
-  const list = searchFeatures(q)
+  const disabled = useModules((s) => s.disabled)
+  const list = searchFeatures(q).filter((feature) => feature.steps.some((step) => availableStep(step, disabled)))
   const group = (g: Feature['group']) => list.filter((f) => f.group === g)
   const card = (f: Feature) => (
     <li key={f.id}>
@@ -173,7 +180,7 @@ export function LearnPage() {
       </header>
       <p className="page-intro">{t('ux.learnPaths')}</p>
       <div className="pair">
-        {TOURS.tours.map((tr) => <button key={tr.id} className="big" onClick={() => startTour(tr.id)} data-testid={`learn-tour-${tr.id}`}>▶ {tr.title[lang]} ({stepsOf(tr.id).length})</button>)}
+        {TOURS.tours.map((tr) => <button key={tr.id} className="big" onClick={() => startTour(tr.id)} data-testid={`learn-tour-${tr.id}`}>▶ {tr.title[lang]} ({stepsOf(tr.id).filter((step) => availableStep(step, disabled)).length})</button>)}
       </div>
       {group('editor').length > 0 && <><h2>{t('ux.nav.editor')}</h2><ul className="learn-list">{group('editor').map(card)}</ul></>}
       {group('pages').length > 0 && <><h2>{t('ux.otherPages')}</h2><ul className="learn-list">{group('pages').map(card)}</ul></>}

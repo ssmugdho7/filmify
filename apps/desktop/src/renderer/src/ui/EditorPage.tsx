@@ -2,14 +2,17 @@
 // actions for the selected clip, and the timeline. Panels open on the right; the full Inspector (keyframes and
 // exact numbers) is folded away under "Advanced".
 import { useEffect, useRef, useState, type ReactElement } from 'react'
+import { DEFAULT_INK } from '@engine/ink'
 import { ASPECTS, TEXT_ANIMATIONS, contentKind, contentValue, textContent, type AspectPreset, type TextLayer } from '@engine/model'
 import { duplicate, splitAt } from '@engine/edit'
 import { intent } from '@engine/intents'
 import { FAMILIES } from '@engine/fonts'
+import { useModules } from '../modules'
 import { findClip, useEditor, type ToolPanel } from '../store'
 import { createProject, exportCurrentFrame, exportVideo, freezeFrame, importToTimeline, openProject, saveProject } from '../actions'
 import { PreviewPanel } from './PreviewPanel'
 import { Timeline } from './Timeline'
+import { InkTools } from './InkTools'
 import { Inspector } from './Inspector'
 import { MediaPanel } from './MediaPanel'
 import { ToolPanelView } from './EditorPanels'
@@ -23,6 +26,7 @@ const TOOLS: Tool[] = [
   { id: 'add', icon: 'plus', key: 'ux.tool.add', shortcut: 'Ctrl/⌘ I' },
   { id: 'aiEdit', icon: 'sparkle', key: 'aiEdit.title' },
   { id: 'split', icon: 'split', key: 'ux.tool.split', shortcut: 'S' },
+  { id: 'annotate', icon: 'pen', key: 'ink.title' },
   { id: 'delete', icon: 'trash', key: 'ux.tool.delete', shortcut: 'Delete' },
   { id: 'speed', icon: 'speed', key: 'ux.tool.speed' },
   { id: 'zoom', icon: 'zoom', key: 'ux.tool.zoom', shortcut: 'Z' },
@@ -41,6 +45,20 @@ const TOOLS: Tool[] = [
   { id: 'redo', icon: 'redo', key: 'menu.redo', shortcut: 'Shift Ctrl/⌘ Z' }
 ]
 
+const ESSENTIALS = ['add', 'aiEdit', 'split', 'text', 'annotate', 'audio', 'captions', 'undo', 'redo']
+type Workspace = { media: boolean; inspector: boolean; clipActions: boolean; tools: boolean; timeline: 'small' | 'standard' | 'large' | 'hidden' }
+const DEFAULT_VIEW: Workspace = { media: false, inspector: false, clipActions: true, tools: false, timeline: 'standard' }
+
+function loadWorkspace(): Workspace {
+  try {
+    const saved = JSON.parse(localStorage.getItem('filmify.editorView') ?? '{}')
+    return {
+      media: saved.media === true, inspector: saved.inspector === true, clipActions: saved.clipActions !== false, tools: saved.tools === true,
+      timeline: ['small', 'standard', 'large', 'hidden'].includes(saved.timeline) ? saved.timeline : 'standard'
+    }
+  } catch { return DEFAULT_VIEW }
+}
+
 export function runTool(id: Tool['id']): void {
   const s = useEditor.getState()
   switch (id) {
@@ -49,7 +67,9 @@ export function runTool(id: Tool['id']): void {
     case 'delete': s.deleteSelected(); break
     case 'undo': s.undo(); break
     case 'redo': s.redo(); break
-    default: s.setPanel(s.panel === id ? null : id)
+    default:
+      if (id === 'annotate') { s.setPlaying(false); s.setPickPoint(null) }
+      s.setPanel(s.panel === id ? null : id)
   }
 }
 
@@ -60,9 +80,16 @@ export function EditorPage() {
   const empty = useEditor((s) => s.project.tracks.every((tr) => !tr.clips.length))
   const [script, setScript] = useState(false)
   const [help, setHelp] = useState(false)
-  const [media, setMedia] = useState(false)
+  const touring = useEditor((s) => !!s.tour)
+  const focused = useEditor((s) => s.focusPreview)
+  const [view, setView] = useState(loadWorkspace)
+  const [drawer, setDrawer] = useState(true)
+  const [ink, setInk] = useState(DEFAULT_INK)
+  const [inkSeconds, setInkSeconds] = useState(3)
   const inspector = useRef<HTMLDetailsElement>(null)
-  useEffect(() => { if (panel && inspector.current) inspector.current.open = false }, [panel])
+  const updateView = (patch: Partial<Workspace>) => setView((prev) => ({ ...prev, ...patch }))
+  useEffect(() => { localStorage.setItem('filmify.editorView', JSON.stringify(view)) }, [view])
+  useEffect(() => { if (panel) { setDrawer(true); if (inspector.current) inspector.current.open = false } }, [panel])
 
   // The first time in the editor, the feature tour starts by itself (until finished or skipped).
   useEffect(() => { if (!useEditor.getState().tour && shouldAutoStart(localKV(), 'editor')) startTour('editor') }, [])
@@ -77,7 +104,12 @@ export function EditorPage() {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (useEditor.getState().tour || useEditor.getState().exportState) return
-      if (e.key === 'Escape') { useEditor.getState().setPanel(null); setHelp(false); return }
+      if (e.key === 'Escape') {
+        if (useEditor.getState().focusPreview) useEditor.setState({ focusPreview: false })
+        else { useEditor.getState().setPanel(null); setHelp(false) }
+        return
+      }
+      if (useEditor.getState().focusPreview) return
       if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) return
       if (e.key === '?') setHelp((h) => !h)
       else if (!e.metaKey && !e.ctrlKey && e.key.toLowerCase() === 'z') runTool('zoom')
@@ -88,45 +120,61 @@ export function EditorPage() {
   }, [])
 
   return (
-    <div className="editor-page" data-testid="editor">
-      <EditorTopBar onHelp={() => setHelp(true)} onMedia={() => setMedia(!media)} media={media} />
+    <div className={`editor-page timeline-${touring ? 'standard' : view.timeline}`} data-testid="editor">
+      {!focused && <EditorTopBar onHelp={() => setHelp(true)} view={view} updateView={updateView}
+        onInspector={() => { setDrawer(true); updateView({ inspector: !view.inspector }); if (panel) useEditor.getState().setPanel(null) }} />}
       <div className="editor-main">
-        {media && <MediaPanel />}
+        {view.media && !focused && <MediaPanel />}
         <div className="stage-col">
-          {empty ? (
-            <div className="empty-stage">
-              <PreviewPanel />
-              <div className="empty-overlay">
-                <Icon name="plus" size={40} />
-                <p>{t('ux.empty.editor')}</p>
-                <div className="pair">
-                  <button className="primary big" onClick={() => void importToTimeline()} data-testid="empty-import">{t('ux.addMedia')}</button>
-                  <button className="big" onClick={() => setScript(true)}>{t('tool.script')}</button>
-                </div>
-                <p className="hint">{t('ux.dropHint')}</p>
+          <div className="stage-host">
+            <PreviewPanel ink={panel === 'annotate' && drawer && !touring && !empty ? ink : undefined} inkSeconds={inkSeconds} />
+            {empty && !focused && <div className="empty-overlay">
+              <Icon name="plus" size={40} />
+              <p>{t('ux.empty.editor')}</p>
+              <div className="pair">
+                <button className="primary big" onClick={() => void importToTimeline()} data-testid="empty-import">{t('ux.addMedia')}</button>
+                <button className="big" onClick={() => setScript(true)}>{t('tool.script')}</button>
               </div>
-            </div>
-          ) : <PreviewPanel />}
+              <p className="hint">{t('ux.dropHint')}</p>
+            </div>}
+          </div>
         </div>
-        <aside className="side">
+        <aside className="side" hidden={focused || !(touring || (drawer && (view.inspector || panel || guide)))} data-testid="editor-dock">
+          <div className="dock-head"><span>{t('ux.workspacePanel')}</span><button className="icon-btn" aria-label={t('ux.hidePanel')}
+            title={t('ux.hidePanel')} onClick={() => { setDrawer(false); updateView({ inspector: false }) }} data-testid="hide-dock"><Icon name="close" size={18} /></button></div>
           <details ref={inspector} className="advanced" data-testid="advanced"
             onToggle={(e) => { if (e.currentTarget.open) useEditor.getState().setPanel(null) }}>
             <summary>{t('ux.clipInspector')}</summary>
             <Inspector />
           </details>
-          {panel ? <ToolPanelView panel={panel} /> : guide ? <GuideCard /> : <SideHint />}
+          {panel === 'annotate' ? <section className="tool-panel" data-testid="panel-annotate">
+            <header><h2>{t('ink.title')}</h2></header>
+            <div className="tool-panel-body">
+              <InkTools style={ink} change={setInk} />
+              <label className="row"><span>{t('ink.hold')}</span>
+                <select value={inkSeconds} onChange={(e) => setInkSeconds(Number(e.target.value))}>
+                  {[1, 3, 5, 10].map((v) => <option key={v} value={v}>{v} s</option>)}
+                </select>
+              </label>
+              <p className="hint">{t(empty ? 'ink.needMedia' : 'ink.editorHelp')}</p>
+            </div>
+          </section> : panel ? <ToolPanelView panel={panel} /> : guide ? <GuideCard /> : <SideHint />}
         </aside>
       </div>
-      <ToolRow />
-      {selectedId && <ClipBar />}
-      <Timeline />
+      {!focused && <ToolRow expanded={touring || view.tools} toggle={() => updateView({ tools: !view.tools })}
+        activate={(id) => {
+          if (panel === id && !drawer) { setDrawer(true); return }
+          runTool(id)
+        }} />}
+      {!focused && (touring || view.clipActions) && selectedId && <ClipBar />}
+      {!focused && (touring || view.timeline !== 'hidden') && <Timeline />}
       {script && <ScriptDialog onClose={() => setScript(false)} />}
       {help && <ShortcutSheet onClose={() => setHelp(false)} />}
     </div>
   )
 }
 
-function EditorTopBar({ onHelp, onMedia, media }: { onHelp: () => void; onMedia: () => void; media: boolean }) {
+function EditorTopBar({ onHelp, onInspector, view, updateView }: { onHelp: () => void; onInspector: () => void; view: Workspace; updateView: (value: Partial<Workspace>) => void }) {
   const s = useEditor()
   const { t, project } = s
   return (
@@ -137,7 +185,7 @@ function EditorTopBar({ onHelp, onMedia, media }: { onHelp: () => void; onMedia:
         <button onClick={() => void openProject()} title="Ctrl/⌘ O" data-testid="project-open">{t('menu.open')}</button>
         <button onClick={() => void saveProject()} title="Ctrl/⌘ S" data-testid="project-save">{t('menu.save')}{s.dirty ? ' •' : ''}</button>
         <button onClick={() => void saveProject(true)} title="Shift Ctrl/⌘ S" data-testid="project-save-as">{t('ux.saveAs')}</button>
-        <button className={media ? 'on' : ''} onClick={onMedia} aria-pressed={media} data-testid="toggle-media">{t('ux.library')}</button>
+
       </div>
       <label className="inline aspect-pick">
         <select value={project.customSize ? 'custom' : project.aspect} onChange={(e) => s.setAspect(e.target.value as AspectPreset)} aria-label={t('common.aspect')}>
@@ -148,6 +196,30 @@ function EditorTopBar({ onHelp, onMedia, media }: { onHelp: () => void; onMedia:
       <button className={s.panel === 'project' ? 'on' : ''} onClick={() => runTool('project')} aria-pressed={s.panel === 'project'} data-testid="project-settings">{t('ux.projectSettings')}</button>
       <div className="spacer" />
       <div className="group delivery-actions">
+        <details className="view-menu" onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false
+        }} onKeyDown={(e) => {
+          if (e.key !== 'Escape') return
+          e.stopPropagation()
+          e.currentTarget.open = false
+          e.currentTarget.querySelector('summary')?.focus()
+        }}>
+          <summary data-testid="editor-view">{t('ux.workspaceView')}</summary>
+          <div className="view-options">
+            <button className={view.media ? 'on' : ''} onClick={() => updateView({ media: !view.media })} aria-pressed={view.media} data-testid="toggle-media">{t('ux.library')}</button>
+            <button aria-pressed={view.inspector} onClick={onInspector} data-testid="view-inspector">{t('ux.clipInspector')}</button>
+            <button aria-pressed={view.clipActions} onClick={() => updateView({ clipActions: !view.clipActions })} data-testid="view-clips">{t('ux.clipTools')}</button>
+            <label className="row"><span>{t('ux.timelineLabel')}</span><select value={view.timeline} data-testid="view-timeline"
+              onChange={(e) => {
+                const value = e.target.value
+                if (value === 'small' || value === 'large' || value === 'standard' || value === 'hidden') updateView({ timeline: value })
+              }}>
+              {(['small', 'standard', 'large', 'hidden'] as const).map((v) => <option key={v} value={v}>{t(`ux.timeline.${v}`)}</option>)}
+            </select></label>
+            <button className="link" onClick={() => updateView(DEFAULT_VIEW)}>{t('ux.resetView')}</button>
+          </div>
+        </details>
+        <button onClick={() => useEditor.setState({ focusPreview: true })} data-testid="preview-focus">{t('ux.previewOnly')}</button>
         <HelpMenu onShortcuts={onHelp} />
       <button onClick={() => exportCurrentFrame()} title="Shift Ctrl/⌘ E">{t('tool.frame')}</button>
       <button className="primary" onClick={exportVideo} title="Ctrl/⌘ E" data-testid="export"
@@ -157,23 +229,28 @@ function EditorTopBar({ onHelp, onMedia, media }: { onHelp: () => void; onMedia:
   )
 }
 
-function ToolRow() {
+function ToolRow({ expanded, toggle, activate }: { expanded: boolean; toggle: () => void; activate: (id: Tool['id']) => void }) {
   const t = useEditor((s) => s.t), panel = useEditor((s) => s.panel)
   const canUndo = useEditor((s) => s.undoStack.length > 0), canRedo = useEditor((s) => s.redoStack.length > 0), sel = useEditor((s) => s.selectedId)
-  return (
-    <div className="tool-row" role="toolbar" aria-label={t('ux.tools')} data-coach="tools">
-      {TOOLS.map((tool) => {
-        const disabled = (tool.id === 'undo' && !canUndo) || (tool.id === 'redo' && !canRedo) || (tool.id === 'delete' && !sel)
-        return (
-          <button key={tool.id} className={`tool ${panel === tool.id ? 'on' : ''} ${tool.id === 'add' || tool.id === 'aiEdit' ? 'accent' : ''} ${['speed', 'text', 'audio', 'filters', 'undo'].includes(tool.id) ? 'group-start' : ''}`} disabled={disabled}
-            onClick={() => runTool(tool.id)} title={tool.shortcut ? `${t(tool.key)} (${tool.shortcut})` : t(tool.key)} data-testid={`tool-${tool.id}`} aria-pressed={panel === tool.id}>
-            <Icon name={tool.icon} size={24} />
-            <span>{t(tool.key)}</span>
-          </button>
-        )
-      })}
+  const aiDisabled = useModules((s) => s.disabled.includes('aiEdit'))
+  const button = (tool: Tool) => {
+    const disabled = (tool.id === 'undo' && !canUndo) || (tool.id === 'redo' && !canRedo) || (tool.id === 'delete' && !sel)
+    return <button key={tool.id} className={`tool ${panel === tool.id ? 'on' : ''} ${tool.id === 'add' || tool.id === 'aiEdit' ? 'accent' : ''}`} disabled={disabled}
+      onClick={() => activate(tool.id)} title={tool.shortcut ? `${t(tool.key)} (${tool.shortcut})` : t(tool.key)}
+      data-testid={`tool-${tool.id}`} aria-pressed={panel === tool.id}>
+      <Icon name={tool.icon} size={22} /><span>{t(tool.key)}</span>
+    </button>
+  }
+  return <div className="editor-tools" data-coach="tools">
+    <div className="tool-row" role="toolbar" aria-label={t('ux.tools')}>
+      {ESSENTIALS.filter((id) => id !== 'aiEdit' || !aiDisabled).map((id) => button(TOOLS.find((tool) => tool.id === id)!))}
+      <button type="button" className="more-tools" onClick={toggle} aria-controls="editor-extra-tools" aria-expanded={expanded}
+        data-testid="more-tools">{t(expanded ? 'ux.fewerTools' : 'ux.moreTools')}</button>
     </div>
-  )
+    <div className="tool-row extra-tools" id="editor-extra-tools" hidden={!expanded} role="toolbar" aria-label={t('ux.moreTools')}>
+      {TOOLS.filter((tool) => !ESSENTIALS.includes(tool.id)).map(button)}
+    </div>
+  </div>
 }
 
 /** Actions for the selected clip, depending on what it is. */

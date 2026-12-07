@@ -31,10 +31,25 @@ It keeps Home suggestions and initial ad writing local where possible, shortens 
 lowers output budgets and skips automatic retries for compact drafts. Voice and transcription charges follow
 your selected provider. Home offers a first-video tour, and Learn replays it and the individual tools.
 
-The **Editor** keeps split, speed, text, transitions, audio, captions and undo in the tool row. Select a clip
-and open **Inspector** for precise timing, transforms, crop, color and keyframes. **Project settings** puts
-canvas size, project frame rate, background and caption style in one place. Use **Fit timeline** to see the
-whole project or toggle **Snap** for free positioning.
+The **Editor** keeps Add, AI Edit, Split, Text, Annotate, Audio, Captions and Undo within reach.
+**More tools** expands speed, zoom, transitions, filters and effects. In **View**, show the media library,
+Inspector and clip actions when needed, and set the timeline to compact, standard, expanded or hidden.
+**Preview** expands playback and restores the same workspace when you exit.
+
+To draw on an edit, pause at the detail, select **Annotate** and drag with a pen, arrow or box. Choose
+the mark's duration, or trim the annotation on its own timeline track. The track's visibility control
+applies to preview and export. Projects save marks as editable Filmify desktop clip data.
+
+The **Record** page offers Screen, Camera and Audio modes. Choose a screen or window, start recording,
+then review the saved file before sending it to the Editor. For a full display, **Ctrl/⌘ + Shift + 8**
+freezes the last captured picture and brings up the drawing surface. **Done drawing** resumes the
+capture and clears the temporary marks. Window and camera recordings can be marked live in their
+preview. **Ctrl/⌘ + Shift + 9** saves the current take. Recordings are stored in the system's Videos
+folder under `Filmify/Recordings`.
+
+In **Settings → Modules and storage**, turn optional destinations on or off, remove downloaded speech
+models or release idle models from memory. Disabled modules stay available to re-enable, and cached
+speech models download again when captions, voice prompts or voice clarity need them.
 
 **AI Edit** takes a typed prompt, a TXT/Markdown/CSV brief, a JPEG/PNG/WebP reference, or a voice recording
 or audio file. The first voice transcription may download the local Whisper model. Read the transcript,

@@ -7,7 +7,7 @@ import type { AspectPreset } from './model'
 export type Page = 'home' | 'content' | 'ad' | 'editor' | 'record' | 'captions' | 'voice' | 'myVoices' | 'music' | 'brand' | 'settings' | 'learn'
 export const PAGES: Page[] = ['home', 'content', 'ad', 'editor', 'record', 'captions', 'voice', 'myVoices', 'music', 'brand', 'settings', 'learn']
 
-export type IntentID = 'ad' | 'reel' | 'youtube' | 'tutorial' | 'music' | 'captions' | 'edit' | 'voiceover'
+export type IntentID = 'content' | 'ad' | 'reel' | 'youtube' | 'tutorial' | 'music' | 'captions' | 'edit' | 'voiceover'
 type L = { en: string; bn: string }
 
 export interface Intent {
@@ -25,6 +25,18 @@ export interface Intent {
 }
 
 export const INTENTS: Intent[] = [
+  {
+    id: 'content', icon: 'play', page: 'content', aspect: 'portrait9x16',
+    title: { en: 'Make a video from notes', bn: 'নোট থেকে ভিডিও বানান' },
+    blurb: { en: 'Choose a genre and turn a script or brief into a first cut.', bn: 'জঁর বেছে স্ক্রিপ্ট বা ব্রিফ থেকে প্রথম কাট তৈরি করুন।' },
+    steps: [
+      { en: 'Choose a Reel or 2–5 minute video and a genre', bn: 'রিল বা ২–৫ মিনিটের ভিডিও ও জঁর বাছুন' },
+      { en: 'Add your notes, footage and a voice, then review the proposed scenes', bn: 'নোট, ফুটেজ ও ভয়েস যোগ করে প্রস্তাবিত দৃশ্যগুলো দেখুন' },
+      { en: 'Refine the cut in the Editor, preview it and export', bn: 'এডিটরে কাট ঠিক করুন, প্রিভিউ দেখে এক্সপোর্ট করুন' }
+    ],
+    tips: [],
+    keywords: ['from notes', 'my notes', 'from a brief', 'content creator', 'storytelling', 'islamic content', 'genre', 'নোট থেকে', 'স্টোরিটেলিং', 'ইসলামিক কনটেন্ট', 'জঁর']
+  },
   {
     id: 'ad', icon: 'megaphone', page: 'ad', aspect: 'portrait9x16',
     title: { en: 'Ad or promo', bn: 'বিজ্ঞাপন বা প্রোমো' },
@@ -75,16 +87,15 @@ export const INTENTS: Intent[] = [
   },
   {
     id: 'tutorial', icon: 'screen', page: 'record', aspect: 'landscape16x9',
-    title: { en: 'Tutorial (screen record)', bn: 'টিউটোরিয়াল (স্ক্রিন রেকর্ড)' },
-    blurb: { en: 'Record your screen; clicks are marked for you', bn: 'স্ক্রিন রেকর্ড করুন; ক্লিকগুলো আপনাআপনি চিহ্নিত হয়' },
+    title: { en: 'Record screen, camera or audio', bn: 'স্ক্রিন, ক্যামেরা বা অডিও রেকর্ড করুন' },
+    blurb: { en: 'Capture a demo, a webcam clip or a voice recording.', bn: 'ডেমো, ওয়েবক্যাম ক্লিপ বা ভয়েস রেকর্ড করুন।' },
     steps: [
-      { en: 'Pick the screen or window and turn the microphone on', bn: 'স্ক্রিন বা উইন্ডো বাছুন, মাইক্রোফোন চালু করুন' },
-      { en: 'Record; stop with Ctrl/⌘ + Shift + 9', bn: 'রেকর্ড করুন; Ctrl/⌘ + Shift + 9 চেপে থামান' },
-      { en: 'Clicks get a ripple and the view zooms in on them automatically', bn: 'ক্লিকে রিপল আসে, আর সেখানে আপনাআপনি জুম হয়' },
-      { en: 'Cut mistakes, clean the voice, add captions, export', bn: 'ভুল কেটে দিন, ভয়েস পরিষ্কার করুন, ক্যাপশন দিন, এক্সপোর্ট করুন' }
+      { en: 'Choose Screen, Camera or Audio. Set the microphone if you need it', bn: 'স্ক্রিন, ক্যামেরা বা অডিও বাছুন। দরকার হলে মাইক্রোফোন সেট করুন' },
+      { en: 'Start recording. On a full display, use Ctrl/⌘ + Shift + 8 to freeze and draw', bn: 'রেকর্ড শুরু করুন। পুরো স্ক্রিনে ফ্রিজ করে আঁকতে Ctrl/⌘ + Shift + 8 চাপুন' },
+      { en: 'Stop, play the saved take, then open it in the Editor if you want to cut it', bn: 'থামিয়ে সেভ করা রেকর্ডিং চালান, কাটতে চাইলে এডিটরে খুলুন' }
     ],
     tips: [{ en: 'Close notifications and use a bigger font size before you record', bn: 'রেকর্ডের আগে নোটিফিকেশন বন্ধ করুন, লেখা বড় করুন' }],
-    keywords: ['tutorial', 'screen', 'record', 'recording', 'how to', 'howto', 'course', 'lesson', 'teach', 'demo', 'walkthrough', 'software', 'class',
+    keywords: ['tutorial', 'screen', 'record', 'recording', 'webcam', 'camera', 'podcast', 'audio recording', 'how to', 'howto', 'course', 'lesson', 'teach', 'demo', 'walkthrough', 'software', 'class',
       'টিউটোরিয়াল', 'স্ক্রিন', 'রেকর্ড', 'কোর্স', 'ক্লাস', 'শেখা', 'শেখানো', 'ডেমো', 'কিভাবে', 'কীভাবে']
   },
   {
@@ -98,7 +109,7 @@ export const INTENTS: Intent[] = [
       { en: 'Export', bn: 'এক্সপোর্ট করুন' }
     ],
     tips: [{ en: 'Use music you own or have the rights to', bn: 'নিজের বা অনুমতি থাকা মিউজিক ব্যবহার করুন' }],
-    keywords: ['music', 'song', 'audio', 'visualizer', 'lyric', 'lyrics', 'podcast', 'gaan', 'গান', 'মিউজিক', 'সঙ্গীত', 'লিরিক্স', 'পডকাস্ট', 'অডিও']
+    keywords: ['music', 'song', 'audio', 'visualizer', 'lyric', 'lyrics', 'gaan', 'গান', 'মিউজিক', 'সঙ্গীত', 'লিরিক্স', 'পডকাস্ট', 'অডিও']
   },
   {
     id: 'captions', icon: 'cc', page: 'captions', aspect: 'portrait9x16', start: 'import',
@@ -116,16 +127,16 @@ export const INTENTS: Intent[] = [
   {
     id: 'edit', icon: 'scissors', page: 'editor', aspect: 'landscape16x9', start: 'import',
     title: { en: 'Edit a video', bn: 'ভিডিও এডিট' },
-    blurb: { en: 'Cut, speed up, zoom, add text and music', bn: 'কাটা, স্পিড, জুম, লেখা ও মিউজিক' },
+    blurb: { en: 'Trim clips, draw on a frame and preview the cut.', bn: 'ক্লিপ ট্রিম করুন, ফ্রেমে আঁকুন ও কাট প্রিভিউ করুন।' },
     steps: [
       { en: 'Add your video; the size follows it', bn: 'ভিডিও আনুন; সাইজ সেটার মতো হবে' },
       { en: 'Move the playhead, press S to split, Delete to remove', bn: 'প্লেহেড সরান, S দিয়ে কাটুন, Delete দিয়ে মুছুন' },
       { en: 'Select a clip: Speed, Zoom and Volume are in the bar below it', bn: 'একটি ক্লিপ বাছুন: নিচের বারে স্পিড, জুম ও ভলিউম' },
-      { en: 'Add text, stickers, transitions and music from the top row', bn: 'উপরের সারি থেকে লেখা, স্টিকার, ট্রানজিশন ও মিউজিক দিন' },
-      { en: 'Export', bn: 'এক্সপোর্ট করুন' }
+      { en: 'Use Annotate to mark the frame. Open More tools for transitions, effects and color', bn: 'ফ্রেমে চিহ্ন দিতে অ্যানোটেট ব্যবহার করুন। ট্রানজিশন, ইফেক্ট ও কালারের জন্য আরও টুল খুলুন' },
+      { en: 'Use Preview for a clean playback view, then export', bn: 'পরিষ্কারভাবে চালিয়ে দেখতে প্রিভিউ খুলুন, তারপর এক্সপোর্ট করুন' }
     ],
     tips: [{ en: 'Press ? for every shortcut', bn: 'সব শর্টকাট দেখতে ? চাপুন' }],
-    keywords: ['edit', 'editing', 'cut', 'trim', 'split', 'speed', 'zoom', 'merge', 'join', 'clip', 'footage', 'transition', 'এডিট', 'কাটা', 'কাট', 'ট্রিম', 'স্পিড', 'জুম', 'জোড়া', 'ক্লিপ', 'ট্রানজিশন']
+    keywords: ['edit', 'editing', 'cut', 'trim', 'split', 'speed', 'zoom', 'merge', 'join', 'clip', 'footage', 'transition', 'annotate', 'annotation', 'অ্যানোটেট', 'এডিট', 'কাটা', 'কাট', 'ট্রিম', 'স্পিড', 'জুম', 'জোড়া', 'ক্লিপ', 'ট্রানজিশন']
   },
   {
     id: 'voiceover', icon: 'mic', page: 'voice', aspect: 'landscape16x9',
@@ -148,9 +159,9 @@ export const INTENTS: Intent[] = [
 export const intent = (id: IntentID): Intent => INTENTS.find((i) => i.id === id)!
 
 /** Scores every choice by the keywords in the wish (longer keywords count more). */
-export function scoreIntents(text: string): { id: IntentID; score: number }[] {
+export function scoreIntents(text: string, choices = INTENTS): { id: IntentID; score: number }[] {
   const s = ` ${text.toLowerCase().replace(/[.,!?।:;()"'“”]/g, ' ').replace(/\s+/g, ' ')} `
-  return INTENTS.map((i) => {
+  return choices.map((i) => {
     let score = 0
     for (const k of i.keywords) {
       // Latin keywords must match whole words ("ad" is not in "add"); Bangla ones may carry suffixes (রিলসের).
@@ -169,14 +180,15 @@ export function matchIntent(text: string): IntentID | null {
 }
 
 /** Rules first; the AI only when the rules found nothing or a near tie. Never throws. */
-export async function resolveIntent(text: string, m: TextModel | null): Promise<IntentID | null> {
-  const [a, b] = scoreIntents(text)
+export async function resolveIntent(text: string, m: TextModel | null, choices = INTENTS): Promise<IntentID | null> {
+  const [a, b] = scoreIntents(text, choices)
+  if (!a) return null
   const clear = a.score > 0 && (!b || a.score - b.score >= 0.5)
   if (clear || !m || m.tokenSaver || !text.trim()) return a.score > 0 ? a.id : null
   try {
     const reply = await m.complete('You route a video-making request to one category. Reply with the category id only.',
-      `Categories: ${INTENTS.map((i) => `${i.id} (${i.title.en}: ${i.blurb.en})`).join('; ')}\nRequest: ${text}`, 20)
-    const id = INTENTS.find((i) => reply.toLowerCase().includes(i.id))?.id
+      `Categories: ${choices.map((i) => `${i.id} (${i.title.en}: ${i.blurb.en})`).join('; ')}\nRequest: ${text}`, 20)
+    const id = choices.find((i) => reply.trim().toLowerCase() === i.id)?.id
     return id ?? (a.score > 0 ? a.id : null)
   } catch {
     return a.score > 0 ? a.id : null

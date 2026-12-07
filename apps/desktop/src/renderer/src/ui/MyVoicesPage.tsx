@@ -7,19 +7,10 @@ import { mediaURL } from '@engine/media'
 import { useEditor } from '../store'
 import { checkClarity, createVoice, deleteVoice, listMyVoices, sampleSeconds, speakWith } from '../myVoices'
 import { useAIState } from './AIDialogs'
+import { LicenseBadge } from './LicenseBadge'
 import { Icon } from './Icons'
 
 const LANGS = ['bn', 'en', 'hi', 'ar', 'es', 'fr', 'de', 'zh']
-
-export function LicenseBadge({ engine }: { engine: CloneEngine }) {
-  const t = useEditor((s) => s.t)
-  const info = engineInfo(engine)
-  return (
-    <span className={`badge lic-${info.license}`} title={info.licenseName} data-testid={`badge-${info.license}`}>
-      {t(`ux.mv.lic.${info.license}`)}
-    </span>
-  )
-}
 
 export function MyVoicesPage() {
   const t = useEditor((s) => s.t)

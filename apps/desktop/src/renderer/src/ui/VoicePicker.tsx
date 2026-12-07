@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { listVoices, provider, readyProviders, type AIState, type VoiceEngine, type VoiceOption } from '@engine/ai'
 import { useEditor } from '../store'
-import { LicenseBadge } from './MyVoicesPage'
+import { LicenseBadge } from './LicenseBadge'
+import { useModules } from '../modules'
 import type { CloneEngine } from '@engine/clones'
 
 /** Picks an engine (the computer's free voices or any provider with a key) and one of its voices. */
@@ -11,11 +12,13 @@ export function VoicePicker({ ai, engine, setEngine, voice, setVoice, preferBang
   const t = useEditor((s) => s.t)
   const [voices, setVoices] = useState<VoiceOption[]>([])
   const [error, setError] = useState<string | null>(null)
+  const cloneEnabled = useModules((s) => !s.disabled.includes('myVoices'))
   const ready = readyProviders(ai, 'voice')
   const [mine, setMine] = useState(0)
-  useEffect(() => { void window.api.voices().then((v) => setMine(v.length)).catch(() => undefined) }, [])
+  useEffect(() => { if (cloneEnabled) void window.api.voices().then((v) => setMine(v.length)).catch(() => undefined) }, [cloneEnabled])
 
   useEffect(() => {
+    if (!cloneEnabled && engine === 'myVoices') { setEngine(null); return }
     let live = true
     setError(null); setVoices([]); setVoice(null)
     listVoices(ai, engine).then((list) => {
@@ -24,14 +27,14 @@ export function VoicePicker({ ai, engine, setEngine, voice, setVoice, preferBang
       setVoice(list.find((v) => v.languageCode.toLowerCase().startsWith(preferBangla ? 'bn' : 'en')) ?? list[0] ?? null)
     }).catch((e) => live && setError(String(e.message ?? e)))
     return () => { live = false }
-  }, [engine])
+  }, [engine, cloneEnabled])
 
   return (
     <>
       <label className="row"><span>{t('ai.engine')}</span>
         <select value={engine ?? ''} onChange={(e) => setEngine((e.target.value || null) as VoiceEngine)} data-testid="voice-engine">
           <option value="">{t('ai.builtinVoices')}</option>
-          {(mine > 0 || engine === 'myVoices') && <option value="myVoices">{t('ai.myVoices')}</option>}
+          {cloneEnabled && (mine > 0 || engine === 'myVoices') && <option value="myVoices">{t('ai.myVoices')}</option>}
           {ready.map((p) => <option key={p} value={p}>{provider(p).name}</option>)}
         </select>
       </label>

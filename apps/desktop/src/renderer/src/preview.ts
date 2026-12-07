@@ -12,6 +12,7 @@ export class PreviewSources implements FrameSources {
   private elements = new Map<string, HTMLMediaElement>()
   private images = new Map<string, Picture | 'loading'>()
   private spectra = new Map<string, AudioLevels | 'loading'>()
+  private disposed = false
   private project: Project | undefined
   onReady: () => void = () => undefined
 
@@ -22,7 +23,7 @@ export class PreviewSources implements FrameSources {
     const item = this.project?.media.find((m) => m.id === audioID)
     if (!l && item) {
       this.spectra.set(audioID, 'loading')
-      levelsFor(item).then((x) => { if (x) { this.spectra.set(audioID, x); this.onReady() } }).catch(() => this.spectra.delete(audioID))
+      levelsFor(item).then((x) => { if (!this.disposed && x) { this.spectra.set(audioID, x); this.onReady() } }).catch(() => this.spectra.delete(audioID))
     }
     return undefined
   }
@@ -37,7 +38,7 @@ export class PreviewSources implements FrameSources {
     if (img && img !== 'loading') return pictureAt(img, time)
     if (!img) {
       this.images.set(item.id, 'loading')
-      loadPicture(mediaURL(item)).then((b) => { this.images.set(item.id, b); this.onReady() }).catch(() => this.images.delete(item.id))
+      loadPicture(mediaURL(item)).then((b) => { if (this.disposed) { b.close(); return } this.images.set(item.id, b); this.onReady() }).catch(() => this.images.delete(item.id))
     }
     return undefined
   }
@@ -91,6 +92,16 @@ export class PreviewSources implements FrameSources {
       }
     }
     for (const [id, el] of this.elements) if (!live.has(id)) { el.pause(); el.removeAttribute('src'); el.load(); this.elements.delete(id) }
+  }
+
+  dispose(): void {
+    this.disposed = true
+    this.onReady = () => undefined
+    for (const element of this.elements.values()) { element.pause(); element.removeAttribute('src'); element.load() }
+    for (const image of this.images.values()) if (image !== 'loading') image.close()
+    this.elements.clear()
+    this.images.clear()
+    this.spectra.clear()
   }
 
   pauseAll(): void { for (const el of this.elements.values()) el.pause() }
