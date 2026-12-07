@@ -72,6 +72,27 @@ npm run test:export  # builds, exports real MP4s and checks them, then clicks th
 `test:export` writes `export-report.json` (encoder used, time taken). With `ffprobe` installed it also checks the
 files with it.
 
+## Install
+
+Every push to `main` builds the installers on GitHub Actions. Open the repository's **Actions** tab, pick the
+latest green **CI** run, and download the artifact (you need to be signed in to GitHub):
+
+| Artifact | Contains |
+|---|---|
+| `Chalchitra-macOS` | `Chalchitra-Studio-<version>-arm64.dmg` (Apple Silicon) and `-x64.dmg` (Intel Mac) |
+| `Chalchitra-Windows` | `Chalchitra-Studio-Setup-<version>-x64.exe` and `-arm64.exe` |
+
+The installers are not signed yet, so the system warns the first time:
+
+- **macOS:** open the .dmg and drag **Chalchitra Studio** to **Applications**. The first time, open it by
+  right-clicking the app and choosing **Open**, then **Open** again. On recent macOS versions you may need
+  **System Settings › Privacy & Security › Open Anyway** instead.
+- **Windows:** run the Setup .exe. If SmartScreen says "Windows protected your PC", click **More info › Run anyway**.
+  You can choose the install folder. The app is then in the Start menu.
+
+The app asks for microphone permission the first time you record a voice, and for screen recording permission the
+first time you use Record.
+
 ## Build installers
 
 ```bash
@@ -79,7 +100,14 @@ npm run dist:mac     # .dmg for Apple Silicon and Intel (release/)
 npm run dist:win     # .exe installer for x64 and arm64 (build on Windows)
 ```
 
-The installers are unsigned for now, so macOS Gatekeeper and Windows SmartScreen will warn on first open.
+To check a build the way it will be installed:
+
+```bash
+CHALCHITRA_PACKAGED_APP="release/mac-arm64/Chalchitra Studio.app/Contents/MacOS/Chalchitra Studio" npx vitest run --config vitest.export.config.ts tests/packaged
+```
+
+This test opens every page, checks that the templates, fonts, sounds and voice sidecar are bundled, makes an ad and
+exports a real MP4. CI runs it on macOS and Windows after building the installers.
 
 ## How it works
 

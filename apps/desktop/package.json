@@ -1,7 +1,7 @@
 {
   "name": "chalchitra-studio",
   "productName": "Chalchitra Studio",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Video maker for YouTube, Reels, tutorials and ads, in Bangla and English.",
   "main": "out/main/index.js",
   "license": "UNLICENSED",

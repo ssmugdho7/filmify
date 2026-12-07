@@ -81,6 +81,18 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
       - if: steps.present.outputs.yes == 'true'
+        name: Test the packaged app (what the installer installs)
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            app="$(ls -d release/mac-arm64/*.app 2>/dev/null || ls -d release/mac/*.app)"
+            export CHALCHITRA_PACKAGED_APP="$app/Contents/MacOS/Chalchitra Studio"
+          else
+            export CHALCHITRA_PACKAGED_APP="$PWD/release/win-unpacked/Chalchitra Studio.exe"
+          fi
+          echo "Testing $CHALCHITRA_PACKAGED_APP"
+          npx vitest run --config vitest.export.config.ts tests/packaged
+      - if: steps.present.outputs.yes == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: Chalchitra-${{ runner.os }}

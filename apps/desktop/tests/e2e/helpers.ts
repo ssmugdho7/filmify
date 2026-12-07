@@ -8,7 +8,10 @@ export const appDir = resolve(__dirname, '../..')
 export const shared = resolve(appDir, '../../shared')
 
 export async function launch(env: Record<string, string> = {}, opts: { keepTour?: boolean; lang?: 'en' | 'bn' } = {}): Promise<{ app: ElectronApplication; page: Page }> {
-  const app = await electron.launch({ args: ['.'], cwd: appDir, env: { ...process.env, CHALCHITRA_FAKE_CAPTURE: '1', ...env } as Record<string, string> })
+  const vars = { ...process.env, CHALCHITRA_FAKE_CAPTURE: '1', ...env } as Record<string, string>
+  // CHALCHITRA_PACKAGED_APP: run the installed/packaged app instead of the build in out/.
+  const exe = process.env.CHALCHITRA_PACKAGED_APP
+  const app = await electron.launch(exe ? { executablePath: exe, env: vars } : { args: ['.'], cwd: appDir, env: vars })
   const page = await app.firstWindow()
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.waitForSelector('[data-testid=home]')
