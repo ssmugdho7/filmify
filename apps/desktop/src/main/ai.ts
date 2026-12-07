@@ -32,7 +32,7 @@ const NAMES: Record<ProviderID, string> = {
 
 /** Where voice-overs and other generated audio go (kept so projects reopen): Movies/Videos › Chalchitra Studio › Generated. */
 export const generatedDir = () => join(app.getPath('videos'), 'Chalchitra Studio', 'Generated')
-async function newGeneratedPath(ext: string, prefix = 'Voice'): Promise<string> {
+export async function newGeneratedPath(ext: string, prefix = 'Voice'): Promise<string> {
   await fs.mkdir(generatedDir(), { recursive: true })
   const stamp = new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')
   return join(generatedDir(), `${prefix} ${stamp} ${randomUUID().slice(0, 4)}.${ext}`)

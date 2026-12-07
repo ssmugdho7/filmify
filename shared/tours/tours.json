@@ -45,6 +45,7 @@
     "record",
     "captionsPage",
     "voicePage",
+    "myVoices",
     "music",
     "brand",
     "settings",
@@ -823,6 +824,45 @@
      "text": {
       "en": "Left: text to speech. Right: record your own voice.",
       "bn": "বাঁয়ে: লেখা থেকে কণ্ঠ। ডানে: নিজের কণ্ঠ রেকর্ড।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "myVoices",
+   "group": "pages",
+   "page": "myVoices",
+   "title": {
+    "en": "My Voices",
+    "bn": "আমার ভয়েস"
+   },
+   "tip": {
+    "en": "Clone only your own voice, or one you have written permission for. Badges show what each engine allows.",
+    "bn": "শুধু নিজের ভয়েস, বা লিখিত অনুমতি থাকা ভয়েস ক্লোন করুন। ব্যাজে দেখাবে কোন ইঞ্জিনে কী অনুমতি আছে।"
+   },
+   "steps": [
+    {
+     "target": "[data-testid=mv-new]",
+     "page": "myVoices",
+     "title": {
+      "en": "Clone a voice",
+      "bn": "ভয়েস ক্লোন"
+     },
+     "text": {
+      "en": "Record a short sample, tick consent, and the voice appears in every voice picker as “My Voices”.",
+      "bn": "ছোট একটি স্যাম্পল রেকর্ড করুন, সম্মতিতে টিক দিন, তারপর ভয়েসটি সব ভয়েস বাছাইয়ে “আমার ভয়েস” হিসেবে আসবে।"
+     }
+    },
+    {
+     "target": ".mv-engines",
+     "page": "myVoices",
+     "title": {
+      "en": "Which engine for what",
+      "bn": "কোন ইঞ্জিন কী কাজে"
+     },
+     "text": {
+      "en": "ElevenLabs follows your plan; OmniVoice is free and speaks Bangla but is personal use only; Chatterbox is free for any use (no Bangla).",
+      "bn": "ElevenLabs আপনার প্ল্যান অনুযায়ী; OmniVoice ফ্রি ও বাংলা বলে কিন্তু শুধু ব্যক্তিগত ব্যবহার; Chatterbox যেকোনো কাজে ফ্রি (বাংলা নেই)।"
      }
     }
    ]

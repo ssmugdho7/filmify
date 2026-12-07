@@ -10,6 +10,9 @@ extraResources:
   - from: ../../shared
     to: shared
     filter: ["**/*", "!**/*.md"]
+  - from: sidecar
+    to: sidecar
+    filter: ["*.py"]
 asar: true
 mac:
   category: public.app-category.video

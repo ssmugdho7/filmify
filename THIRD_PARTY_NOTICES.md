@@ -50,4 +50,16 @@ WebCodecs. Where no hardware encoder exists, Chromium falls back to its built-in
 
 - Stock media from Pexels or Pixabay (when added) are used under those sites' licences with the user's own API key;
   the app records the photographer/source for attribution.
-- Optional local voice-cloning engines (Phase 4) are installed on demand; their licences are listed here when added.
+- Optional local voice-cloning engines (desktop app, My Voices) are not bundled. When the user presses "Set up",
+  the app runs [uv](https://github.com/astral-sh/uv) (MIT/Apache-2.0, installed by the user), which downloads the
+  packages from PyPI and the model weights from Hugging Face into uv's and Hugging Face's caches. The app's own
+  sidecar script (`apps/desktop/sidecar/voice_server.py`) is ours.
+  - **OmniVoice** ([k2-fsa/OmniVoice](https://github.com/k2-fsa/OmniVoice)): code Apache-2.0. The model weights are
+    **CC BY-NC** (because of their training data), so the app marks these voices **"Personal use only"** wherever they
+    can be picked. Speaks Bangla.
+  - **Chatterbox Multilingual** ([resemble-ai/chatterbox](https://github.com/resemble-ai/chatterbox)): MIT, so the
+    app marks these voices "Commercial use OK". 23 languages, no Bangla. Resemble AI archived the project in
+    August 2026, so it gets no updates. Its audio carries Resemble AI's inaudible Perth watermark.
+  - PyTorch/torchaudio (BSD-style) and soundfile (BSD-3-Clause) come with them.
+- Voices cloned with ElevenLabs are created in the user's own ElevenLabs account with their key, under ElevenLabs'
+  terms and the user's plan.

@@ -38,8 +38,8 @@ const request = <T>(req: AIRequest) => window.api.aiRequest<T>(req)
 // MARK: - Voices
 
 export interface VoiceOption { id: string; name: string; languageCode: string }
-/** `null` = the computer's built-in voices. */
-export type VoiceEngine = ProviderID | null
+/** `null` = the computer's built-in voices; 'myVoices' = voices cloned on the My Voices page. */
+export type VoiceEngine = ProviderID | 'myVoices' | null
 
 /** Splits long text at sentence ends (. ! ? । and line breaks), then spaces, so each piece fits a service's limit. */
 export function splitForVoice(text: string, fits: (s: string) => boolean): string[] {
@@ -74,7 +74,8 @@ export function splitForVoice(text: string, fits: (s: string) => boolean): strin
   return out
 }
 
-const LIMITS: Partial<Record<ProviderID, (s: string) => boolean>> = {
+const LIMITS: Partial<Record<Exclude<VoiceEngine, null>, (s: string) => boolean>> = {
+  myVoices: (s) => [...s].length <= 600, // local engines read best in short pieces
   elevenLabs: (s) => [...s].length <= 2500,
   googleTTS: (s) => new TextEncoder().encode(s).length <= 4500, // the API allows 5000 bytes; Bangla is 3 bytes a letter
   openAI: (s) => [...s].length <= 4000,
@@ -84,6 +85,10 @@ const LIMITS: Partial<Record<ProviderID, (s: string) => boolean>> = {
 export async function listVoices(_s: AIState, engine: VoiceEngine): Promise<VoiceOption[]> {
   if (!engine) return (await window.api.systemVoices()).filter((v) => /^(en|bn)/i.test(v.languageCode))
   switch (engine) {
+    case 'myVoices': {
+      const { engineInfo } = await import('./clones')
+      return (await window.api.voices()).map((v) => ({ id: v.id, name: `${v.name} · ${engineInfo(v.engine as never).name}`, languageCode: String(v.language ?? 'multi') }))
+    }
     case 'elevenLabs': {
       const o = await request<{ voices?: { voice_id: string; name: string; category?: string }[] }>({ provider: engine, path: '/v1/voices', timeoutMs: 60_000 })
       return (o.voices ?? []).map((v) => ({ id: v.voice_id, name: v.category ? `${v.name} · ${v.category}` : v.name, languageCode: 'multi' }))
@@ -105,6 +110,15 @@ export async function listVoices(_s: AIState, engine: VoiceEngine): Promise<Voic
 async function speakOnce(s: AIState, engine: VoiceEngine, text: string, voice: VoiceOption, rate: number): Promise<string> {
   if (!engine) return (await window.api.systemSpeak(text, voice.id, rate)).path
   switch (engine) {
+    case 'myVoices': {
+      const v = (await window.api.voices()).find((x) => x.id === voice.id)
+      if (!v) throw new Error('That voice no longer exists.')
+      if (v.engine === 'elevenLabs') {
+        if (typeof v.remoteId !== 'string') throw new Error('This voice was not uploaded to ElevenLabs.')
+        return speakOnce(s, 'elevenLabs', text, { id: v.remoteId, name: v.name, languageCode: 'multi' }, rate)
+      }
+      return (await window.api.localSpeak(v.id, text, /[\u0980-\u09FF]/.test(text) ? 'bn' : String(v.language ?? 'en'))).path
+    }
     case 'elevenLabs': {
       const json: Record<string, unknown> = { text, model_id: modelFor(s, engine, 'voice') }
       if (rate !== 1) json.voice_settings = { speed: Math.min(Math.max(rate, 0.7), 1.2) }
@@ -124,7 +138,7 @@ async function speakOnce(s: AIState, engine: VoiceEngine, text: string, voice: V
       if (!model) throw new Error(`Set a voice model for ${provider(engine).name} in Settings › AI Providers first.`)
       return (await request<{ path: string }>({ provider: engine, path: '/audio/speech', json: { model, input: text, voice: voice.id, response_format: 'wav', speed: rate }, response: { kind: 'file', ext: 'wav' } })).path
     }
-    default: throw new Error(`${provider(engine).name} has no voices.`)
+    default: throw new Error(`${provider(engine as ProviderID).name} has no voices.`)
   }
 }
 

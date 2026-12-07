@@ -33,7 +33,7 @@ export function Modal({ title, children, onClose, wide }: { title: string; child
   )
 }
 
-function useAIState() {
+export function useAIState() {
   const ai = useAI((s) => s.state)
   const load = useAI((s) => s.load)
   useEffect(() => { void load() }, [])
@@ -85,7 +85,7 @@ export function VoiceDialog({ onClose, initialText = '' }: { onClose: () => void
       {error && <p className="error">{error}</p>}
       <div className="buttons">
         <button onClick={onClose}>{t('common.cancel')}</button>
-        <button className="primary" disabled={busy || !voice || !text.trim()} onClick={generate}>{busy ? t('common.working') : t('voice.generate')}</button>
+        <button className="primary" disabled={busy || !voice || !text.trim()} onClick={generate} data-testid="voice-generate">{busy ? t('common.working') : t('voice.generate')}</button>
       </div>
     </Modal>
   )

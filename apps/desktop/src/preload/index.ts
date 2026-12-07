@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { AIRequest, ProviderID, SystemVoice } from '../main/ai'
 import type { BrandKit } from '../main/brand'
+import type { LocalEngine, StoredVoice } from '../main/voices'
 
 export type BrandKitFile = BrandKit & { logoPath?: string | null }
 
@@ -45,6 +46,14 @@ const api = {
   saveBrand: (kit: BrandKitFile): Promise<BrandKitFile> => call('brand:save', kit),
   pickBrandLogo: (): Promise<BrandKitFile> => call('brand:pickLogo'),
   removeBrandLogo: (): Promise<BrandKitFile> => call('brand:removeLogo'),
+  voices: (): Promise<StoredVoice[]> => call('voices:list'),
+  addVoice: (v: StoredVoice, samples: string[]): Promise<StoredVoice> => call('voices:add', v, samples),
+  updateVoice: (v: StoredVoice): Promise<void> => call('voices:update', v),
+  removeVoice: (id: string): Promise<void> => call('voices:remove', id),
+  localVoiceStatus: (): Promise<{ uv: boolean; ready: Record<LocalEngine, boolean> }> => call('voices:localStatus'),
+  setupLocalVoice: (engine: LocalEngine): Promise<void> => call('voices:localSetup', engine),
+  localSpeak: (id: string, text: string, language: string): Promise<{ path: string }> => call('voices:localSpeak', id, text, language),
+  onVoiceProgress: (fn: (engine: string, line: string) => void): (() => void) => { const h = (_e: unknown, en: string, l: string) => fn(en, l); ipcRenderer.on('voices:progress', h); return () => ipcRenderer.removeListener('voices:progress', h) },
   recordFake: (): Promise<boolean> => call('record:fake'),
   recordAccess: (): Promise<string> => call('record:access'),
   recordSources: (): Promise<{ id: string; name: string; displayId: string; thumbnail: string }[]> => call('record:sources'),

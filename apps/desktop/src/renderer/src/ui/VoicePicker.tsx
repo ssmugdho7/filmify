@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { listVoices, provider, readyProviders, type AIState, type VoiceEngine, type VoiceOption } from '@engine/ai'
 import { useEditor } from '../store'
+import { LicenseBadge } from './MyVoicesPage'
+import type { CloneEngine } from '@engine/clones'
 
 /** Picks an engine (the computer's free voices or any provider with a key) and one of its voices. */
 export function VoicePicker({ ai, engine, setEngine, voice, setVoice, preferBangla }: {
@@ -10,6 +12,8 @@ export function VoicePicker({ ai, engine, setEngine, voice, setVoice, preferBang
   const [voices, setVoices] = useState<VoiceOption[]>([])
   const [error, setError] = useState<string | null>(null)
   const ready = readyProviders(ai, 'voice')
+  const [mine, setMine] = useState(0)
+  useEffect(() => { void window.api.voices().then((v) => setMine(v.length)).catch(() => undefined) }, [])
 
   useEffect(() => {
     let live = true
@@ -27,6 +31,7 @@ export function VoicePicker({ ai, engine, setEngine, voice, setVoice, preferBang
       <label className="row"><span>{t('ai.engine')}</span>
         <select value={engine ?? ''} onChange={(e) => setEngine((e.target.value || null) as VoiceEngine)} data-testid="voice-engine">
           <option value="">{t('ai.builtinVoices')}</option>
+          {(mine > 0 || engine === 'myVoices') && <option value="myVoices">{t('ai.myVoices')}</option>}
           {ready.map((p) => <option key={p} value={p}>{provider(p).name}</option>)}
         </select>
       </label>
@@ -37,7 +42,15 @@ export function VoicePicker({ ai, engine, setEngine, voice, setVoice, preferBang
       </label>
       {error && <p className="error">{error}</p>}
       {!engine && preferBangla && voices.length > 0 && !voices.some((v) => v.languageCode.toLowerCase().startsWith('bn')) && <p className="hint">{t('desk.noBanglaVoice')}</p>}
-      {ready.length === 0 && <p className="hint">{t('ai.addKeysHint')}</p>}
+      {ready.length === 0 && mine === 0 && <p className="hint">{t('ai.addKeysHint')}</p>}
+      {engine === 'myVoices' && voice && <MyVoiceLicense id={voice.id} />}
     </>
   )
+}
+
+/** The licence badge of the chosen cloned voice, so "personal use only" is visible where the voice-over is made. */
+function MyVoiceLicense({ id }: { id: string }) {
+  const [engine, setEngine] = useState<CloneEngine | null>(null)
+  useEffect(() => { void window.api.voices().then((v) => setEngine((v.find((x) => x.id === id)?.engine as CloneEngine) ?? null)) }, [id])
+  return engine ? <p className="hint"><LicenseBadge engine={engine} /></p> : null
 }

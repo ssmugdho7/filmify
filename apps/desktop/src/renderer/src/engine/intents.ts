@@ -4,8 +4,8 @@
 import type { TextModel } from './ai'
 import type { AspectPreset } from './model'
 
-export type Page = 'home' | 'ad' | 'editor' | 'record' | 'captions' | 'voice' | 'music' | 'brand' | 'settings' | 'learn'
-export const PAGES: Page[] = ['home', 'ad', 'editor', 'record', 'captions', 'voice', 'music', 'brand', 'settings', 'learn']
+export type Page = 'home' | 'ad' | 'editor' | 'record' | 'captions' | 'voice' | 'myVoices' | 'music' | 'brand' | 'settings' | 'learn'
+export const PAGES: Page[] = ['home', 'ad', 'editor', 'record', 'captions', 'voice', 'myVoices', 'music', 'brand', 'settings', 'learn']
 
 export type IntentID = 'ad' | 'reel' | 'youtube' | 'tutorial' | 'music' | 'captions' | 'edit' | 'voiceover'
 type L = { en: string; bn: string }
@@ -137,8 +137,11 @@ export const INTENTS: Intent[] = [
       { en: 'Try an effect: deeper, higher, robot, echo, radio', bn: 'ইফেক্ট দিন: গভীর, চিকন, রোবট, ইকো, রেডিও' },
       { en: 'Music turns down by itself while the voice speaks', bn: 'কথা বলার সময় মিউজিক নিজে থেকেই কমে যায়' }
     ],
-    tips: [{ en: 'Record in a small room with soft things around; it sounds cleaner', bn: 'নরম জিনিসে ভরা ছোট ঘরে রেকর্ড করলে আওয়াজ পরিষ্কার হয়' }],
-    keywords: ['voice', 'voiceover', 'voice-over', 'narration', 'narrate', 'tts', 'text to speech', 'speak', 'dub', 'dubbing', 'mic', 'ভয়েস', 'কণ্ঠ', 'কন্ঠ', 'বর্ণনা', 'ডাবিং', 'কথা', 'আওয়াজ']
+    tips: [
+      { en: 'Record in a small room with soft things around; it sounds cleaner', bn: 'নরম জিনিসে ভরা ছোট ঘরে রেকর্ড করলে আওয়াজ পরিষ্কার হয়' },
+      { en: 'Want the AI to speak in your own voice? Clone it once on the My Voices page', bn: 'এআই আপনার নিজের কণ্ঠে বলুক? “আমার ভয়েস” পাতায় একবার ক্লোন করে নিন' }
+    ],
+    keywords: ['clone', 'cloning', 'my voice', 'ক্লোন', 'voice', 'voiceover', 'voice-over', 'narration', 'narrate', 'tts', 'text to speech', 'speak', 'dub', 'dubbing', 'mic', 'ভয়েস', 'কণ্ঠ', 'কন্ঠ', 'বর্ণনা', 'ডাবিং', 'কথা', 'আওয়াজ']
   }
 ]
 

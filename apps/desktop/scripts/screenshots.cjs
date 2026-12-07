@@ -58,11 +58,17 @@ mkdirSync(out, { recursive: true })
     await page.waitForSelector('[data-testid=ad-hook]')
     await shot(`${lang}-14-ad-hooks`)
 
-    for (const [p, name] of [['record', '15-record'], ['captions', '16-captions'], ['voice', '17-voice'], ['music', '18-music'], ['brand', '19-brand'], ['learn', '20-learn'], ['settings', '21-settings']]) {
+    for (const [p, name] of [['record', '15-record'], ['captions', '16-captions'], ['voice', '17-voice'], ['music', '18-music'], ['brand', '19-brand'], ['myVoices', '22-my-voices'], ['learn', '20-learn'], ['settings', '21-settings']]) {
       await nav(p)
       await page.waitForTimeout(p === 'record' ? 1200 : 400)
       await shot(`${lang}-${name}`)
     }
+    await nav('myVoices')
+    await page.click('[data-testid=mv-new]')
+    await page.click('[data-testid=mv-engine-omnivoice]')
+    await page.click(`[data-testid=mv-lang-${lang}]`)
+    await page.waitForTimeout(300)
+    await shot(`${lang}-23-my-voices-new`)
   }
   if (errors.length) console.error(errors.join('\n'))
   await app.close()

@@ -23,6 +23,7 @@ const NAV: { page: Page; icon: string; key: string }[] = [
   { page: 'record', icon: 'screen', key: 'ux.nav.record' },
   { page: 'captions', icon: 'cc', key: 'ux.nav.captions' },
   { page: 'voice', icon: 'mic', key: 'ux.nav.voice' },
+  { page: 'myVoices', icon: 'clone', key: 'ux.nav.myVoices' },
   { page: 'music', icon: 'music', key: 'ux.nav.music' },
   { page: 'brand', icon: 'palette', key: 'ux.nav.brand' },
   { page: 'learn', icon: 'help', key: 'ux.nav.learn' }

@@ -30,6 +30,22 @@ single feature, from **?** or **Learn**. Shortcuts: S split, Delete, Space play,
 Every page in both languages: [`docs/screenshots`](../../docs/screenshots/). Usability review with click counts:
 [`docs/UX_REVIEW.md`](../../docs/UX_REVIEW.md). Refresh the screenshots with `npm run build && node scripts/screenshots.cjs`.
 
+**My Voices** clones a voice once so every voice-over, ad and script can use it:
+
+| Engine | Runs | Allowed use | Bangla |
+|---|---|---|---|
+| ElevenLabs | cloud, with your key | per your ElevenLabs plan | ✓ |
+| OmniVoice | this computer, free | **personal use only** (model is CC BY-NC) | ✓ |
+| Chatterbox | this computer, free | commercial use OK (MIT) | — |
+
+Before anything is cloned, the app needs a consent tick ("my own voice" or "written permission"), which is stored
+with the voice. Each engine's licence badge shows on the voice and in every voice picker. "Check clarity" speaks a test
+sentence and has the on-device Whisper write down what it hears, then scores the match (1 − character error rate).
+The free engines run as a Python sidecar ([`sidecar/voice_server.py`](sidecar/voice_server.py)) started with
+[uv](https://docs.astral.sh/uv/). Install uv yourself; the app downloads an engine (3–4 GB, once) only when you press
+**Set up**. Deleting an ElevenLabs voice also deletes it from your ElevenLabs account. To check a local engine for
+real: `npm run build && node scripts/voice-check.cjs <reference.wav> omnivoice bn`.
+
 The tour steps live in [`shared/tours/tours.json`](../../shared/tours/tours.json) (English + Bangla), so the text
 can be changed without touching code.
 

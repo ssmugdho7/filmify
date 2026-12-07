@@ -6,6 +6,10 @@ import { pipeline } from 'node:stream/promises'
 import { registerAI } from './ai'
 import { registerBrand } from './brand'
 import { registerRecorder } from './record'
+import { registerVoices } from './voices'
+
+// Tests run with their own data folder so they never touch (or depend on) a real user's voices and settings.
+if (process.env.CHALCHITRA_USER_DATA) app.setPath('userData', process.env.CHALCHITRA_USER_DATA)
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true, bypassCSP: true } }
@@ -105,6 +109,7 @@ function registerIPC(): void {
   registerAI()
   registerBrand()
   registerRecorder()
+  registerVoices()
   ipcMain.handle('app:info', () => ({
     platform: process.platform, version: app.getVersion(), sharedURL: 'media://shared', sharedPath: sharedDir, testJobs: testJobs ? true : false,
     downloads: app.getPath('downloads'), locale: app.getLocale()

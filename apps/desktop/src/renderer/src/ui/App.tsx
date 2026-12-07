@@ -8,6 +8,7 @@ import { HomePage } from './HomePage'
 import { EditorPage } from './EditorPage'
 import { AdMaker } from './AdMaker'
 import { LearnPage, TourOverlay } from './Tour'
+import { MyVoicesPage } from './MyVoicesPage'
 import { BrandPage, CaptionsPage, MusicPage, Nav, RecordPage, SettingsPage, VoicePage } from './Pages'
 
 export function App() {
@@ -65,6 +66,7 @@ export function App() {
         {page === 'record' && <RecordPage />}
         {page === 'captions' && <CaptionsPage />}
         {page === 'voice' && <VoicePage />}
+        {page === 'myVoices' && <MyVoicesPage />}
         {page === 'music' && <MusicPage />}
         {page === 'brand' && <BrandPage />}
         {page === 'settings' && <SettingsPage />}
