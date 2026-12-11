@@ -173,6 +173,6 @@ Windows) where there is one, and Chromium's built-in encoder otherwise. No GPL c
 
 ## Video lessons
 
-Choose **Learn** in the editor or **Video lessons** from Editing Help. **Watch all** advances through the course in order. Use the chapter markers, search, or the full-course scrubber to jump to a topic. Choose **English** or **বাংলা** in Narration. Both versions have captions and a time-linked transcript. The footage shows the English editor, with Bengali lesson titles and instructions in the Bengali version. **Back to editor** keeps your open project and undo history.
+Choose **Learn** in the editor or **Video lessons** from Editing Help. **Watch all** advances through the course in order. Use the chapter markers, search, or the full-course scrubber to jump to a topic. Choose **English** or **বাংলা** in Narration. Both versions have captions and a time-linked transcript. The footage shows the English editor, with Bengali lesson titles and instructions in the Bengali version. **Back to editor** keeps your open project and undo history. The final chapter plays the actual YouTube and Shorts exports in full, with separate jump buttons.
 
 [Latest Mac and Windows installers](https://github.com/ssmugdho7/filmify/releases/latest)

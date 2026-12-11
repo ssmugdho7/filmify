@@ -11,6 +11,8 @@ const profile = process.env.FILMIFY_TUTORIAL_VOICE_PROFILE ?? mkdtempSync(join(t
 const worker = readdirSync(join(appDir, 'out', 'renderer', 'assets')).find((file) => /^narration\.worker-.+\.js$/.test(file))
 if (!worker) throw new Error('Build the Filmify app before generating Bengali narration.')
 const lessons = JSON.parse(readFileSync(join(__dirname, 'lessons-bn.json')))
+const example = JSON.parse(readFileSync(join(__dirname, 'finale-drink.json')))
+lessons.finale.drink = ['', example.bn]
 mkdirSync(out, { recursive: true })
 
 function wave(samples) {

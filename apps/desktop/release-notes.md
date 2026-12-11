@@ -1,12 +1,7 @@
-## Filmify 0.6.2
+## Filmify 0.6.3
 
-Learn now has complete **English** and **Bengali** narration, captions, and transcripts. Select a language at the top of Learn to continue from the same demonstration.
+Learn now ends with both finished exports. Play the full 16:9 YouTube edit or use the jump button for the 9:16 Short. The exports show the animated titles, timed framing, transitions, captions, narration, and music together.
 
-All 27 chapters have refreshed 1080p footage. Animated zooms and callouts follow the controls being explained. New lessons cover the asset workbench, precision edits, controls for layers from older projects, AI settings, and export handoff.
-
-The release includes two standalone chaptered tutorial videos.
-
-- `Filmify-Editing-Tutorial.mp4` — English
-- `Filmify-Editing-Tutorial-Bangla.mp4` — Bengali
+The 28-chapter course comes in English and Bengali. The Voice lesson now shows how to turn a line of text into narration and timed captions. Both standalone tutorial downloads include the finale.
 
 Installers are available for Apple silicon and Intel Macs, and for x64 and ARM64 Windows. They are unsigned. See `SHA256SUMS.txt` for checksums.

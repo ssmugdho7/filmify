@@ -55,3 +55,6 @@ html[data-platform=darwin] .learn-bar { padding-inline-start: 84px; }
 .learn-intro-actions label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
 .learn-intro-actions select { min-width: 90px; color: var(--text); }
 .learn [lang=bn], .learn-lesson-head:lang(bn) { font-family: "Hind Siliguri", system-ui, sans-serif; }
+
+.learn-exports { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.learn-exports button { display: inline-flex; align-items: center; gap: 6px; }

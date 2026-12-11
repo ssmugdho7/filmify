@@ -16,6 +16,8 @@ from kokoro import KModel, KPipeline
 output = Path(sys.argv[1])
 output.mkdir(parents=True, exist_ok=True)
 lessons = json.loads(Path(__file__).with_name("lessons.json").read_text())
+lines = json.loads(Path(__file__).with_name("finale-drink.json").read_text())
+next(chapter for chapter in lessons if chapter[0] == "finale")[4].append(["drink", "", lines["en"]])
 torch.set_num_threads(4)
 repo = "hexgrad/Kokoro-82M"
 revision = "f48a184bdc2f5f7c73c5f4c8f9e28a3b0fd0ff0a"

@@ -63,7 +63,8 @@
   ["voice", "Build", "Record, import, and clean narration", "ভয়েস রেকর্ড, ইমপোর্ট ও পরিষ্কার", [
     ["voice", "Choose a narration starting point", "Put the playhead where the voice line should start and open Voice. Use Import to place an existing audio file on the Voice track."],
     ["record", "Record with a microphone", "Choose Record and allow microphone access if prompted. Read while the edit plays, then stop. Trim the recorded clip or move it to line it up with the action."],
-    ["clean", "Polish the voice", "Select the voice clip. Try Reduce Noise, normalization, or a voice preset in the Voice panel. Apply the settings, listen to the result, and use Original if you need to reset the effects."]
+    ["clean", "Polish the voice", "Select the voice clip. Try Reduce Noise, normalization, or a voice preset in the Voice panel. Apply the settings, listen to the result, and use Original if you need to reset the effects."],
+    ["generate", "Make a voice-over from a line of text", "Open Make a voice-over from text in the Voice panel. Type the line, or start from a selected text layer. Choose a voice and pace. Generate inserts it at the playhead and can add timed captions."]
   ]],
   ["captions", "Build", "Generate, style, and correct captions", "ক্যাপশন তৈরি, স্টাইল ও সংশোধন", [
     ["auto", "Choose a transcription source", "Open Captions, then Auto Caption. Select the audio source and language. The on-device model may need a download on first use. You can also add a caption by hand."],
@@ -140,5 +141,9 @@
     ["frame", "Save a still image", "Move the playhead to a useful frame. Click Export Frame and choose PNG or JPEG in the file dialog. This is useful as a thumbnail starting point."],
     ["srt", "Deliver a separate subtitle file", "In Captions, use Export Subtitles after correcting the timing. The S R T file remains editable and can be uploaded beside the movie."],
     ["reframe", "Choose how the extra format is framed", "If the export format has a different ratio, choose Blur Fill, Fit, or Crop. Preview the project at the destination ratio when titles or subjects sit close to the edges."]
+  ]],
+  ["finale", "Finish", "Watch the finished video", "সম্পূর্ণ এডিট করা ভিডিও দেখুন", [
+    ["wide", "Play the YouTube export", "Here is the finished sixteen-by-nine cut. Look for the animated titles, the push into the pouring shot, the captions, and the music under the narration."],
+    ["vertical", "Play the Short", "And here is the nine-by-sixteen version. The titles and illustration were repositioned for a phone. The story and voice timing stay the same."]
   ]]
 ]

@@ -272,5 +272,9 @@
   ],
   "handoff-reframe": [
     "Reframe to fit"
+  ],
+  "voice-generate": [
+    "Voice / speed",
+    "Generate voice-over"
   ]
 }

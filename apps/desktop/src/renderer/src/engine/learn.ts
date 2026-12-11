@@ -9,7 +9,7 @@ export interface Lesson {
   title: string
   bn: string
   duration: number
-  steps: { title: string; start: number; end: number; spoken: string; captions: { start: number; end: number; text: string }[] }[]
+  steps: { title: string; start: number; end: number; playbackStart?: number; spoken: string; captions: { start: number; end: number; text: string }[] }[]
 }
 
 function course(lessons: Lesson[]) {

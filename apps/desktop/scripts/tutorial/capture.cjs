@@ -306,6 +306,16 @@ async function main() {
         await panel('voice')
         await click('fx-clean')
         await capture('clean', 'fx-apply')
+        await pick('panel-voice').getByRole('button', {name:/make a voice-over from text/i}).click()
+        await pick('voice-text').fill('Pour the water in small, slow circles.')
+        const voice = pick('voice-select')
+        const system = voice.locator('option').filter({hasText: 'Samantha'}).first()
+        await system.waitFor({state:'attached'})
+        await voice.selectOption(await system.getAttribute('value'))
+        await capture('generate', 'voice-select')
+        await capture('generate', 'voice-generate', 160, 1)
+        await click('voice-generate')
+        await pick('voice-text').waitFor({state:'hidden', timeout:20000})
       },
       captions: async () => {
         await clock(7)

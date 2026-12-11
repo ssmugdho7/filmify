@@ -71,6 +71,14 @@ it('plays and seeks through the offline course without changing the editor proje
   await pick('learn-language').selectOption('bn')
   await expect.poll(() => video.getAttribute('src')).toMatch(/bn\/background\.webm$/)
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(false)
+  await pick('learn-search').fill('')
+  await pick('learn-chapter-finale').click()
+  await expect.poll(() => video.getAttribute('src')).toMatch(/bn\/finale\.webm$/)
+  const finale = bangla.at(-1)!
+  for (const [i, step] of finale.steps.entries()) {
+    await pick(`learn-export-${i}`).click()
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThanOrEqual((step as { playbackStart?: number }).playbackStart! - 0.06)
+  }
   await pick('learn-back').click()
   expect(await state(page, '(s) => ({ name: s.project.name, dirty: s.dirty, undo: s.undoStack.length })'))
     .toEqual({ name: 'Work in progress', dirty: true, undo: 1 })

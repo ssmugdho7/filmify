@@ -160,6 +160,12 @@ export function LearnPage() {
               <button onClick={() => seek(index + 1, 0, true)} disabled={index + 1 >= lessons.length} aria-label={l('Next lesson', 'পরের পাঠ')}><Icon name="next" size={17} /></button>
             </div>
           </div>
+          {lesson.steps.some((step) => step.playbackStart !== undefined) && <div className="learn-exports" aria-label={l('Finished exports', 'সম্পূর্ণ ভিডিও')}>
+            {lesson.steps.map(({ playbackStart, title }, i) => playbackStart === undefined ? null : <button key={title} type="button"
+              data-testid={`learn-export-${i}`} onClick={() => seek(index, playbackStart, true)}>
+              <Icon name="play" size={16} /> {title}
+            </button>)}
+          </div>}
           <details className="learn-transcript" lang={language}>
             <summary>{l('Transcript and lesson steps', 'ট্রান্সক্রিপ্ট ও পাঠের ধাপ')}</summary>
             <ol>

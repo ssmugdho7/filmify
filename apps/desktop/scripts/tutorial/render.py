@@ -35,6 +35,7 @@ view_w, view_h = 1832, 868
 view_x, view_y = 44, 78
 fps = 30
 selected = set(sys.argv[4:])
+finale_dir = Path(os.environ["FILMIFY_TUTORIAL_FINALE"]) if os.environ.get("FILMIFY_TUTORIAL_FINALE") else None
 group_bn = {"Start":"শুরু করুন", "Build":"এডিট তৈরি", "Advanced":"উন্নত টুল", "Finish":"শেষ ও প্রকাশ"}
 
 def run(*args):
@@ -176,6 +177,33 @@ def narration(wave, offset):
     return phrases, [cue for phrase in phrases for cue in split_caption(
         phrase["text"], offset+lead+phrase["start"], offset+lead+phrase["end"])]
 
+def finale_source(key):
+    if not finale_dir:
+        raise ValueError("Set FILMIFY_TUTORIAL_FINALE to the folder with the four Filmify exports.")
+    return finale_dir / f"{language}-{key}.mp4"
+
+def finale_playback(source, key, target, prefix):
+    """Play the actual Filmify export from beginning to end with its own mix."""
+    if key == "wide":
+        effects = ["-vf", "fps=30,scale=1920:1080"]
+    else:
+        background = Image.new("RGB", (width, height), "#101d18")
+        d = ImageDraw.Draw(background)
+        d.rounded_rectangle((55, 424, 575, 656), 24, fill="#1c3129", outline="#456759", width=2)
+        text(background, (91, 484), "9:16", 66, "#9af0d6")
+        text(background, (91, 554), "YouTube Shorts", 39, "#f4f8f4")
+        text(background, (91, 612), "সম্পূর্ণ এক্সপোর্ট" if language == "bn" else "Finished export", 25, "#a9c8ba")
+        d.line((1320, 539, 1485, 539), fill="#456759", width=2)
+        text(background, (1510, 539), "ফোনের ফ্রেম" if language == "bn" else "Phone framing", 27, "#a9c8ba")
+        screen = prefix.with_suffix(".portrait.png")
+        background.save(screen)
+        effects = ["-loop", 1, "-framerate", fps, "-i", screen, "-filter_complex",
+                   "[0:v]fps=30,scale=-2:1080[short];[1:v][short]overlay=(W-w)/2:0:shortest=1"]
+    run("-i", source, *effects, *video_encoder, target)
+    narration_file = prefix.with_suffix(".example.wav")
+    run("-i", source, "-vn", "-ac", 1, "-ar", 24000, "-c:a", "pcm_s16le", narration_file)
+    return narration_file, duration(target)
+
 def render(entry):
     index, lesson = entry
     lesson_id, group, title, bangla, original = lesson
@@ -186,8 +214,11 @@ def render(entry):
     dependencies = []
     for key, _, _ in steps:
         name = f"{lesson_id}-{key}"
-        dependencies += [narrated / f"{name}.wav", narrated / f"{name}.json",
-                         *(recorded / f"{name}-{i}.png" for i in range(len(screens[name])))]
+        dependencies += [narrated / f"{name}.wav", narrated / f"{name}.json"]
+        if lesson_id == "finale":
+            dependencies.append(finale_source(key))
+        else:
+            dependencies.extend(recorded / f"{name}-{i}.png" for i in range(len(screens[name])))
     fingerprint = sha256(Path(__file__).read_bytes() + (script / "course_audio.py").read_bytes() + json.dumps((lesson, steps, labels, [x.stat().st_mtime_ns for x in dependencies])).encode()).hexdigest()
     if cached.exists() and target.exists() and poster.exists():
         prior = json.loads(cached.read_text())
@@ -203,21 +234,36 @@ def render(entry):
         for number, (key, step, spoken) in enumerate(steps, 1):
             clip = f"{lesson_id}-{key}"
             wave = narrated / f"{clip}.wav"
-            regions = screens[clip]
+            if lesson_id == "finale":
+                source = finale_source(key)
+                poster_frame = tmp / f"{key}-still.png"
+                run("-ss", 1.4, "-i", source, "-frames:v", 1, poster_frame)
+                regions = [None]
+            else:
+                regions = screens[clip]
             hints = labels.get(clip, [])
             frames = math.ceil((duration(wave) + lead + .47) * fps)
             length = frames / fps
             phrases, captions = narration(wave, offset)
             out = tmp / f"{key}-step.webm"
             base = plate(index+1, group, lesson_title, step, number, len(steps), "  ›  ".join(hints))
-            if number == 1:
-                still = base.copy()
-                raw, _ = camera_shot(recorded / f"{clip}-0.png", regions[0])
-                still.paste(raw.resize((view_w, view_h), Image.Resampling.LANCZOS), (view_x,view_y))
-                still.save(poster, quality=89)
-            if len(regions) > 2 and not any(regions):
+            if lesson_id == "finale":
+                image = Image.open(poster_frame).convert("RGB")
+                image.thumbnail((view_w-40, view_h-34), Image.Resampling.LANCZOS)
+                base.paste(image, (view_x+(view_w-image.width)//2,view_y+(view_h-image.height)//2))
+                if number == 1:
+                    base.save(poster, quality=90)
+                plate_file = tmp / f"{key}-intro.png"
+                base.save(plate_file)
+                run("-loop", 1, "-framerate", fps, "-i", plate_file, "-frames:v", frames, *video_encoder, out)
+            elif len(regions) > 2 and not any(regions):
                 motion_video(base, clip, len(regions), frames, out, tmp)
             else:
+                if number == 1:
+                    still = base.copy()
+                    raw, _ = camera_shot(recorded / f"{clip}-0.png", regions[0])
+                    still.paste(raw.resize((view_w, view_h), Image.Resampling.LANCZOS), (view_x,view_y))
+                    still.save(poster, quality=89)
                 shots = []
                 start = 0
                 # With multiple recorded UI states, cut on the corresponding spoken phrase.
@@ -238,11 +284,20 @@ def render(entry):
                 playlist = tmp / f"{key}-shots.txt"
                 playlist.write_text("\n".join(shots) + "\n")
                 run("-f", "concat", "-safe", 0, "-i", playlist, "-c", "copy", out)
-            item["steps"].append({"title":step, "start":round(offset,3), "end":round(offset+length,3),
-                                  "spoken":spoken, "captions":captions})
+            step_start = offset
             takes.append((offset, wave))
             offset += length
             segments.extend([f"file '{out.name}'", f"duration {length:.7f}"])
+            result = {}
+            if lesson_id == "finale":
+                playback = tmp / f"{key}-play.webm"
+                example_audio, playback_length = finale_playback(source, key, playback, tmp / key)
+                result["playbackStart"] = round(offset, 3)
+                takes.append((offset-lead, example_audio))
+                offset += playback_length
+                segments.extend([f"file '{playback.name}'", f"duration {playback_length:.7f}"])
+            item["steps"].append({"title":step, "start":round(step_start,3), "end":round(offset,3),
+                                  "spoken":spoken, "captions":captions, **result})
         listing = tmp / "concat.txt"
         listing.write_text("\n".join(segments) + "\n")
         visual = tmp / "chapter.webm"

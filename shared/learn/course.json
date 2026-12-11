@@ -974,7 +974,7 @@
       {
         "title": "Choose a narration starting point",
         "start": 0.0,
-        "end": 8.974,
+        "end": 8.967,
         "spoken": "Put the playhead where the voice line should start and open Voice. Use Import to place an existing audio file on the Voice track.",
         "captions": [
           {
@@ -991,52 +991,80 @@
       },
       {
         "title": "Record with a microphone",
-        "start": 8.974,
-        "end": 20.482,
+        "start": 8.967,
+        "end": 20.467,
         "spoken": "Choose Record and allow microphone access if prompted. Read while the edit plays, then stop. Trim the recorded clip or move it to line it up with the action.",
         "captions": [
           {
-            "start": 9.254,
-            "end": 13.104,
+            "start": 9.247,
+            "end": 13.097,
             "text": "Choose Record and allow microphone access if prompted."
           },
           {
-            "start": 13.184,
-            "end": 15.809,
+            "start": 13.177,
+            "end": 15.802,
             "text": "Read while the edit plays, then stop."
           },
           {
-            "start": 15.889,
-            "end": 19.914,
+            "start": 15.882,
+            "end": 19.907,
             "text": "Trim the recorded clip or move it to line it up with the\naction."
           }
         ]
       },
       {
         "title": "Polish the voice",
-        "start": 20.482,
-        "end": 34.156,
+        "start": 20.467,
+        "end": 34.133,
         "spoken": "Select the voice clip. Try Reduce Noise, normalization, or a voice preset in the Voice panel. Apply the settings, listen to the result, and use Original if you need to reset the effects.",
         "captions": [
           {
-            "start": 20.762,
-            "end": 22.562,
+            "start": 20.747,
+            "end": 22.547,
             "text": "Select the voice clip."
           },
           {
-            "start": 22.642,
-            "end": 27.717,
+            "start": 22.627,
+            "end": 27.702,
             "text": "Try Reduce Noise, normalization, or a voice preset in\nthe Voice panel."
           },
           {
-            "start": 27.797,
-            "end": 33.572,
+            "start": 27.782,
+            "end": 33.557,
             "text": "Apply the settings, listen to the result, and use\nOriginal if you need to reset the effects."
+          }
+        ]
+      },
+      {
+        "title": "Make a voice-over from a line of text",
+        "start": 34.133,
+        "end": 48.333,
+        "spoken": "Open Make a voice-over from text in the Voice panel. Type the line, or start from a selected text layer. Choose a voice and pace. Generate inserts it at the playhead and can add timed captions.",
+        "captions": [
+          {
+            "start": 34.413,
+            "end": 37.888,
+            "text": "Open Make a voice-over from text in the Voice panel."
+          },
+          {
+            "start": 37.968,
+            "end": 41.443,
+            "text": "Type the line, or start from a selected text layer."
+          },
+          {
+            "start": 41.523,
+            "end": 43.473,
+            "text": "Choose a voice and pace."
+          },
+          {
+            "start": 43.553,
+            "end": 47.778,
+            "text": "Generate inserts it at the playhead and can add timed\ncaptions."
           }
         ]
       }
     ],
-    "duration": 34.23
+    "duration": 48.341
   },
   {
     "id": "captions",
@@ -2185,5 +2213,57 @@
       }
     ],
     "duration": 34.529
+  },
+  {
+    "id": "finale",
+    "group": "Finish",
+    "title": "Watch the finished video",
+    "bn": "সম্পূর্ণ এডিট করা ভিডিও দেখুন",
+    "steps": [
+      {
+        "title": "Play the YouTube export",
+        "start": 0.0,
+        "end": 20.5,
+        "spoken": "Here is the finished sixteen-by-nine cut. Look for the animated titles, the push into the pouring shot, the captions, and the music under the narration.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 3.13,
+            "text": "Here is the finished sixteen-by-nine cut."
+          },
+          {
+            "start": 3.21,
+            "end": 9.835,
+            "text": "Look for the animated titles, the push into the pouring\nshot, the captions, and the music under the narration."
+          }
+        ],
+        "playbackStart": 10.4
+      },
+      {
+        "title": "Play the Short",
+        "start": 20.5,
+        "end": 41.167,
+        "spoken": "And here is the nine-by-sixteen version. The titles and illustration were repositioned for a phone. The story and voice timing stay the same.",
+        "captions": [
+          {
+            "start": 20.78,
+            "end": 23.655,
+            "text": "And here is the nine-by-sixteen version."
+          },
+          {
+            "start": 23.735,
+            "end": 27.685,
+            "text": "The titles and illustration were repositioned for a\nphone."
+          },
+          {
+            "start": 27.765,
+            "end": 30.49,
+            "text": "The story and voice timing stay the same."
+          }
+        ],
+        "playbackStart": 31.067
+      }
+    ],
+    "duration": 41.174
   }
 ]
