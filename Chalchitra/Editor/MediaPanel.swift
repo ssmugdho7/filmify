@@ -24,7 +24,7 @@ struct MediaPanel: View {
                 Button(l10n.t("panel.import")) { pick() }
             }.padding(10)
             List {
-                ForEach(state.project.media) { item in
+                ForEach(state.project.media.filter { $0.hiddenFromBin != true }) { item in
                     MediaRow(item: item)
                         .onTapGesture(count: 2) { state.addToTimeline(item) }
                         .draggable(item.id.uuidString)

@@ -49,7 +49,7 @@ async function main() {
     const pause = (ms = 160) => page.waitForTimeout(ms)
     let chapter = ''
     const savedShots = join(out, 'shots.json')
-    const shots = from !== 'workspace' && existsSync(savedShots) ? JSON.parse(readFileSync(savedShots, 'utf8')) : {}
+    const shots = (from !== 'workspace' || until) && existsSync(savedShots) ? JSON.parse(readFileSync(savedShots, 'utf8')) : {}
 
     const capture = async (step, area = null, before = 160, take = 0) => {
       await pause(before)
@@ -145,7 +145,8 @@ async function main() {
     const jobs = {
       source: async () => {
         await pick('media-search').fill('Pour')
-        await capture('library', 'media-search')
+        await click('media-card')
+        await capture('library', 'media-actions')
         await click('media-source')
         await capture('source', 'source-monitor')
         const v = pick('source-monitor').locator('video')
@@ -183,6 +184,9 @@ async function main() {
         await pick('clip').filter({ hasText: 'A better cup at home' }).dblclick()
         await click('layer-front')
         await capture('order', 'layer-front')
+        await pick('clip').filter({ hasText: /arrow/i }).first().click({ modifiers: ['ControlOrMeta'] })
+        await click('timeline-group')
+        await capture('group', 'timeline-ungroup')
       },
       transform: async () => {
         await at(first, 1, true)

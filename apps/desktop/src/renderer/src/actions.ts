@@ -172,7 +172,7 @@ export async function addLogoLayer(source: 'brand' | 'watermark' | 'file'): Prom
   const { addLogo } = await import('@engine/layers')
   let id = ''
   s().edit((p) => { id = addLogo(p, path!, source === 'watermark').id })
-  useEditor.setState({ selectedId: id })
+  useEditor.getState().select(id)
 }
 
 /** A 3D carousel of every photo in the project, at the playhead. */
@@ -254,7 +254,7 @@ export async function freezeFrame(): Promise<void> {
     await window.api.writeBytes(path, new Uint8Array(await blob.arrayBuffer()))
     let id: string | null = null
     st.edit((p) => { id = insertStill(p, f.clip.id, st.playhead, { id: uuid(), url: pathToFileURL(path), kind: 'image', duration: 2 }) })
-    if (id) useEditor.setState({ selectedId: id })
+    if (id) useEditor.getState().select(id)
   } catch (e) { st.setError(String(e)) }
 }
 

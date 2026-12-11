@@ -347,7 +347,7 @@ function StickersPanel() {
     const s = useEditor.getState()
     const c = emojiClip(emoji, s.playhead, s.project)
     s.edit((p) => { addClips(p, [c]) })
-    useEditor.setState({ selectedId: c.id })
+    useEditor.getState().select(c.id)
   }
   const importSticker = async () => {
     const s = useEditor.getState()
@@ -378,7 +378,7 @@ function EffectsPanel() {
     const s = useEditor.getState()
     const clips = motionClips(id, s.project, s.playhead, lang)
     s.edit((p) => { addClips(p, clips) })
-    useEditor.setState({ selectedId: clips[clips.length - 1].id })
+    useEditor.getState().select(clips[clips.length - 1].id)
   }
   return (
     <>
@@ -423,7 +423,7 @@ function AudioPanel() {
             <span className="slider"><input type="range" min={0} max={Math.min(5, c.duration / 2)} step={0.1} value={c.fadeOut} onChange={(e) => upd((x) => ({ ...x, fadeOut: parseFloat(e.target.value) }))} /><output>{c.fadeOut.toFixed(1)} s</output></span>
           </label>
           {m.kind === 'video' && findClip(project, c.id)?.track.kind === 'visual' && (
-            <button className="wide-btn" onClick={() => { let id: string | null = null; useEditor.getState().edit((p) => { id = detachAudio(p, c.id) }); if (id) useEditor.setState({ selectedId: id }) }} data-testid="detach-audio">
+            <button className="wide-btn" onClick={() => { let id: string | null = null; useEditor.getState().edit((p) => { id = detachAudio(p, c.id) }); if (id) useEditor.getState().select(id) }} data-testid="detach-audio">
               <Icon name="detach" /> {t('ux.detachAudio')}
             </button>
           )}

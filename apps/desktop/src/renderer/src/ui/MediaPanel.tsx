@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { mediaName, type MediaItem, type RGBA } from '@engine/model'
 import { mediaURL } from '@engine/media'
+import { selectedRange } from '@engine/selection'
 import { cssFont } from '@engine/fonts'
 import { MUSIC_BEDS, REELS_TEMPLATES, SOUND_EFFECTS, TEXT_PRESETS, presetClip, soundItem, type Sound } from '@engine/templates'
 import { useEditor } from '../store'
@@ -36,18 +37,35 @@ function MediaList() {
   const media = useEditor((s) => s.project.media)
   const t = useEditor((s) => s.t)
   const lang = useEditor((s) => s.lang)
-  const { addMediaToTimeline, importFiles } = useEditor.getState()
+  const { addBinMedia, removeBinMedia, importFiles } = useEditor.getState()
+  const projectPath = useEditor((s) => s.path)
+  const [selection, setSelection] = useState<string[]>([])
+  const anchor = useRef<string>(undefined)
   const [source, setSource] = useState<MediaItem>()
   const [query, setQuery] = useState('')
   const [kind, setKind] = useState('all')
   const [sort, setSort] = useState('recent')
   const [limit, setLimit] = useState(36)
+  useEffect(() => { setSelection([]); anchor.current = undefined }, [projectPath])
+  const available = useMemo(() => media.filter((item) => !item.hiddenFromBin), [media])
   const term = query.trim().toLocaleLowerCase()
   const items = useMemo(() => {
-    const matches = [...new Map(media.map((item) => [item.id, item])).values()]
+    const matches = [...new Map(available.map((item) => [item.id, item])).values()]
       .filter((item) => (kind === 'all' || item.kind === kind) && mediaName(item).toLocaleLowerCase().includes(term))
     return sort === 'name' ? matches.sort((a, b) => mediaName(a).localeCompare(mediaName(b), undefined, { numeric: true })) : matches.reverse()
-  }, [media, kind, term, sort])
+  }, [available, kind, term, sort])
+  const visible = items.slice(0, limit)
+  const selected = selection.filter((id) => visible.some((item) => item.id === id))
+  const active = selected.length === 1 ? items.find((item) => item.id === selected[0]) : undefined
+  const select = (id: string, event: React.MouseEvent) => {
+    if (event.shiftKey) setSelection(selectedRange(visible.map((item) => item.id), anchor.current, id))
+    else {
+      anchor.current = id
+      const toggle = event.ctrlKey || event.metaKey
+      setSelection(!toggle ? [id] : selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id])
+    }
+  }
+  const preview = (item: MediaItem) => { useEditor.getState().setPlaying(false); setSource(item) }
   return (
     <div
       className="tab-body"
@@ -68,12 +86,28 @@ function MediaList() {
           <option value="recent">{t('studio.recent')}</option><option value="name">{t('studio.name')}</option>
         </select>
       </div>
-      {items.length === 0 && <p className="hint">{t(media.length ? 'studio.noMediaMatches' : 'desk.noMedia')}</p>}
+      {items.length === 0 && <p className="hint">{t(available.length ? 'studio.noMediaMatches' : 'desk.noMedia')}</p>}
+      {selected.length > 0 && <div className="media-selection" role="group" aria-label={t('desk.media')} data-testid="media-actions">
+        <p className="media-selection-label" role="status" title={active && mediaName(active)}>
+          {active ? mediaName(active) : t('ux.mediaSelected').replace('%d', String(selected.length))}
+        </p>
+        <button className="primary" onClick={() => addBinMedia(selected)} data-testid="media-add">
+          <Icon name="plus" size={14} /> {t('desk.addToTimeline')}
+        </button>
+        {active && <button type="button" onClick={() => preview(active)} data-testid="media-preview">
+          <Icon name={active.kind === 'image' ? 'image' : 'scissors'} size={14} /> {t(active.kind === 'image' ? 'ux.previewMedia' : 'ux.previewTrim')}
+        </button>}
+        <button type="button" title={t('ux.removeBinMediaHint')} data-testid="media-remove" onClick={() => {
+          if (removeBinMedia(selected)) setSelection([])
+        }}><Icon name="trash" size={14} /> {t('ux.removeBinMedia')}</button>
+      </div>}
       <ul className="media-grid">
-        {items.slice(0, limit).map((m) => (
+        {visible.map((m) => (
           <li key={m.id} draggable onDragStart={(e) => e.dataTransfer.setData('application/x-chalchitra-media', m.id)}>
-            <button className="media-card" aria-label={`${t('desk.addToTimeline')} · ${mediaName(m)}`} title={mediaName(m)}
-              onClick={() => addMediaToTimeline(m)} data-testid="media-card">
+            <button className="media-card" aria-label={mediaName(m)} title={mediaName(m)} aria-pressed={selected.includes(m.id)}
+              onClick={(event) => select(m.id, event)}
+              onContextMenu={(event) => { event.preventDefault(); event.currentTarget.focus(); setSelection([m.id]); anchor.current = m.id }}
+              data-testid="media-card">
               <span className="media-card-preview">
                 <MediaArtwork media={m} />
                 {m.kind !== 'image' && <span className="media-card-time">{formatTime(m.duration)}</span>}
@@ -83,7 +117,7 @@ function MediaList() {
             {m.kind !== 'image' && <button className="open-source icon-btn" data-testid="media-source"
               aria-label={`${lang === 'bn' ? 'সোর্স ট্রিম' : 'Trim source'} · ${mediaName(m)}`}
               title={lang === 'bn' ? 'সোর্স ট্রিম' : 'Trim source'}
-              onClick={() => { useEditor.getState().setPlaying(false); setSource(m) }}><Icon name="scissors" size={14} /></button>}
+              onClick={() => preview(m)}><Icon name="scissors" size={14} /></button>}
           </li>
         ))}
       </ul>
@@ -121,17 +155,17 @@ function SourceMonitor({ media, close }: { media: MediaItem; close: () => void }
     onLoadedMetadata: () => setReady(true), onError: () => { setError(true); setReady(false) },
     ref: (node: HTMLMediaElement | null) => { player.current = node }
   }
-  return <dialog className="source-monitor modal" ref={modal} aria-label={label.range} data-testid="source-monitor"
+  return <dialog className="source-monitor modal" ref={modal} aria-label={media.kind === 'image' ? t('ux.previewMedia') : label.range} data-testid="source-monitor"
     onCancel={(e) => { e.preventDefault(); close() }} onKeyDown={(e) => e.stopPropagation()}>
     <header><h2>{mediaName(media)}</h2><button onClick={close} aria-label={t('common.close')}><Icon name="close" size={15} /></button></header>
     {media.kind === 'audio' ? <audio {...sourceProps} /> : <video {...sourceProps} playsInline />}
-    {(error || locked) && <p role="alert">{error ? label.error : t('studio.lockedTrack')}</p>}
-    <div className="source-controls">
+    {media.kind !== 'image' && (error || locked) && <p role="alert">{error ? label.error : t('studio.lockedTrack')}</p>}
+    {media.kind !== 'image' && <div className="source-controls">
       <button disabled={!ready} onClick={() => mark('in')} data-testid="source-in">{label.markIn}</button>
       <button disabled={!ready} onClick={() => mark('out')} data-testid="source-out">{label.markOut}</button>
       <output aria-label={label.range}>{start.toFixed(2)} → {end.toFixed(2)} s</output>
       <button className="primary" disabled={!ready || locked || end - start < 0.05} onClick={insert} data-testid="source-insert">{label.insert}</button>
-    </div>
+    </div>}
   </dialog>
 }
 

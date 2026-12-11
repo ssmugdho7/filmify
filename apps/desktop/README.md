@@ -10,9 +10,13 @@ Filmify opens directly into a single editing workspace in English or Bangla. The
 follows the media, stage, Inspector and timeline layout of [OpenFilm Edit](https://github.com/openfilm/openfilm).
 
 The **Editor** opens with the media bin, preview, Inspector and timeline in view. Search and filter imported
-media in the bin. Drag either pane divider to resize it. Select the scissors on a video or audio card
+media in the bin. Select a card for **Add to timeline**, **Preview / trim**, and **Remove from media**.
+Removing a card keeps its existing timeline clips. Drag a card onto the timeline to place it directly.
+Drag either pane divider to resize it. Select the scissors on a video or audio card
 to preview the source, mark an In and Out point, and insert just that range at the playhead. The timeline shows sampled video frames and audio waveforms. Lock a track from its header
-to protect its contents. **Disable clip** or **Shift+E** hides and mutes one clip while retaining its timing.
+to protect its contents. On the timeline, Shift-click selects a range and Cmd/Ctrl-click toggles individual clips.
+You can also turn on **Multi-select**. **Group** lets the selected clips move together, and **Ungroup** restores
+individual selection. Groups are saved with the project. **Disable clip** or **Shift+E** hides and mutes one clip while retaining its timing.
 The Editor keeps Add, AI Edit, Split, Text, Annotate, Audio, Captions and Undo within reach.
 **More tools** expands speed, zoom, transitions, filters and effects. In **View**, show the media library,
 Inspector and clip actions when needed, and set the timeline to compact, standard, expanded or hidden.

@@ -6,7 +6,7 @@
     ["help", "Get help as you work", "Click the question mark or press the question mark key. Ask a question to get editing steps and open the relevant tool. The help window also has a feature tour and keyboard shortcuts."]
   ]],
   ["source", "Start", "Import and pre-trim footage", "মিডিয়া ইমপোর্ট ও প্রি-ট্রিম", [
-    ["library", "Find a shot", "Search the media library by name or filter by media type. Click a card to add the entire file, or drag a card to position it on the timeline."],
+    ["library", "Find a shot", "Search the media library by name or filter by media type. Select a card to see actions. Use Add to Timeline to insert it, or drag the card onto the timeline. Remove from Media keeps clips that already use the file."],
     ["source", "Open the source monitor", "For a longer recording, use the small scissors on the media card. The source monitor lets you choose just the section you need."],
     ["mark", "Mark in and out", "Scrub to the beginning and click Mark In. Scrub forward to the end, click Mark Out, then insert the marked range. The original media stays intact."]
   ]],
@@ -19,7 +19,8 @@
   ["tracks", "Start", "Organize tracks and layers", "ট্র্যাক ও লেয়ার সাজানো", [
     ["linked", "Keep layers separate", "Keep your main shots on Video One and place titles, overlays, and graphics above the picture. Music and captions have their own tracks. The timeline can scroll as more tracks are added."],
     ["lock", "Lock, hide, or mute a track", "The lock prevents accidental changes. The visibility control hides a visual track or mutes an audio track. This is useful when you need to isolate a layer to see or hear it."],
-    ["order", "Change what sits on top", "Double-click a visual clip to open its inspector. Use the layer order controls to move it in front of or behind overlapping items. Disable a single clip in the clip tools to compare the result."]
+    ["order", "Change what sits on top", "Double-click a visual clip to open its inspector. Use the layer order controls to move it in front of or behind overlapping items. Disable a single clip in the clip tools to compare the result."],
+    ["group", "Move clips as a group", "Hold Shift to select a range, or use Control or Command to choose individual clips. You can also turn on Multi-select. Choose Group, then drag any member to move them together. Ungroup restores individual selection."]
   ]],
   ["transform", "Build", "Resize, place, and replace media", "মিডিয়ার আকার, অবস্থান ও প্রতিস্থাপন", [
     ["handles", "Edit on the canvas", "Double-click the video or its timeline clip. Drag it to place it. Pull a corner to scale the whole layer, or use the side or top handle to resize one axis."],

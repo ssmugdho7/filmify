@@ -54,7 +54,9 @@ export function App() {
         }
         return
       }
-      if (mod && k === 'z') { e.preventDefault(); if (e.shiftKey) s.redo(); else s.undo() }
+      if (target.closest('.media-panel') && (e.key === 'Delete' || e.key === 'Backspace' || (mod && k === 'g'))) return
+      if (mod && k === 'g') { e.preventDefault(); s.groupSelection(!e.shiftKey) }
+      else if (mod && k === 'z') { e.preventDefault(); if (e.shiftKey) s.redo(); else s.undo() }
       else if (mod && k === 'y') { e.preventDefault(); s.redo() }
       else if (mod && k === 's') { e.preventDefault(); void saveProject(e.shiftKey) }
       else if (mod && k === 'o') { e.preventDefault(); void openProject() }

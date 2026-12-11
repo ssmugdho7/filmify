@@ -26,19 +26,19 @@ export function startTour(id: string): void {
 
 /** Editor practice uses a separate project and restores the working session when the tour ends. */
 type PracticeSnapshot = Pick<ReturnType<typeof useEditor.getState>,
-  'project' | 'path' | 'dirty' | 'undoStack' | 'redoStack' | 'selectedId' | 'selectedCaptionId' | 'playhead' | 'panel' | 'pickPoint' | 'pxPerSecond'>
+  'project' | 'path' | 'dirty' | 'undoStack' | 'redoStack' | 'selectedId' | 'selectedClipIds' | 'selectedCaptionId' | 'playhead' | 'panel' | 'pickPoint' | 'pxPerSecond'>
 let beforeSample: PracticeSnapshot | null = null
 
 function ensureSample(select: boolean): void {
   const s = useEditor.getState()
   if (!beforeSample) {
-    const { project, path, dirty, undoStack, redoStack, selectedId, selectedCaptionId, playhead, panel, pickPoint, pxPerSecond } = s
-    beforeSample = { project, path, dirty, undoStack, redoStack, selectedId, selectedCaptionId, playhead, panel, pickPoint, pxPerSecond }
+    const { project, path, dirty, undoStack, redoStack, selectedId, selectedClipIds, selectedCaptionId, playhead, panel, pickPoint, pxPerSecond } = s
+    beforeSample = { project, path, dirty, undoStack, redoStack, selectedId, selectedClipIds, selectedCaptionId, playhead, panel, pickPoint, pxPerSecond }
     const bed = MUSIC_BEDS[0]
     const music = sharedPath && bed ? soundItem(bed, sharedPath, bed.seconds ?? 64) : undefined
     useEditor.setState({
       project: sampleProject(s.lang === 'bn', music), path: null, dirty: false,
-      undoStack: [], redoStack: [], selectedId: null, selectedCaptionId: null, playhead: 1, playing: false, pxPerSecond: 80
+      undoStack: [], redoStack: [], selectedId: null, selectedClipIds: [], selectedCaptionId: null, playhead: 1, playing: false, pxPerSecond: 80
     })
   }
   if (select && !useEditor.getState().selectedId) {
@@ -55,11 +55,11 @@ const TRY: Record<string, () => void> = {
     useEditor.getState().setPlaying(true)
     setTimeout(() => { if (beforeSample === snapshot) useEditor.getState().setPlaying(false) }, 1500)
   },
-  split: () => { ensureSample(false); const s = useEditor.getState(); s.seek(2); useEditor.setState({ selectedId: null }); s.splitAtPlayhead() },
+  split: () => { ensureSample(false); const s = useEditor.getState(); s.seek(2); s.select(null); s.splitAtPlayhead() },
   speed2x: () => { ensureSample(true); const s = useEditor.getState(); const c = targetClip(s.project, s.selectedId, s.playhead); if (c) s.edit((p) => setSpeed(p, c.id, 2)) },
   zoomIn: () => { ensureSample(true); const s = useEditor.getState(); const c = targetClip(s.project, s.selectedId, s.playhead); if (c) s.edit((p) => applyZoom(p, c.id, 'zoomIn', 1.4)) },
   addText: () => useEditor.getState().addText(),
-  hook: () => { const s = useEditor.getState(); let id = ''; s.edit((p) => { id = insertHook(p, ruleHooks(s.lang === 'bn' ? 'ভিডিও এডিটিং' : 'video editing', s.lang)[0]) }); useEditor.setState({ selectedId: id, playhead: 0.8 }) },
+  hook: () => { const s = useEditor.getState(); let id = ''; s.edit((p) => { id = insertHook(p, ruleHooks(s.lang === 'bn' ? 'ভিডিও এডিটিং' : 'video editing', s.lang)[0]) }); s.select(id); s.seek(0.8) },
   emoji: () => { const s = useEditor.getState(); const c = emojiClip('🔥', s.playhead, s.project, 0.7, 0.3); s.edit((p) => { addClips(p, [c]) }) },
   transitionAll: () => { ensureSample(false); useEditor.getState().edit((p) => transitionToAll(p, 'crossfade', 0.5)) },
   motion: () => { const s = useEditor.getState(); const clips = motionClips('subscribe', s.project, s.playhead, s.lang); s.edit((p) => { addClips(p, clips) }) },

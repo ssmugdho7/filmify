@@ -53,6 +53,10 @@ export function Inspector() {
   const { t, lang } = s
   const found = findClip(s.project, s.selectedId)
   const cue = !found && s.project.captions.find((item) => item.id === s.selectedCaptionId)
+  if (s.selectedClipIds.length > 1) return <aside className="panel inspector" data-testid="inspector">
+    <p>{t('ux.clipsSelected').replace('%d', String(s.selectedClipIds.length))}</p>
+    <p className="hint">{t('ux.editMultipleClips')}</p>
+  </aside>
   if (cue) return <aside className="panel inspector" data-testid="inspector"><CaptionProperties key={cue.id} cue={cue} /></aside>
   if (!found) return <aside className="panel inspector" data-testid="inspector"><p className="hint">{t('desk.noSelection')}</p></aside>
   const clip = found.clip

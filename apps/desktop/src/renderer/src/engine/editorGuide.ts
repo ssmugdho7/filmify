@@ -18,7 +18,15 @@ export const EDITOR_GUIDES: EditorGuide[] = [
     keywords: ['add media', 'import', 'footage', 'files', 'add video', 'add image', 'photo', 'মিডিয়া', 'ইমপোর্ট', 'ছবি'],
     steps: [
       line('Click + Add above the timeline and choose your video, photos, or audio files.', 'টাইমলাইনের উপরে + যোগ করুন চেপে ভিডিও, ছবি বা অডিও বাছুন।'),
-      line('Use Import media in the media bin to collect files first. Drag a file onto the timeline when you are ready to use it.', 'আগে ফাইলগুলো গুছিয়ে রাখতে মিডিয়া প্যানেলের মিডিয়া আনুন চাপুন। ব্যবহার করার সময় ফাইলটি টাইমলাইনে টেনে আনুন।')
+      line('Use Import media in the media bin to collect files first. Select a media card for Add to timeline, Preview, or Remove from media. You can also drag a card onto the timeline.', 'আগে ফাইলগুলো গুছিয়ে রাখতে মিডিয়া প্যানেলের মিডিয়া আনুন চাপুন। টাইমলাইনে যোগ করুন, প্রিভিউ বা সরানোর জন্য একটি মিডিয়া কার্ড বাছুন। কার্ডটি টাইমলাইনে টেনেও আনতে পারেন।')
+    ]
+  },
+  {
+    id: 'group', action: 'timeline', title: line('Select and group clips', 'ক্লিপ নির্বাচন ও গ্রুপ'),
+    keywords: ['group', 'ungroup', 'multi select', 'multiselect', 'multiple clips', 'select together', 'গ্রুপ', 'একাধিক ক্লিপ'],
+    steps: [
+      line('Shift-click selects a range. Ctrl/Cmd-click or the Multi-select button lets you pick clips individually.', 'Shift ক্লিক করে একটানা ক্লিপ বাছুন। আলাদা ক্লিপ বাছতে Ctrl/⌘ ক্লিক করুন বা একাধিক নির্বাচন চালু করুন।'),
+      line('Choose Group in the timeline toolbar. Drag any member to move the group, then use Ungroup to separate the clips again.', 'টাইমলাইনের টুলবারে গ্রুপ করুন। গ্রুপ সরাতে যেকোনো ক্লিপ টানুন। ক্লিপগুলো আলাদা করতে গ্রুপ খুলুন।')
     ]
   },
   {

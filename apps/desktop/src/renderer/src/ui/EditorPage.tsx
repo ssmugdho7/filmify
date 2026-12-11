@@ -84,7 +84,7 @@ export function runTool(id: Tool['id']): void {
 export function EditorPage() {
   const t = useEditor((s) => s.t)
   const panel = useEditor((s) => s.panel), guide = useEditor((s) => s.guide)
-  const selectedId = useEditor((s) => s.selectedId)
+  const hasSingleClip = useEditor((s) => s.selectedClipIds.length === 1)
   const empty = useEditor((s) => !s.project.captions.length && s.project.tracks.every((tr) => !tr.clips.length))
   const [script, setScript] = useState(false)
   const [help, setHelp] = useState<'guide' | 'shortcuts' | null>(null)
@@ -102,7 +102,7 @@ export function EditorPage() {
   const [inspection, setInspection] = useState<{ focusText: boolean } | null>(null)
   const inspect: InspectItem = (id, kind, focusText = false) => {
     const s = useEditor.getState()
-    if (kind === 'caption') useEditor.setState({ selectedId: null, selectedCaptionId: id })
+    if (kind === 'caption') s.selectCaption(id)
     else s.select(id)
     useEditor.setState({ panel: null, pickPoint: null })
     setDrawer(true)
@@ -238,7 +238,7 @@ export function EditorPage() {
           if (panel === id && !drawer) { setDrawer(true); return }
           runTool(id)
         }} />}
-      {!focused && (touring || view.clipActions) && selectedId && <ClipBar />}
+      {!focused && (touring || view.clipActions) && hasSingleClip && <ClipBar />}
       {!focused && (touring || view.timeline !== 'hidden') && <>
         <TimelineDivider label={t('ux.timelineResize')} timeline={timeline} change={(timelineHeight) => updateView({ timelineHeight })} />
         <Timeline inspect={inspect} container={timeline} />

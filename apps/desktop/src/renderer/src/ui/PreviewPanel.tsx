@@ -26,7 +26,7 @@ function hitRegion(canvas: HTMLCanvasElement, regions: PreviewRegion[], clientX:
 
 const selectPreviewItem: InspectItem = (id, kind) => {
   if (kind === 'clip') useEditor.getState().select(id)
-  else useEditor.setState({ selectedId: null, selectedCaptionId: id })
+  else useEditor.getState().selectCaption(id)
 }
 
 export function PreviewPanel({ inspect = selectPreviewItem, ink, inkSeconds = 3 }: { inspect?: InspectItem; ink?: InkStyle; inkSeconds?: number } = {}) {
@@ -61,6 +61,7 @@ export function PreviewPanel({ inspect = selectPreviewItem, ink, inkSeconds = 3 
   sources.onReady = () => { if (!useEditor.getState().playing) draw() }
 
   useEffect(() => () => sources.dispose(), [sources])
+  const multiClip = useEditor((s) => s.selectedClipIds.length > 1)
   const selectedCaptionId = useEditor((s) => s.selectedCaptionId)
   useEffect(draw, [renderer, playhead, selectedId, selectedCaptionId, focused, size.width, size.height])
   useEffect(() => () => dragCleanup.current?.(), [])
@@ -86,7 +87,8 @@ export function PreviewPanel({ inspect = selectPreviewItem, ink, inkSeconds = 3 
   const startDrag = (event: React.PointerEvent, id: string, change: (dx: number, dy: number) => Partial<Transform>) => {
     const s = useEditor.getState()
     const found = findClip(s.project, id)
-    if (!found || found.track.isLocked) return
+    if (!found || found.track.isLocked || (found.clip.groupId && s.project.tracks.some((track) =>
+      track.clips.some((clip) => clip.id !== id && clip.groupId === found.clip.groupId)))) return
     const time = s.playhead - found.clip.start
     const startX = event.clientX, startY = event.clientY, pointer = event.pointerId
     let started = false
@@ -178,7 +180,7 @@ export function PreviewPanel({ inspect = selectPreviewItem, ink, inkSeconds = 3 
 
   const selected = findClip(project, selectedId)
   const item = selected && project.media.find((media) => media.id === contentValue(selected.clip.content, 'media'))
-  const showBounds = !focused && !playing && !picking && !ink && selectionBounds?.id === (selectedId ?? selectedCaptionId) && selectionBounds
+  const showBounds = !multiClip && !focused && !playing && !picking && !ink && selectionBounds?.id === (selectedId ?? selectedCaptionId) && selectionBounds
   const percent = (value: number, length: number) => `${value * 100 / length}%`
 
   return (

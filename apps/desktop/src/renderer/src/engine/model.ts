@@ -35,6 +35,7 @@ export interface MediaItem {
   cursor?: CursorTrack
   /** For a cleaned-up or effected voice: the original file's media id, so "Original" can swap it back. */
   derivedFrom?: UUID
+  hiddenFromBin?: boolean
 }
 
 export interface Transform { x: number; y: number; scale: number; rotation: number; opacity: number; stretchX?: number; stretchY?: number }
@@ -135,6 +136,7 @@ export interface Clip {
   annotation?: InkMark
   /** Label for a replaceable shot in a template. */
   templateSlot?: string
+  groupId?: UUID
 }
 
 export type TrackKind = 'visual' | 'audio' | 'caption'
@@ -299,7 +301,8 @@ function parseClip(v: unknown): Clip {
     isHook: o.isHook === true ? true : undefined,
     annotation: parseInk(o.annotation),
     disabled: o.disabled === true || undefined,
-    templateSlot: typeof o.templateSlot === 'string' ? o.templateSlot.slice(0, 120) : undefined
+    templateSlot: typeof o.templateSlot === 'string' ? o.templateSlot.slice(0, 120) : undefined,
+    groupId: typeof o.groupId === 'string' && o.groupId ? o.groupId : undefined
   }
 }
 
@@ -319,7 +322,8 @@ export function parseProject(text: string): Project {
         id: str(mm.id, uuid()), url: str(mm.url, ''), label: typeof mm.label === 'string' ? mm.label.slice(0, 100) : undefined, kind: oneOf(mm.kind, ['video', 'image', 'audio'] as const, 'image'), duration: num(mm.duration, 5),
         cursor: cur ? { samples: arr(cur.samples).map((s) => { const ss = obj(s); return { t: num(ss.t, 0), x: num(ss.x, 0), y: num(ss.y, 0) } }),
           clicks: arr(cur.clicks).map((s) => { const ss = obj(s); return { id: str(ss.id, uuid()), t: num(ss.t, 0), x: num(ss.x, 0), y: num(ss.y, 0), zoomEnabled: bool(ss.zoomEnabled, true) } }) } : undefined,
-        derivedFrom: typeof mm.derivedFrom === 'string' ? mm.derivedFrom : undefined
+        derivedFrom: typeof mm.derivedFrom === 'string' ? mm.derivedFrom : undefined,
+        hiddenFromBin: mm.hiddenFromBin === true || undefined
       }
     }),
     tracks: Array.isArray(o.tracks) ? o.tracks.map((t) => {

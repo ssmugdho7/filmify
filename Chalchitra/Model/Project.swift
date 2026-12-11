@@ -36,6 +36,7 @@ struct MediaItem: Identifiable, Codable, Hashable {
     var kind: MediaKind
     var duration: Double   // seconds; images default to 5s
     var cursor: CursorTrack? = nil   // present for screen recordings
+    var hiddenFromBin: Bool? = nil
     var name: String { url.lastPathComponent }
 }
 
@@ -102,6 +103,7 @@ struct Clip: Identifiable, Codable, Hashable {
     var speedRamp: [Double]? = nil
     /// Stacking order among visual clips; higher draws on top (nil = 0, then track order, then timeline order).
     var z: Int? = nil
+    var groupId: UUID? = nil
 
     var end: Double { start + duration }
     var transitionLength: Double { transitionDuration ?? 0.5 }

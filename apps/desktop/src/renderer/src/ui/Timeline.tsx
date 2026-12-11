@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { cutPoints, isMainTrack, packMain, reorderMain } from '@engine/edit'
 import type { CaptionCue, Clip } from '@engine/model'
 import { clipEnd, contentKind, contentValue, cueEnd, cueStart, cueText, projectDuration } from '@engine/model'
+import { canGroup, expandGroups, orderedClips, planSelectionMove, selectedRange, selectionUnlocked } from '@engine/selection'
 import { sourceSpan } from '@engine/timing'
 import { MediaArtwork } from './MediaArtwork'
 import { Icon } from './Icons'
@@ -13,8 +14,9 @@ const HEAD_W = 110
 const SNAP_PX = 8
 
 /** Edges clips snap to while dragging: other clips' edges, the playhead and zero. */
-function snapPoints(clips: Clip[], except: string, playhead: number): number[] {
-  return [0, playhead, ...clips.filter((c) => c.id !== except).flatMap((c) => [c.start, clipEnd(c)])]
+function snapPoints(clips: Clip[], except: readonly string[], playhead: number): number[] {
+  const moving = new Set(except)
+  return [0, playhead, ...clips.filter((c) => !moving.has(c.id)).flatMap((c) => [c.start, clipEnd(c)])]
 }
 
 export function Timeline({ inspect, container }: { inspect: InspectItem; container: React.RefObject<HTMLElement | null> }) {
@@ -22,7 +24,12 @@ export function Timeline({ inspect, container }: { inspect: InspectItem; contain
   const { project, pxPerSecond: px, t } = s
   const scroller = useRef<HTMLDivElement>(null)
   const [snapping, setSnapping] = useState(true)
+  const [multiSelect, setMultiSelect] = useState(false)
+  const [movePreview, setMovePreview] = useState<Map<string, number> | null>(null)
   const draggedClip = useRef(false)
+  const dragCleanup = useRef<(() => void) | null>(null)
+  const anchor = useRef<string>(undefined)
+  useEffect(() => () => dragCleanup.current?.(), [])
   // Ctrl/⌘ + scroll (or a trackpad pinch) zooms the timeline around the pointer.
   useEffect(() => {
     const el = scroller.current!
@@ -39,7 +46,15 @@ export function Timeline({ inspect, container }: { inspect: InspectItem; contain
   }, [])
   const duration = projectDuration(project)
   const width = Math.max((duration + 10) * px, 800)
-  const allClips = project.tracks.flatMap((tr) => tr.clips)
+  const allClips = useMemo(() => orderedClips(project), [project])
+  const groupSizes = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const clip of allClips) if (clip.groupId) counts.set(clip.groupId, (counts.get(clip.groupId) ?? 0) + 1)
+    return counts
+  }, [allClips])
+  const selection = new Set(s.selectedClipIds)
+  const selectedClips = allClips.filter((clip) => selection.has(clip.id))
+  const canEditSelection = selectionUnlocked(project, s.selectedClipIds)
   const media = new Map(project.media.map((item) => [item.id, item]))
 
   const timeAt = (clientX: number) => {
@@ -47,10 +62,10 @@ export function Timeline({ inspect, container }: { inspect: InspectItem; contain
     return (clientX - el.getBoundingClientRect().left + el.scrollLeft - HEAD_W) / px
   }
 
-  const snap = (v: number, id: string) => {
+  const snap = (v: number, points: number[]) => {
     if (!snapping) return v
     let best = v, dist = SNAP_PX / px
-    for (const p of snapPoints(allClips, id, s.playhead)) if (Math.abs(p - v) < dist) { best = p; dist = Math.abs(p - v) }
+    for (const p of points) if (Math.abs(p - v) < dist) { best = p; dist = Math.abs(p - v) }
     return best
   }
 
@@ -67,6 +82,11 @@ export function Timeline({ inspect, container }: { inspect: InspectItem; contain
     e.stopPropagation()
     if (e.button !== 0) return
     draggedClip.current = false
+    if (e.shiftKey || e.metaKey || e.ctrlKey) return
+    const moving = selection.has(clip.id) ? s.selectedClipIds : expandGroups(allClips, [clip.id])
+    if (mode === 'move' && moving.length > 1) { dragSelection(e, clip, moving); return }
+    if (mode !== 'move' && moving.length > 1) return
+    const points = snapPoints(allClips, [clip.id], s.playhead)
     const origin = findClip(project, clip.id)!
     if (origin.track.isLocked) return
     const startX = e.clientX, startY = e.clientY
@@ -84,8 +104,8 @@ export function Timeline({ inspect, container }: { inspect: InspectItem; contain
         if (!f || f.track.isLocked) return {}
         let c = { ...f.clip }
         if (mode === 'move') {
-          c.start = Math.max(0, snap(orig.start + dt, clip.id))
-          const endSnap = snap(orig.start + dt + orig.duration, clip.id)
+          c.start = Math.max(0, snap(orig.start + dt, points))
+          const endSnap = snap(orig.start + dt + orig.duration, points)
           if (endSnap !== orig.start + dt + orig.duration) c.start = Math.max(0, endSnap - orig.duration)
           const rowDelta = Math.round((ev.clientY - startY) / TRACK_H)
           const requested = origin.ti + rowDelta
@@ -98,11 +118,11 @@ export function Timeline({ inspect, container }: { inspect: InspectItem; contain
         } else if (mode === 'left') {
           // Trimming the start keeps the clip's end and moves the source in-point with it.
           const minStart = isMedia ? orig.start - orig.sourceIn / orig.speed : 0
-          const ns = Math.min(Math.max(snap(orig.start + dt, clip.id), Math.max(0, minStart)), clipEnd(orig) - 0.1)
+          const ns = Math.min(Math.max(snap(orig.start + dt, points), Math.max(0, minStart)), clipEnd(orig) - 0.1)
           c = { ...c, start: ns, duration: clipEnd(orig) - ns, sourceIn: isMedia ? Math.max(0, orig.sourceIn + (ns - orig.start) * orig.speed) : orig.sourceIn }
         } else {
           const maxDur = c.speedRamp ? Infinity : (maxSource - orig.sourceIn) / orig.speed
-          c.duration = Math.min(Math.max(snap(clipEnd(orig) + dt, clip.id) - orig.start, 0.1), maxDur)
+          c.duration = Math.min(Math.max(snap(clipEnd(orig) + dt, points) - orig.start, 0.1), maxDur)
         }
         p.tracks[f.ti].clips[f.ci] = c
         // The main track stays gap-free while trimming; moving reorders when the drag ends.
@@ -129,6 +149,74 @@ export function Timeline({ inspect, container }: { inspect: InspectItem; contain
       })
     }
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up)
+  }
+
+  const dragSelection = (e: React.PointerEvent, clip: Clip, ids: string[]) => {
+    dragCleanup.current?.()
+    const startX = e.clientX
+    const pointer = e.pointerId
+    const unlocked = selectionUnlocked(project, ids)
+    const points = snapPoints(allClips, ids, s.playhead)
+    let positions: Map<string, number> | null = null
+    const move = (event: PointerEvent) => {
+      if (event.pointerId !== pointer || (!draggedClip.current && Math.abs(event.clientX - startX) < 3)) return
+      if (!draggedClip.current) {
+        draggedClip.current = true
+        s.setPlaying(false)
+        s.selectClips(ids)
+        if (!unlocked) s.setError(t('studio.lockedTrack'))
+      }
+      if (!unlocked) return
+      const raw = clip.start + (event.clientX - startX) / px
+      const atStart = snap(raw, points)
+      const atEnd = snap(raw + clip.duration, points) - clip.duration
+      const delta = (Math.abs(atEnd - raw) > 0.00001 &&
+        (atStart === raw || Math.abs(atEnd - raw) < Math.abs(atStart - raw)) ? atEnd : atStart) - clip.start
+      positions = planSelectionMove(project, ids, delta)
+      setMovePreview(positions)
+    }
+    const cleanup = () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', stop)
+      window.removeEventListener('pointercancel', stop)
+      dragCleanup.current = null
+    }
+    const stop = (event: PointerEvent) => {
+      if (event.pointerId !== pointer) return
+      cleanup()
+      setMovePreview(null)
+      if (event.type !== 'pointerup' || !positions?.size || useEditor.getState().project !== project) return
+      const finalPositions = positions
+      s.edit((draft) => {
+        draft.tracks.forEach((track, index) => {
+          for (const item of track.clips) item.start = finalPositions.get(item.id) ?? item.start
+          if (isMainTrack(draft, index) && track.clips.some((item) => finalPositions.has(item.id))) track.clips.sort((a, b) => a.start - b.start)
+        })
+      })
+    }
+    dragCleanup.current = cleanup
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', stop)
+    window.addEventListener('pointercancel', stop)
+  }
+
+  const chooseClip = (clip: Clip, event: { shiftKey: boolean; metaKey: boolean; ctrlKey: boolean }, open = false) => {
+    if (event.shiftKey || event.metaKey || event.ctrlKey || (multiSelect && !open)) {
+      const current = useEditor.getState()
+      const range = event.shiftKey ? selectedRange(allClips.map((item) => item.id), anchor.current ?? current.selectedId ?? undefined, clip.id) : [clip.id]
+      const ids = expandGroups(allClips, range)
+      if (event.shiftKey) current.selectClips(event.ctrlKey || event.metaKey ? [...current.selectedClipIds, ...ids] : ids)
+      else if (ids.every((id) => current.selectedClipIds.includes(id))) current.selectClips(current.selectedClipIds.filter((id) => !ids.includes(id)))
+      else current.selectClips([...current.selectedClipIds, ...ids])
+      if (!event.shiftKey) anchor.current = clip.id
+      current.setPlaying(false)
+      current.setPanel(null)
+      return
+    }
+    anchor.current = clip.id
+    inspect(clip.id, 'clip', open)
+    s.setPlaying(false)
+    if (s.playhead < clip.start || s.playhead >= clipEnd(clip)) s.seek(clip.start)
   }
 
   const inspectClip = (clip: Clip, focusText = false, seek = false) => {
@@ -159,10 +247,24 @@ export function Timeline({ inspect, container }: { inspect: InspectItem; contain
   for (let x = 0; x <= width / px; x += step) ticks.push(x)
 
   return (
-    <footer ref={container} className="timeline" data-testid="timeline">
+    <footer ref={container} className="timeline" data-testid="timeline" onKeyDown={(event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'a' && !(event.target as HTMLElement).matches('input')) {
+        event.preventDefault()
+        s.selectClips(allClips.map((clip) => clip.id))
+        s.setPanel(null)
+        s.setPlaying(false)
+      }
+    }}>
       <div className="timeline-tools">
-        <span className="hint">{t('ux.timelineHint')}</span>
+        <span className="hint" title={t('ux.timelineHint')}>{t('ux.timelineHint')}</span>
         <span className="spacer" />
+        <button type="button" aria-pressed={multiSelect} className={multiSelect ? 'on' : ''} title={t('ux.selectClipsHint')}
+          onClick={() => setMultiSelect(!multiSelect)} data-testid="timeline-multi">{t('ux.selectClips')}</button>
+        {selectedClips.length > 1 && <span className="timeline-selected" role="status">{t('ux.clipsSelected').replace('%d', String(selectedClips.length))}</span>}
+        {canGroup(selectedClips) && <button type="button" disabled={!canEditSelection} onClick={() => s.groupSelection(true)}
+          title={t('ux.groupShortcut')} data-testid="timeline-group">{t('ux.groupClips')}</button>}
+        {selectedClips.some((clip) => clip.groupId) && <button type="button" disabled={!canEditSelection} onClick={() => s.groupSelection(false)}
+          title={t('ux.ungroupShortcut')} data-testid="timeline-ungroup">{t('ux.ungroupClips')}</button>}
         <button aria-pressed={snapping} className={snapping ? 'on' : ''} onClick={() => setSnapping(!snapping)} data-testid="timeline-snap">{t('ux.snap')}</button>
         <button onClick={() => {
           const el = scroller.current!
@@ -190,7 +292,7 @@ export function Timeline({ inspect, container }: { inspect: InspectItem; contain
                   {track.kind === 'audio' ? (track.isMuted ? '🔇' : '🔊') : track.isHidden ? '◌' : '●'}
                 </button>
               </div>
-              <div className="lane" onPointerDown={(e) => { if (e.target === e.currentTarget) { s.select(null); scrub(e) } }}>
+              <div className="lane" onPointerDown={(e) => { if (e.target === e.currentTarget) { anchor.current = undefined; s.select(null); scrub(e) } }}>
                 {track.kind === 'caption'
                   ? project.captions.map((cue) => (
                     <div key={cue.id} className={`clip caption ${s.selectedCaptionId === cue.id && !s.selectedId ? 'selected' : ''}`}
@@ -218,22 +320,25 @@ export function Timeline({ inspect, container }: { inspect: InspectItem; contain
                   )) : []), ...track.clips.map((clip) => {
                     const item = media.get(contentValue(clip.content, 'media') ?? '')
                     const artwork = item && clip.duration * px >= 40
-                    return <div key={clip.id} className={`clip ${contentKind(clip.content)} ${s.selectedId === clip.id ? 'selected' : ''}${artwork ? ' clip-has-art' : ''}${clip.disabled ? ' clip-disabled' : ''}`}
-                      style={{ left: clip.start * px, width: Math.max(clip.duration * px, 6) }}
-                      role="button" tabIndex={0} aria-pressed={s.selectedId === clip.id}
+                    const isSelected = selection.has(clip.id)
+                    const canTrim = (groupSizes.get(clip.groupId ?? '') ?? 0) <= 1 && (!isSelected || selection.size === 1)
+                    return <div key={clip.id} className={`clip ${contentKind(clip.content)} ${isSelected ? 'selected' : ''}${clip.groupId ? ' clip-grouped' : ''}${artwork ? ' clip-has-art' : ''}${clip.disabled ? ' clip-disabled' : ''}`}
+                      style={{ left: (movePreview?.get(clip.id) ?? clip.start) * px, width: Math.max(clip.duration * px, 6) }}
+                      role="button" tabIndex={0} aria-pressed={isSelected}
                       onKeyDown={(e) => {
                         if (e.key !== 'Enter' && e.key !== ' ') return
                         e.preventDefault()
                         e.stopPropagation()
-                        inspectClip(clip, true, true)
+                        if (e.shiftKey || e.ctrlKey || e.metaKey || multiSelect) chooseClip(clip, e)
+                        else inspectClip(clip, true, true)
                       }}
-                      onClick={() => { if (!draggedClip.current) inspectClip(clip) }}
-                      onDoubleClick={() => { if (!draggedClip.current) inspectClip(clip, true) }}
-                      onPointerDown={(e) => dragClip(e, clip, 'move')} data-testid="clip" title={clipLabel(project, clip, t)}>
+                      onClick={(event) => { if (!draggedClip.current) chooseClip(clip, event); draggedClip.current = false }}
+                      onDoubleClick={(event) => { if (!draggedClip.current && !event.shiftKey && !event.ctrlKey && !event.metaKey) chooseClip(clip, event, true) }}
+                      onPointerDown={(e) => dragClip(e, clip, 'move')} data-testid="clip" title={clip.groupId ? `${clipLabel(project, clip, t)} · ${t('ux.groupedClip')}` : clipLabel(project, clip, t)}>
                       {artwork && <MediaArtwork media={item} from={clip.sourceIn} to={clip.sourceIn + sourceSpan(clip)} repeat />}
-                      <div className="handle left" onPointerDown={(e) => dragClip(e, clip, 'left')} />
-                      <span className="label">{clipLabel(project, clip, t)}</span>
-                      <div className="handle right" onPointerDown={(e) => dragClip(e, clip, 'right')} />
+                      {canTrim && <div className="handle left" onPointerDown={(e) => dragClip(e, clip, 'left')} />}
+                      <span className="label">{clip.groupId && <span aria-label={t('ux.groupedClip')}>⛓ </span>}{clipLabel(project, clip, t)}</span>
+                      {canTrim && <div className="handle right" onPointerDown={(e) => dragClip(e, clip, 'right')} />}
                     </div>
                   })]}
               </div>

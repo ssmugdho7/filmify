@@ -1,16 +1,15 @@
-## Filmify 0.6.0
+## Filmify 0.6.1
 
-Open **Learn** in the editor toolbar for a narrated edit of a YouTube coffee tutorial and its vertical Short. The course includes individual clips, a full-course chapter timeline, lesson search, an English transcript, and captions. The lessons are bundled and play offline.
-
-The editor update also includes direct caption and text editing, independent media width and height, a collapsible inspector, manual transform keyframes and layer ordering, timed zoom with a return to the original framing, clip muting, audio import and microphone narration, and improved asset browsing.
+- Shift-click selects a range of timeline clips. Cmd/Ctrl-click or **Multi-select** lets you choose clips individually.
+- **Group** keeps clips together when you drag them, and **Ungroup** restores individual editing. Groups are saved in the project.
+- Clicking a media card shows **Add to timeline**, **Preview / trim**, and **Remove from media**. Removing an asset from the bin keeps existing timeline clips and leaves the source file on disk.
+- The offline Learn course now shows these workflows.
 
 | Platform | Installer |
 | --- | --- |
-| Mac with Apple silicon | `Filmify-0.6.0-arm64.dmg` |
-| Mac with Intel | `Filmify-0.6.0-x64.dmg` |
-| Windows, most PCs | `Filmify-Setup-0.6.0-x64.exe` |
-| Windows on ARM | `Filmify-Setup-0.6.0-arm64.exe` |
+| Mac with Apple silicon | `Filmify-0.6.1-arm64.dmg` |
+| Mac with Intel | `Filmify-0.6.1-x64.dmg` |
+| Windows, most PCs | `Filmify-Setup-0.6.1-x64.exe` |
+| Windows on ARM | `Filmify-Setup-0.6.1-arm64.exe` |
 
-These builds are unsigned. The checksums in `SHA256SUMS.txt` can be used to verify the downloads.
-
-`Filmify-Editing-Tutorial.mp4` is the standalone walkthrough with chapter markers and selectable English subtitles.
+The installers are unsigned. The release includes a chaptered tutorial MP4 and SHA-256 checksums.

@@ -89,59 +89,59 @@
       {
         "title": "Find a shot",
         "start": 0,
-        "end": 10.408,
-        "spoken": "Search the media library by name or filter by media type. Click a card to add the entire file, or drag a card to position it on the timeline.",
+        "end": 15.208,
+        "spoken": "Search the media library by name or filter by media type. Select a card to see actions. Use Add to Timeline to insert it, or drag the card onto the timeline. Remove from Media keeps clips that already use the file.",
         "captions": [
           {
             "start": 0.28,
-            "end": 8.989,
-            "text": "Search the media library by name or filter by media type. Click\na card to add the entire file, or drag a card to position it on"
+            "end": 9.016,
+            "text": "Search the media library by name or filter by media type. Select\na card to see actions. Use Add to Timeline to insert it, or drag"
           },
           {
-            "start": 8.989,
-            "end": 9.88,
-            "text": "the timeline."
+            "start": 9.016,
+            "end": 14.705,
+            "text": "the card onto the timeline. Remove from Media keeps clips that\nalready use the file."
           }
         ]
       },
       {
         "title": "Open the source monitor",
-        "start": 10.408,
-        "end": 19.016,
+        "start": 15.208,
+        "end": 23.816,
         "spoken": "For a longer recording, use the small scissors on the media card. The source monitor lets you choose just the section you need.",
         "captions": [
           {
-            "start": 10.688,
-            "end": 18.226,
+            "start": 15.488,
+            "end": 23.026,
             "text": "For a longer recording, use the small scissors on the media\ncard. The source monitor lets you choose just the section you"
           },
           {
-            "start": 18.226,
-            "end": 18.538,
+            "start": 23.026,
+            "end": 23.338,
             "text": "need."
           }
         ]
       },
       {
         "title": "Mark in and out",
-        "start": 19.016,
-        "end": 29.29,
+        "start": 23.816,
+        "end": 34.09,
         "spoken": "Scrub to the beginning and click Mark In. Scrub forward to the end, click Mark Out, then insert the marked range. The original media stays intact.",
         "captions": [
           {
-            "start": 19.296,
-            "end": 27.529,
+            "start": 24.096,
+            "end": 32.329,
             "text": "Scrub to the beginning and click Mark In. Scrub forward to the\nend, click Mark Out, then insert the marked range. The original"
           },
           {
-            "start": 27.529,
-            "end": 28.771,
+            "start": 32.329,
+            "end": 33.571,
             "text": "media stays intact."
           }
         ]
       }
     ],
-    "duration": 29.33
+    "duration": 34.13
   },
   {
     "id": "rough-cut",
@@ -283,9 +283,27 @@
             "text": "items. Disable a single clip in the clip tools to compare the\nresult."
           }
         ]
+      },
+      {
+        "title": "Move clips as a group",
+        "start": 38.824,
+        "end": 53.832,
+        "spoken": "Hold Shift to select a range, or use Control or Command to choose individual clips. You can also turn on Multi-select. Choose Group, then drag any member to move them together. Ungroup restores individual selection.",
+        "captions": [
+          {
+            "start": 39.104,
+            "end": 46.934,
+            "text": "Hold Shift to select a range, or use Control or Command to\nchoose individual clips. You can also turn on Multi-select."
+          },
+          {
+            "start": 46.934,
+            "end": 53.304,
+            "text": "Choose Group, then drag any member to move them together.\nUngroup restores individual selection."
+          }
+        ]
       }
     ],
-    "duration": 38.831
+    "duration": 53.839
   },
   {
     "id": "transform",

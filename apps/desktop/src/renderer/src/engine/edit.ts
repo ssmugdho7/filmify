@@ -59,7 +59,7 @@ export function trimToTime(p: Project, id: string, time: number, side: 'start' |
 export function duplicate(p: Project, id: string): string | null {
   const f = locate(p, id)
   if (!f) return null
-  const copy: Clip = { ...structuredClone(f.clip), id: uuid(), start: clipEnd(f.clip), keyframes: f.clip.keyframes.map((k) => ({ ...k, id: uuid() })) }
+  const copy: Clip = { ...structuredClone(f.clip), id: uuid(), groupId: undefined, start: clipEnd(f.clip), keyframes: f.clip.keyframes.map((k) => ({ ...k, id: uuid() })) }
   if (isMainTrack(p, f.ti)) {
     for (const c of p.tracks[f.ti].clips) if (c.start >= clipEnd(f.clip)) c.start += f.clip.duration
     p.tracks[f.ti].clips.splice(f.ci + 1, 0, copy)

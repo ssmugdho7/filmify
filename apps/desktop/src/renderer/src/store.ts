@@ -4,7 +4,8 @@ import {
   clipEnd, contentKind, contentValue, gradientContent, mediaContent, newClip, newProject, newShapeLayer, newTextLayer,
   newTrack, parseProject, pathToFileURL, projectDuration, rgba, serializeProject, shapeContent, solidContent, textContent, uuid
 } from '@engine/model'
-import { deleteClip, isMainTrack, packMain, reorderMain, splitAt, addOverlayClip } from '@engine/edit'
+import { isMainTrack, packMain, reorderMain, splitAt, addOverlayClip } from '@engine/edit'
+import { canGroup, deleteClips, expandGroups, removeMediaFromBin } from '@engine/selection'
 import type { IntentID, Page } from '@engine/intents'
 import type { TourPos } from '@engine/tour'
 import { probeMedia } from '@engine/media'
@@ -28,6 +29,7 @@ interface EditorState {
   path: string | null
   dirty: boolean
   selectedId: string | null
+  selectedClipIds: string[]
   selectedCaptionId: string | null
   playhead: number
   playing: boolean
@@ -62,6 +64,9 @@ interface EditorState {
   undo: () => void
   redo: () => void
   select: (id: string | null) => void
+  selectClips: (ids: readonly string[]) => void
+  selectCaption: (id: string) => void
+  groupSelection: (group: boolean) => void
   seek: (t: number) => void
   setPlaying: (v: boolean) => void
   setLang: (l: Lang) => void
@@ -75,6 +80,8 @@ interface EditorState {
   markSaved: (path: string, saved: Project) => void
   importFiles: (paths: string[]) => Promise<MediaItem[]>
   addMediaToTimeline: (item: MediaItem, at?: number, trackIndex?: number, range?: { in: number; out: number }) => string | undefined
+  addBinMedia: (ids: readonly string[]) => boolean
+  removeBinMedia: (ids: readonly string[]) => boolean
   addText: (text?: string) => void
   /** Adds a ready-made layer on a free overlay track. */
   addLayer: (clip: Clip) => void
@@ -90,6 +97,45 @@ interface EditorState {
 }
 
 const clone = (p: Project): Project => structuredClone(p)
+
+function clipSelection(project: Project, ids: readonly string[]) {
+  const selectedClipIds = ids.length ? expandGroups(project.tracks.flatMap((track) => track.clips), ids) : []
+  return { selectedId: selectedClipIds[0] ?? null, selectedClipIds }
+}
+
+function retainSelection(state: EditorState, project: Project) {
+  return {
+    ...clipSelection(project, state.selectedClipIds),
+    selectedCaptionId: project.captions.some((cue) => cue.id === state.selectedCaptionId) ? state.selectedCaptionId : null
+  }
+}
+
+function insertMedia(project: Project, item: MediaItem, at?: number, trackIndex?: number, range?: { in: number; out: number }): string | undefined {
+  const sourceIn = range && item.kind !== 'image' ? Math.max(0, range.in) : 0
+  const duration = (item.kind === 'image' ? 5 : Math.min(item.duration, range?.out ?? item.duration)) - sourceIn
+  if (!Number.isFinite(duration) || duration <= 0) return
+  const kind = item.kind === 'audio' ? 'audio' : 'visual'
+  let ti = trackIndex ?? project.tracks.findIndex((track) => track.kind === kind)
+  if (ti < 0) {
+    project.tracks.push(newTrack(kind, kind === 'audio' ? 'Music' : 'Video'))
+    ti = project.tracks.length - 1
+  }
+  const track = project.tracks[ti]
+  const end = Math.max(0, ...track.clips.map(clipEnd))
+  let start = at ?? end
+  const main = isMainTrack(project, ti)
+  if (main) {
+    const under = track.clips.find((clip) => start > clip.start && start < clipEnd(clip))
+    // Source inserts cut at the playhead. A regular insert goes after the clip under it.
+    if (under && range) splitAt(project, under.id, start)
+    else start = under ? clipEnd(under) - 0.0001 : Math.min(start, end)
+    for (const clip of track.clips) if (clip.start >= start) clip.start += duration
+  }
+  const clip = newClip(mediaContent(item.id), start, duration, { sourceIn })
+  track.clips.push(clip)
+  if (main) packMain(project)
+  return clip.id
+}
 
 export function findClip(p: Project, id: string | null): { clip: Clip; track: Track; ti: number; ci: number } | null {
   if (!id) return null
@@ -114,6 +160,7 @@ export const useEditor = create<EditorState>((set, get) => ({
   path: null,
   dirty: false,
   selectedId: null,
+  selectedClipIds: [],
   selectedCaptionId: null,
   playhead: 0,
   playing: false,
@@ -157,20 +204,34 @@ export const useEditor = create<EditorState>((set, get) => ({
         JSON.stringify(before.captions) === JSON.stringify(result.captions))
       if (!sameClips || !sameCaptions) { set({ error: get().t('studio.lockedTrack') }); return false }
     }
-    set((s) => ({ project: result, dirty: true, undoStack: [...s.undoStack.slice(-199), before], redoStack: [] }))
+    set((s) => ({ project: result, ...retainSelection(s, result), dirty: true, undoStack: [...s.undoStack.slice(-199), before], redoStack: [] }))
     return true
   },
   undo: () => {
     const { undoStack, project, redoStack } = get()
     const prev = undoStack[undoStack.length - 1]
-    if (prev) set({ project: prev, undoStack: undoStack.slice(0, -1), redoStack: [...redoStack, project], dirty: true })
+    if (prev) set({ project: prev, ...retainSelection(get(), prev), undoStack: undoStack.slice(0, -1), redoStack: [...redoStack, project], dirty: true })
   },
   redo: () => {
     const { undoStack, project, redoStack } = get()
     const next = redoStack[redoStack.length - 1]
-    if (next) set({ project: next, redoStack: redoStack.slice(0, -1), undoStack: [...undoStack, project], dirty: true })
+    if (next) set({ project: next, ...retainSelection(get(), next), redoStack: redoStack.slice(0, -1), undoStack: [...undoStack, project], dirty: true })
   },
-  select: (id) => set({ selectedId: id, selectedCaptionId: null }),
+  select: (id) => get().selectClips(id ? [id] : []),
+  selectClips: (ids) => set({ ...clipSelection(get().project, ids), selectedCaptionId: null }),
+  selectCaption: (id) => set({ selectedId: null, selectedClipIds: [], selectedCaptionId: id }),
+  groupSelection: (group) => {
+    const { project, selectedClipIds, edit } = get()
+    const selected = new Set(selectedClipIds)
+    const clips = project.tracks.flatMap((track) => track.clips.filter((clip) => selected.has(clip.id)))
+    if (group ? !canGroup(clips) : !clips.some((clip) => clip.groupId)) return
+    const groupId = group ? uuid() : undefined
+    edit((draft) => {
+      for (const track of draft.tracks) for (const clip of track.clips) {
+        if (selected.has(clip.id)) clip.groupId = groupId
+      }
+    })
+  },
   seek: (t) => set({ playhead: Math.min(Math.max(t, 0), projectDuration(get().project)) }),
   setPlaying: (v) => set({ playing: v }),
   setLang: (l) => { localStorage.setItem('lang', l); set({ lang: l }) },
@@ -178,10 +239,10 @@ export const useEditor = create<EditorState>((set, get) => ({
   setError: (e) => set({ error: e }),
   setExportState: (s) => set({ exportState: s }),
 
-  newProject: () => set({ project: newProject(), path: null, dirty: false, selectedId: null, selectedCaptionId: null, playhead: 0, playing: false, undoStack: [], redoStack: [] }),
+  newProject: () => set({ project: newProject(), path: null, dirty: false, selectedId: null, selectedClipIds: [], selectedCaptionId: null, playhead: 0, playing: false, undoStack: [], redoStack: [] }),
   loadProject: (text, path) => {
     const project = parseProject(text)
-    set({ project, path, dirty: false, selectedId: null, selectedCaptionId: null, playhead: 0, playing: false, undoStack: [], redoStack: [], ...(path ? { recent: remember(path, project.name) } : {}) })
+    set({ project, path, dirty: false, selectedId: null, selectedClipIds: [], selectedCaptionId: null, playhead: 0, playing: false, undoStack: [], redoStack: [], ...(path ? { recent: remember(path, project.name) } : {}) })
   },
   saveText: () => serializeProject(get().project),
   markSaved: (path, saved) => set({ path, dirty: get().project !== saved, recent: remember(path, saved.name) }),
@@ -198,28 +259,32 @@ export const useEditor = create<EditorState>((set, get) => ({
   },
 
   addMediaToTimeline: (item, at, trackIndex, range) => {
-    const sourceIn = range && item.kind !== 'image' ? Math.max(0, range.in) : 0
-    const duration = (item.kind === 'image' ? 5 : Math.min(item.duration, range?.out ?? item.duration)) - sourceIn
-    if (!Number.isFinite(duration) || duration <= 0) return
-    let clipID: string | undefined
-    const added = get().edit((p) => {
-      let ti = trackIndex ?? p.tracks.findIndex((t) => t.kind === (item.kind === 'audio' ? 'audio' : 'visual'))
-      if (ti < 0) { p.tracks.push(newTrack(item.kind === 'audio' ? 'audio' : 'visual', item.kind === 'audio' ? 'Music' : 'Video')); ti = p.tracks.length - 1 }
-      const end = Math.max(0, ...p.tracks[ti].clips.map(clipEnd))
-      let start = at ?? end
-      if (isMainTrack(p, ti)) {
-        const under = p.tracks[ti].clips.find((c) => start > c.start && start < clipEnd(c))
-        // Source inserts cut at the playhead. A regular media-bin insert goes after the clip under it.
-        if (under && range) splitAt(p, under.id, start)
-        else start = under ? clipEnd(under) - 0.0001 : Math.min(start, end)
-        for (const c of p.tracks[ti].clips) if (c.start >= start) c.start += duration
+    let id: string | undefined
+    if (get().edit((project) => { id = insertMedia(project, item, at, trackIndex, range) }) && id) {
+      get().select(id)
+      return id
+    }
+  },
+  addBinMedia: (ids) => {
+    const { project, edit, selectClips } = get()
+    const items = ids.map((id) => project.media.find((item) => item.id === id && !item.hiddenFromBin))
+      .filter((item): item is MediaItem => !!item)
+    if (!items.length) return false
+    const added: string[] = []
+    if (!edit((draft) => {
+      for (const item of items) {
+        const id = insertMedia(draft, item)
+        if (id) added.push(id)
       }
-      const clip = newClip(mediaContent(item.id), start, duration, { sourceIn })
-      p.tracks[ti].clips.push(clip)
-      if (isMainTrack(p, ti)) packMain(p)
-      clipID = clip.id
-    })
-    if (added && clipID) { get().select(clipID); return clipID }
+    })) return false
+    selectClips(added)
+    return !!added.length
+  },
+  removeBinMedia: (ids) => {
+    const { project, edit } = get()
+    const selected = new Set(ids)
+    return project.media.some((item) => selected.has(item.id) && !item.hiddenFromBin) &&
+      edit((draft) => removeMediaFromBin(draft, ids))
   },
 
   addText: (text) => addOverlay(newClip(textContent(newTextLayer(text ?? (get().lang === 'bn' ? 'আপনার লেখা' : 'Your text'), { fontName: 'Hind Siliguri Bold' })), get().playhead, 4)),
@@ -266,9 +331,21 @@ export const useEditor = create<EditorState>((set, get) => ({
   }),
 
   splitAtPlayhead: () => {
-    const { playhead, selectedId, project } = get()
+    const { playhead, selectedId, selectedClipIds, project } = get()
     // The selected clip if the playhead is on it, otherwise the main-track clip under the playhead, otherwise any.
     const on = (c: Clip) => playhead > c.start + 0.01 && playhead < clipEnd(c) - 0.01
+    if (selectedClipIds.length > 1) {
+      const clips = project.tracks.flatMap((track) => track.clips).filter((clip) => selectedClipIds.includes(clip.id) && on(clip))
+      if (!clips.length) return
+      const added: string[] = []
+      if (get().edit((draft) => {
+        for (const clip of clips) {
+          const right = splitAt(draft, clip.id, playhead)
+          if (right) added.push(right)
+        }
+      })) get().selectClips([...added, ...selectedClipIds])
+      return
+    }
     const sel = findClip(project, selectedId)
     const target = sel && on(sel.clip) ? sel.clip
       : project.tracks.find((_, i) => isMainTrack(project, i))?.clips.find(on) ?? project.tracks.flatMap((t) => t.clips).find(on)
@@ -278,14 +355,14 @@ export const useEditor = create<EditorState>((set, get) => ({
   },
 
   deleteSelected: () => {
-    const { selectedCaptionId, selectedId: id } = get()
-    if (selectedCaptionId && !id) {
+    const { selectedCaptionId, selectedClipIds } = get()
+    if (selectedCaptionId) {
       if (get().edit((p) => { p.captions = p.captions.filter((cue) => cue.id !== selectedCaptionId) })) get().select(null)
       return
     }
-    if (!id) return
-    if (get().edit((p) => deleteClip(p, id))) {
-      set({ selectedId: null, playhead: Math.min(get().playhead, projectDuration(get().project)) })
+    if (!selectedClipIds.length) return
+    if (get().edit((p) => deleteClips(p, selectedClipIds))) {
+      set({ ...clipSelection(get().project, []), playhead: Math.min(get().playhead, projectDuration(get().project)) })
     }
   },
 
