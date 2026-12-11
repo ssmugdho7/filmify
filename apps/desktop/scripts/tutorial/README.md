@@ -1,17 +1,36 @@
 # Filmify Learn production
 
-`lessons.json` holds the scripts, chapter titles, and shot order. Run these commands from `apps/desktop` on a Mac with the dependencies installed. The capture uses an isolated Electron profile, sample media, a simulated mic, and a local fixture for the provider example.
+The English and Bengali courses follow the same 27 chapters. Each version has its own spoken timings and captions. The camera starts with enough context to orient the viewer, follows the highlighted control, and returns to the wider view. When a step contains several recorded UI states, the cut to the next state is timed to the matching spoken phrase. Filmify switches versions at the same step.
+
+Run these commands from `apps/desktop` on a Mac with the dependencies installed. Capture uses a separate Electron profile, original sample artwork, a simulated mic, and a local fixture for the AI provider example. It contains no production project files, recordings, or API keys.
 
 ```sh
 npm run build
 output="$(mktemp -d)"
 python3 scripts/tutorial/sources.py "$output/rushes"
-uv run scripts/tutorial/narrate.py "$output/voice"
-cp "$output/voice/captions-edit.wav" "$output/rushes/Narration.wav"
+uv run scripts/tutorial/narrate.py "$output/en"
+node scripts/tutorial/narrate-bn.cjs "$output/bn"
+cp "$output/en/captions-edit.wav" "$output/rushes/Narration.wav"
 node scripts/tutorial/capture.cjs "$output/rushes" "$output/recorded"
-python3 scripts/tutorial/render.py "$output/recorded" "$output/voice"
+python3 scripts/tutorial/render.py "$output/recorded" "$output/en" en
+python3 scripts/tutorial/render.py "$output/recorded" "$output/bn" bn
+python3 scripts/tutorial/master.py release/Filmify-Editing-Tutorial.mp4
+python3 scripts/tutorial/master.py release/Filmify-Editing-Tutorial-Bangla.mp4 bn
 ```
 
-The scripts also use Python with Pillow, FFmpeg with libvpx and Opus, and FFprobe. The narration dependencies and model revision are pinned in `narrate.py`. The renderer writes the WebM clips, posters, and timing manifest to `shared/learn`.
+Production uses Python with Pillow, Pango for Bengali text shaping, and FFmpeg with VP9 and Opus. The English voice uses Kokoro. The Bengali voice uses Filmify’s Bengali voice worker and caches its pinned ONNX weights for subsequent rendering when `FILMIFY_TUTORIAL_VOICE_PROFILE` points to an existing isolated profile. The app ships the rendered chapters, posters, captions, and transcripts. It does not need those voice models to play the course.
 
-To export a standalone lesson movie with chapter markers and selectable English subtitles, run `python3 scripts/tutorial/master.py release/Filmify-Editing-Tutorial.mp4`. The release workflow builds it from the bundled clips.
+## Coverage
+
+| Editor workflow | Course chapters |
+| --- | --- |
+| Launch, import, source trim, media-bin actions, view controls, shortcuts | Workspace, Source, Rough cut, Precision |
+| Main and overlay track editing, trim, split, delete, undo, duplicate, reorder, grouping, mute and lock | Rough cut, Tracks, Precision |
+| Resize, placement, replace, title formatting, stickers, GIF, motion, graphics, editable drawings and freeze frame | Transform, Titles, Graphics, Annotations |
+| Templates, hook writing, reusable graphics, Motion Kit, offline sounds, Showcase, and Skills | Assets, Asset Workbench |
+| Clip gain, mute, detach audio, fades, SFX, narration import and recording, ducking, voice effects | Sound, Voice, Precision |
+| Caption transcription, manual cues, timing, styles, split and merge, subtitle file export | Captions, Handoff |
+| Timed zoom, pan over stills, keyframes, speed curves, transitions, filters, gradients, chroma key and image cutouts | Zoom, Keyframes, Speed, Transitions, Color, Background |
+| Inspector controls for logo, carousel, visualizer and cursor effects when the opened project contains those layers or cursor data | Imported layers |
+| Script to Video, AI Edit review, per-task provider routing, Token Saver, optional modules and model storage | Assist, Settings, Script |
+| Frame rate, canvas size, vertical version, preview, editable save, export settings and presets, stills and subtitling | Format, Delivery, Handoff |

@@ -1,4 +1,7 @@
-import course from '@shared/learn/course.json'
+import english from '@shared/learn/course.json'
+import bangla from '@shared/learn/course-bn.json'
+
+export type CourseLanguage = 'en' | 'bn'
 
 export interface Lesson {
   id: string
@@ -9,14 +12,33 @@ export interface Lesson {
   steps: { title: string; start: number; end: number; spoken: string; captions: { start: number; end: number; text: string }[] }[]
 }
 
-export const LESSONS: Lesson[] = course
-export const LESSON_STARTS = LESSONS.map((_lesson, index) => LESSONS.slice(0, index).reduce((sum, lesson) => sum + lesson.duration, 0))
-export const COURSE_DURATION = LESSONS.reduce((sum, lesson) => sum + lesson.duration, 0)
+function course(lessons: Lesson[]) {
+  let duration = 0
+  const starts = lessons.map((lesson) => {
+    const start = duration
+    duration += lesson.duration
+    return start
+  })
+  return { lessons, starts, duration }
+}
 
-export function coursePosition(seconds: number) {
-  const time = Math.max(0, Math.min(COURSE_DURATION, seconds))
-  const index = Math.max(0, LESSON_STARTS.findLastIndex((start) => start <= time + 0.001))
-  return { index, seconds: Math.max(0, time - (LESSON_STARTS[index] ?? 0)) }
+export const COURSES = { en: course(english), bn: course(bangla) }
+
+export function coursePosition(seconds: number, language: CourseLanguage = 'en') {
+  const { starts, duration } = COURSES[language]
+  const time = Math.max(0, Math.min(duration, seconds))
+  const index = Math.max(0, starts.findLastIndex((start) => start <= time + 0.001))
+  return { index, seconds: Math.max(0, time - (starts[index] ?? 0)) }
+}
+
+/** Keep the same demonstration and approximate place within it when changing the narrated version. */
+export function lessonPosition(from: Lesson, to: Lesson, seconds: number) {
+  const index = Math.max(0, from.steps.findLastIndex((step) => step.start <= seconds))
+  const previous = from.steps[index]
+  const next = to.steps[index]
+  if (!previous || !next) return 0
+  const progress = Math.min(1, Math.max(0, (seconds - previous.start) / (previous.end - previous.start)))
+  return next.start + progress * (next.end - next.start)
 }
 
 export function courseTime(seconds: number) {

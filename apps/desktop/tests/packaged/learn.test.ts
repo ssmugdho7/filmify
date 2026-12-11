@@ -1,6 +1,7 @@
 import type { ElectronApplication, Page } from 'playwright-core'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import course from '@shared/learn/course.json'
+import bangla from '@shared/learn/course-bn.json'
 import { launch, state } from '../e2e/helpers'
 
 let app: ElectronApplication
@@ -30,7 +31,7 @@ it('plays and seeks through the offline course without changing the editor proje
       if (!(await fetch(`${base}.jpg`)).ok) missing.push(`${id}.jpg`)
     }
     return missing
-  }, course.map((lesson) => lesson.id))
+  }, [...course.map((lesson) => lesson.id), ...bangla.map((lesson) => `bn/${lesson.id}`)])
   expect(failures).toEqual([])
 
   await pick('learn-watch-all').click()
@@ -52,12 +53,24 @@ it('plays and seeks through the offline course without changing the editor proje
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeCloseTo(5, 0)
   expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true)
 
+  await pick('learn-language').selectOption('bn')
+  await expect.poll(() => video.getAttribute('src')).toMatch(/bn\/zoom\.webm$/)
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.textTracks[0]?.language)).toBe('bn')
+  expect(await video.evaluate((v: HTMLVideoElement) => ((v.textTracks[0].cues?.[0]) as VTTCue).text)).toMatch(/[\u0980-\u09ff]/)
+  expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true)
+  expect(await video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(1)
+  await pick('learn-language').selectOption('en')
+  await expect.poll(() => video.getAttribute('src')).toMatch(/learn\/zoom\.webm$/)
+
   await pick('learn-search').fill('green screen')
   expect(await pick('learn-chapter-background').isVisible()).toBe(true)
   expect(await pick('learn-chapter-workspace').isVisible()).toBe(false)
   await pick('learn-chapter-background').click()
   await expect.poll(() => video.getAttribute('src')).toMatch(/background\.webm$/)
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.1)
+  await pick('learn-language').selectOption('bn')
+  await expect.poll(() => video.getAttribute('src')).toMatch(/bn\/background\.webm$/)
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(false)
   await pick('learn-back').click()
   expect(await state(page, '(s) => ({ name: s.project.name, dirty: s.dirty, undo: s.undoStack.length })'))
     .toEqual({ name: 'Work in progress', dirty: true, undo: 1 })

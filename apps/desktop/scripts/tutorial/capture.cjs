@@ -47,6 +47,8 @@ async function main() {
     }
     const clock = (time) => evalState('(s, t) => {s.setPlaying(false); s.seek(t)}', time)
     const pause = (ms = 160) => page.waitForTimeout(ms)
+    const section = (name) => pick('inspector').locator('section').filter({ has: page.getByRole('heading', { name, exact: true }) }).first()
+    const show = async (locator) => { await locator.scrollIntoViewIfNeeded(); return locator }
     let chapter = ''
     const savedShots = join(out, 'shots.json')
     const shots = (from !== 'workspace' || until) && existsSync(savedShots) ? JSON.parse(readFileSync(savedShots, 'utf8')) : {}
@@ -118,7 +120,7 @@ async function main() {
     await pick('editor').waitFor()
     await page.getByRole('textbox', { name: 'Project name' }).fill('Brew better coffee')
     chapter = 'workspace'
-    await capture('empty', 'empty-import')
+    await capture('empty', page.getByRole('textbox', { name: 'Project name' }))
     await dialogs(files)
     await click('empty-import')
     await pick('clip').filter({ hasText: '03 Cup.png' }).waitFor()
@@ -152,9 +154,11 @@ async function main() {
         const v = pick('source-monitor').locator('video')
         await v.evaluate((n) => n.currentTime = 1)
         await click('source-in')
+        await capture('mark', 'source-in')
         await v.evaluate((n) => n.currentTime = 4.5)
         await click('source-out')
-        await capture('mark', 'source-insert')
+        await capture('mark', 'source-out', 160, 1)
+        await capture('mark', 'source-insert', 160, 2)
         await click('source-insert')
         await pick('media-search').fill('')
       },
@@ -185,14 +189,17 @@ async function main() {
         await click('layer-front')
         await capture('order', 'layer-front')
         await pick('clip').filter({ hasText: /arrow/i }).first().click({ modifiers: ['ControlOrMeta'] })
+        await capture('group', 'timeline-multi')
+        await capture('group', 'timeline-group', 160, 1)
         await click('timeline-group')
-        await capture('group', 'timeline-ungroup')
+        await capture('group', 'timeline-ungroup', 160, 2)
       },
       transform: async () => {
         await at(first, 1, true)
-        await capture('handles', 'resize-e')
-        const e = pick('resize-e')
-        if (await e.count()) await move(e, 0.5, 0.5, -4, 0.5)
+        const e = pick('resize-right')
+        await capture('handles', e)
+        await move(e, 0.5, 0.5, -4, 0.5)
+        await capture('handles', 'resize-bottom', 160, 1)
         const widths = inspector.getByRole('spinbutton')
         await widths.first().fill('85')
         await widths.first().press('Enter')
@@ -234,6 +241,28 @@ async function main() {
         await capture('hooks', 'hook-topic')
         await click('media-open-skills')
         await capture('skills', 'skill-library')
+      },
+      'asset-workbench': async () => {
+        await panel('templates')
+        await click('library-graphics')
+        await pick('template-library').locator('button[data-testid^="template-"]').first().click()
+        await capture('graphic', 'template-use')
+        await click('template-use')
+        await panel('templates')
+        await click('library-motion')
+        await pick('template-library').locator('.asset-entry').first().click()
+        await pick('motion-title').fill('Coffee at home')
+        await capture('motion', await show(pick('motion-title')))
+        await capture('motion', await show(pick('motion-insert')), 160, 1)
+        await click('library-audio')
+        await pick('panel-templates').getByRole('checkbox', {name: 'Included with Filmify'}).check()
+        await pick('template-library').locator('.asset-entry').first().click()
+        await click('asset-listen')
+        await pick('asset-audio-preview').waitFor()
+        await capture('audio', await show(pick('asset-listen')))
+        await click('library-showcase')
+        await pick('template-library').locator('.asset-entry').first().click()
+        await capture('showcase', await show(pick('showcase-start-motion')))
       },
       annotations: async () => {
         await at(second, 7)
@@ -287,21 +316,26 @@ async function main() {
         await caption()
         await pick('caption-clip').dblclick()
         await capture('edit', 'caption-input')
+        await capture('edit', pick('caption-properties').getByRole('spinbutton').first(), 160, 1)
+        await capture('edit', pick('caption-properties').locator('.chips'), 160, 2)
         await panel('captions')
         await button('Color Bar').click()
         await capture('style', button('Color Bar'))
       },
       zoom: async () => {
         await at(second, 6.55)
+        await capture('zoom', second)
         await panel('zoom')
+        await capture('zoom', 'tool-zoom', 160, 1)
         await pick('zoom-hold').fill('2')
         await pick('zoom-hold').press('Enter')
-        await capture('zoom', 'zoom-hold')
+        await capture('zoom', 'zoom-hold', 160, 2)
         await click('zoom-here')
+        await capture('target', 'zoom-here')
         const canvas = await pick('preview-canvas').boundingBox()
         await page.mouse.click(canvas.x + canvas.width * 0.63, canvas.y + canvas.height * 0.54)
         await clock(7.5)
-        await capture('target', 'zoom-here')
+        await capture('target', pick('preview-canvas'), 160, 1)
         await playback('return', [6.2, 6.5, 6.7, 6.95, 7.2, 7.6, 8, 8.5, 8.9, 9.15, 9.4, 9.65, 9.95, 10.35, 10.75, 11.5])
       },
       keyframes: async () => {
@@ -315,6 +349,22 @@ async function main() {
         for (let i=0;i<4;i++) await scale.press('PageUp')
         await capture('second', scale)
         await playback('play', [0.5, 0.8, 1.0, 1.3, 1.6, 1.9, 2.3, 2.7, 3, 3.3, 3.55, 4])
+      },
+      precision: async () => {
+        await title()
+        const timing = await show(section('Timing'))
+        const start = timing.getByRole('spinbutton').first()
+        await start.fill('1.25')
+        await start.press('Enter')
+        await capture('timing', timing)
+        const fade = await show(section('Fade in / Fade out'))
+        await fade.getByRole('spinbutton').first().fill('0.4')
+        await fade.getByRole('spinbutton').first().press('Enter')
+        await capture('fades', fade)
+        await click('help-btn')
+        await click('help-shortcuts')
+        await capture('keys', 'shortcuts')
+        await page.keyboard.press('Escape')
       },
       speed: async () => {
         await at(second, 7)
@@ -366,6 +416,23 @@ async function main() {
         await click('chroma-toggle')
         await capture('clean', 'chroma-toggle', 380)
       },
+      'imported-layers': async () => {
+        await addVoice()
+        const items = await evalState('(s) => ({image: s.project.media.find(m => m.kind === "image").id, audio: s.project.media.find(m => m.kind === "audio").id})')
+        await evalState('(s, items) => s.edit(p => {const seed = p.tracks[0].clips[0]; p.tracks.find(t => t.name === "Overlay").clips.push({...seed, id:"learn-logo", start:0, duration:4, content:{logo:{_0:{mediaID:items.image, corner:"topRight", size:0.2, margin:0.04, opacity:1, intro:"pop",outro:"fade"}}}}, {...seed, id:"learn-carousel", start:4,duration:4,content:{carousel:{_0:{imageIDs:[items.image,items.image,items.image],layout:"ring",secondsPerTurn:6}}}}, {...seed, id:"learn-viz",start:8,duration:4,content:{visualizer:{_0:{audioID:items.audio,style:"bars",color:{r:0.5,g:0.9,b:0.65,a:1}}}}}); const media=p.media.find(m => m.id === seed.content.media._0); media.cursor={samples:[{t:0,x:0.63,y:0.42},{t:3,x:0.66,y:0.5}],clicks:[{id:"learn-click",t:1.2,x:0.65,y:0.45,zoomEnabled:true}]}})', items)
+        await click('timeline-fit')
+        const overlay = page.locator('.track.visual:not(.main)').first().getByTestId('clip')
+        await at(overlay.nth(0),1,true)
+        await capture('logo', await show(pick('logo-corner')))
+        await at(overlay.nth(1),5,true)
+        await capture('carousel', await show(inspector.locator('section').filter({hasText:/cover flow/i}).first()))
+        await at(overlay.nth(2),9,true)
+        await capture('visualizer', await show(inspector.locator('section').filter({hasText:/wave/i}).first()))
+        await at(first,1.3,true)
+        const cursor = inspector.getByRole('checkbox',{name:/cursor/i})
+        await cursor.check()
+        await capture('cursor', await show(cursor))
+      },
       assist: async () => {
         await panel('aiEdit')
         await pick('ai-edit-prompt').fill('Add an opening title that says Brew better coffee.')
@@ -383,6 +450,15 @@ async function main() {
         await pick('ai-edit-review').waitFor()
         await capture('review', 'ai-edit-review')
         await click('ai-edit-apply')
+      },
+      settings: async () => {
+        await click('help-btn')
+        await click('help-ai-settings')
+        await capture('route', 'route-text')
+        await capture('token', 'settings-token-saver')
+        await click('settings-modules')
+        await capture('storage', await show(pick('modules-panel')))
+        await page.keyboard.press('Escape')
       },
       script: async () => {
         await evalState('(s) => s.newProject()')
@@ -432,6 +508,21 @@ async function main() {
         await click('export-go')
         await pick('export-close').waitFor({ timeout: 100_000 })
         await capture('check', page.getByRole('dialog'))
+        await click('export-close')
+      },
+      handoff: async () => {
+        await clock(2)
+        await dialogs([], join(media,'Coffee still.png'))
+        await capture('frame', button('Export Frame'))
+        await button('Export Frame').click()
+        await caption()
+        await panel('captions')
+        const subtitles = pick('panel-captions').getByRole('button', {name:'Export SRT', exact:true})
+        await capture('srt', await show(subtitles))
+        await click('export')
+        await page.getByRole('checkbox', {name: /youtube.*short/i}).first().check()
+        await capture('reframe', await show(page.getByRole('dialog').locator('select').first()))
+        await page.getByRole('dialog').getByRole('button',{name:'Cancel',exact:true}).click()
       }
     }
     const start = Object.keys(jobs).indexOf(from)

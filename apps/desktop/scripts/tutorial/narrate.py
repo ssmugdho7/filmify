@@ -5,6 +5,7 @@
 """Create narration and record phrase timings for each lesson."""
 import json
 from pathlib import Path
+import re
 import sys
 import numpy as np
 import soundfile as sf
@@ -24,21 +25,28 @@ def download(name):
 model = KModel(repo_id=repo, config=download("config.json"), model=download("kokoro-v1_0.pth")).eval()
 voice = torch.load(download("voices/af_heart.pt"), weights_only=True)
 pipeline = KPipeline(lang_code="a", repo_id=repo, model=model, device="cpu")
+only = set(sys.argv[2:])
 for lesson in lessons:
     lesson_id, _, _, _, steps = lesson
+    if only and lesson_id not in only:
+        continue
     for key, _, text in steps:
         path = output / f"{lesson_id}-{key}.wav"
-        if path.exists():
-            continue
+        timing = path.with_suffix(".json")
+        if path.exists() and timing.exists():
+            previous = json.loads(timing.read_text())
+            if isinstance(previous, dict) and previous.get("source") == text:
+                continue
         audio = []
         captions = []
         cursor = 0.0
-        for read in pipeline(text, voice=voice, speed=1.02):
-            samples = read.audio.numpy()
-            end = cursor + len(samples) / 24000
-            captions.append({"start": round(cursor, 3), "end": round(end, 3), "text": read.graphemes})
-            audio.append(samples)
-            cursor = end
+        for sentence in re.split(r"(?<=[.!?])\s+", text):
+            for read in pipeline(sentence, voice=voice, speed=1.02):
+                samples = read.audio.numpy()
+                end = cursor + len(samples) / 24000
+                captions.append({"start": round(cursor, 3), "end": round(end, 3), "text": read.graphemes})
+                audio.extend((samples, np.zeros(1920, dtype=np.float32)))
+                cursor = end + .08
         sf.write(path, np.concatenate(audio), 24000)
-        path.with_suffix(".json").write_text(json.dumps(captions), encoding="utf8")
+        timing.write_text(json.dumps({"source": text, "phrases": captions}), encoding="utf8")
     print(lesson_id, flush=True)

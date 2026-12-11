@@ -1,0 +1,276 @@
+{
+  "workspace-empty": [
+    "Project name"
+  ],
+  "workspace-import": [
+    "Import media"
+  ],
+  "workspace-view": [
+    "View"
+  ],
+  "workspace-help": [
+    "Editing help"
+  ],
+  "source-library": [
+    "Add to timeline"
+  ],
+  "source-source": [
+    "Source monitor"
+  ],
+  "source-mark": [
+    "Mark In",
+    "Mark Out",
+    "Insert range"
+  ],
+  "rough-cut-rough": [
+    "Time ruler"
+  ],
+  "rough-cut-split": [
+    "Split"
+  ],
+  "rough-cut-trim": [
+    "Trim handle"
+  ],
+  "rough-cut-undo": [
+    "Undo / Redo"
+  ],
+  "tracks-linked": [
+    "Timeline tracks"
+  ],
+  "tracks-lock": [
+    "Lock track"
+  ],
+  "tracks-order": [
+    "Bring to front"
+  ],
+  "tracks-group": [
+    "Multi-select",
+    "Group",
+    "Ungroup"
+  ],
+  "transform-handles": [
+    "Resize handle"
+  ],
+  "transform-inspector": [
+    "Width / Height"
+  ],
+  "transform-replace": [
+    "Replace"
+  ],
+  "titles-add": [
+    "Text field"
+  ],
+  "titles-style": [
+    "Font / Size / Outline"
+  ],
+  "titles-animate": [
+    "Typewriter"
+  ],
+  "graphics-motion": [
+    "Motion › Arrow"
+  ],
+  "graphics-shape": [
+    "Shape controls"
+  ],
+  "graphics-sticker": [
+    "Stickers / Import GIF"
+  ],
+  "assets-templates": [
+    "Project templates"
+  ],
+  "assets-motion": [
+    "Motion tab"
+  ],
+  "assets-hooks": [
+    "Hooks"
+  ],
+  "assets-skills": [
+    "Skills"
+  ],
+  "annotations-tools": [
+    "Annotate controls"
+  ],
+  "annotations-draw": [
+    "Annotation on preview"
+  ],
+  "annotations-freeze": [
+    "Freeze Frame"
+  ],
+  "sound-volume": [
+    "Mute clip"
+  ],
+  "sound-detach": [
+    "Detach audio / Fade"
+  ],
+  "sound-library": [
+    "Sound effects and music"
+  ],
+  "sound-duck": [
+    "Turn music down under voice"
+  ],
+  "voice-voice": [
+    "Import narration"
+  ],
+  "voice-record": [
+    "Stop recording"
+  ],
+  "voice-clean": [
+    "Reduce noise / Apply"
+  ],
+  "captions-auto": [
+    "Auto Caption"
+  ],
+  "captions-edit": [
+    "Caption text",
+    "Caption timing",
+    "Split / Merge"
+  ],
+  "captions-style": [
+    "Caption styles"
+  ],
+  "zoom-zoom": [
+    "Choose the clip",
+    "Open Zoom",
+    "Hold (s)"
+  ],
+  "zoom-target": [
+    "Zoom to a spot",
+    "Choose point in preview"
+  ],
+  "zoom-return": [
+    "Zoom in · Hold · Return"
+  ],
+  "keyframes-first": [
+    "Add keyframe"
+  ],
+  "keyframes-second": [
+    "Scale"
+  ],
+  "keyframes-play": [
+    "Keyframed motion"
+  ],
+  "speed-speed": [
+    "Speed 2×"
+  ],
+  "speed-ramp": [
+    "Speed curves"
+  ],
+  "speed-audio": [
+    "Speed 0.5×"
+  ],
+  "transitions-cut": [
+    "Crossfade"
+  ],
+  "transitions-duration": [
+    "Duration"
+  ],
+  "transitions-preview": [
+    "Preview the cut"
+  ],
+  "color-filter": [
+    "Filters"
+  ],
+  "color-correct": [
+    "Brightness"
+  ],
+  "color-reset": [
+    "Reset"
+  ],
+  "background-canvas": [
+    "Gradient"
+  ],
+  "background-key": [
+    "Chroma key"
+  ],
+  "background-clean": [
+    "Edge controls"
+  ],
+  "assist-ai": [
+    "AI Edit prompt"
+  ],
+  "assist-settings": [
+    "AI Providers"
+  ],
+  "assist-review": [
+    "Review proposed edits"
+  ],
+  "script-new": [
+    "Script to Video"
+  ],
+  "script-script": [
+    "Voice"
+  ],
+  "script-timeline": [
+    "Generated timeline"
+  ],
+  "format-project": [
+    "Project frame rate"
+  ],
+  "format-vertical": [
+    "9:16"
+  ],
+  "format-safe": [
+    "Preview mode"
+  ],
+  "delivery-save": [
+    "Save project"
+  ],
+  "delivery-export": [
+    "Platform presets"
+  ],
+  "delivery-check": [
+    "Open exported file"
+  ],
+  "asset-workbench-graphic": [
+    "Add graphic"
+  ],
+  "asset-workbench-motion": [
+    "Headline, accent and duration",
+    "Add to timeline"
+  ],
+  "asset-workbench-audio": [
+    "Listen"
+  ],
+  "asset-workbench-showcase": [
+    "Start from suggested motion"
+  ],
+  "precision-timing": [
+    "Start / Duration"
+  ],
+  "precision-fades": [
+    "Fade in / Fade out"
+  ],
+  "precision-keys": [
+    "Keyboard shortcuts"
+  ],
+  "imported-layers-logo": [
+    "Corner"
+  ],
+  "imported-layers-carousel": [
+    "Ring / Cover flow"
+  ],
+  "imported-layers-visualizer": [
+    "Bars / Wave / Circle"
+  ],
+  "imported-layers-cursor": [
+    "Cursor Effects"
+  ],
+  "settings-route": [
+    "Provider routing"
+  ],
+  "settings-token": [
+    "Token Saver"
+  ],
+  "settings-storage": [
+    "Modules and storage"
+  ],
+  "handoff-frame": [
+    "Export Frame"
+  ],
+  "handoff-srt": [
+    "Export subtitles"
+  ],
+  "handoff-reframe": [
+    "Reframe to fit"
+  ]
+}

@@ -6,7 +6,11 @@ import sys
 import tempfile
 
 course = Path(__file__).resolve().parents[4] / "shared/learn"
-lessons = json.loads((course / "course.json").read_text(encoding="utf8"))
+bengali = len(sys.argv) > 2 and sys.argv[2] == "bn"
+lessons = json.loads((course / ("course-bn.json" if bengali else "course.json")).read_text(encoding="utf8"))
+clips = course / "bn" if bengali else course
+assert lessons, "No tutorial chapters"
+lang = "ben" if bengali else "eng"
 target = Path(sys.argv[1]).resolve()
 target.parent.mkdir(parents=True, exist_ok=True)
 
@@ -25,9 +29,9 @@ with tempfile.TemporaryDirectory(prefix="filmify-course-") as work:
     start = 0
     index = 1
     for lesson in lessons:
-        clip_list.append(f"file {quoted(course / (lesson['id'] + '.webm'))}")
+        clip_list.append(f"file {quoted(clips / (lesson['id'] + '.webm'))}")
         end = start + round(lesson["duration"] * 1000)
-        metadata.extend(["[CHAPTER]", "TIMEBASE=1/1000", f"START={start}", f"END={end}", f"title={lesson['title']}"])
+        metadata.extend(["[CHAPTER]", "TIMEBASE=1/1000", f"START={start}", f"END={end}", f"title={lesson['bn' if bengali else 'title']}"])
         for step in lesson["steps"]:
             for caption in step["captions"]:
                 a, b = (timestamp(start + round(caption[k] * 1000)) for k in ("start", "end"))
@@ -41,6 +45,7 @@ with tempfile.TemporaryDirectory(prefix="filmify-course-") as work:
         "ffmpeg", "-y", "-hide_banner", "-loglevel", "warning", "-f", "concat", "-safe", "0", "-i", str(tmp / "clips.txt"),
         "-f", "ffmetadata", "-i", str(tmp / "chapters.txt"), "-i", str(tmp / "captions.srt"),
         "-map", "0:v", "-map", "0:a", "-map", "2:s", "-map_metadata", "1", "-map_chapters", "1",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "80k",
-        "-c:s", "mov_text", "-metadata:s:s:0", "language=eng", "-disposition:s:0", "0", "-movflags", "+faststart", str(target)
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k",
+        "-af", "aresample=async=1000:first_pts=0,asetpts=N/SR/TB",
+        "-c:s", "mov_text", "-metadata:s:s:0", f"language={lang}", "-metadata:s:a:0", f"language={lang}", "-disposition:s:0", "0", "-movflags", "+faststart", str(target)
     ], check=True)

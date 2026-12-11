@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { COURSE_DURATION, LESSONS, LESSON_STARTS, coursePosition, courseTime } from '@engine/learn'
+import { COURSES, coursePosition, courseTime, lessonPosition, type CourseLanguage } from '@engine/learn'
 import { useEditor } from '../store'
 import { Icon } from './Icons'
 import './learn.css'
@@ -12,13 +12,21 @@ const GROUPS = {
 }
 
 const CONTENT = 'media://shared/learn/'
+const LANGUAGE_KEY = 'filmify.learn.language'
 type PlaybackRequest = { index: number; seconds: number; play: boolean }
 const BEGIN: PlaybackRequest = { index: 0, seconds: 0, play: false }
 
 export function LearnPage() {
   const bn = useEditor((s) => s.lang === 'bn')
   const l = (en: string, bangla: string) => bn ? bangla : en
-  const title = (lesson: { title: string; bn: string }) => bn ? lesson.bn : lesson.title
+  const [language, setLanguage] = useState<CourseLanguage>(() => {
+    const saved = localStorage.getItem(LANGUAGE_KEY)
+    return saved === 'en' || saved === 'bn' ? saved : bn ? 'bn' : 'en'
+  })
+  const { lessons, starts, duration } = COURSES[language]
+  const title = (lesson: { title: string; bn: string }) => language === 'bn' ? lesson.bn : lesson.title
+  const captionName = language === 'bn' ? 'বাংলা' : 'English'
+  const lessonURL = language === 'bn' ? `${CONTENT}bn/` : CONTENT
   const player = useRef<HTMLVideoElement>(null)
   const track = useRef<TextTrack | null>(null)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -29,11 +37,14 @@ export function LearnPage() {
   const [search, setSearch] = useState('')
   const [captions, setCaptions] = useState(false)
   const [error, setError] = useState(false)
-  const lesson = LESSONS[index]
+  const lesson = lessons[index]
   const term = search.trim().toLowerCase()
-  const results = LESSONS.filter((item) => !term ||
-    [item.title, item.bn, ...item.steps.flatMap((step) => [step.title, step.spoken])].join(' ').toLowerCase().includes(term))
-  const timelineTime = (LESSON_STARTS[index] ?? 0) + seconds
+  const results = lessons.filter((item, i) => {
+    const variants = [COURSES.en.lessons[i], COURSES.bn.lessons[i]]
+    return !term || [item.title, item.bn, ...variants.flatMap((variant) =>
+      variant?.steps.flatMap((step) => [step.title, step.spoken]) ?? [])].join(' ').toLowerCase().includes(term)
+  })
+  const timelineTime = (starts[index] ?? 0) + seconds
 
   useEffect(() => heading.current?.focus({ preventScroll: true }), [])
   useEffect(() => {
@@ -57,6 +68,18 @@ export function LearnPage() {
   }
   const choose = (next: number) => { setAll(false); seek(next, 0, true) }
   const watchAll = () => { setAll(true); seek(0, 0, true) }
+  const changeLanguage = (next: CourseLanguage) => {
+    if (next === language) return
+    const target = COURSES[next].lessons[index]
+    if (!lesson || !target) return
+    const time = lessonPosition(lesson, target, player.current?.currentTime ?? seconds)
+    request.current = { index, seconds: time, play: player.current?.paused === false }
+    player.current?.pause()
+    localStorage.setItem(LANGUAGE_KEY, next)
+    setSeconds(time)
+    setError(false)
+    setLanguage(next)
+  }
 
   return <section className="learn" data-testid="learn-page">
     <header className="learn-bar">
@@ -72,18 +95,28 @@ export function LearnPage() {
             <h1 id="learn-title" tabIndex={-1} ref={heading}>{l('Edit a YouTube video', 'একটি ইউটিউব ভিডিও সম্পাদনা করুন')}</h1>
             <p>{l('Take a coffee tutorial from raw footage to a finished video and a Short.', 'কাঁচা ফুটেজ থেকে একটি কফি টিউটোরিয়াল ও একটি শর্ট তৈরি করুন।')}</p>
           </div>
-          <button className="primary" onClick={watchAll} aria-pressed={all} data-testid="learn-watch-all">
-            <Icon name="play" size={16} /> {l('Watch all', 'সবগুলো দেখুন')}
-          </button>
+          <div className="learn-intro-actions">
+            <label>
+              <span>{l('Narration', 'ন্যারেশন')}</span>
+              <select value={language} aria-label={l('Tutorial language', 'টিউটোরিয়ালের ভাষা')} data-testid="learn-language"
+                onChange={(event) => changeLanguage(event.target.value === 'bn' ? 'bn' : 'en')}>
+                <option value="en" lang="en">English</option><option value="bn" lang="bn">বাংলা</option>
+              </select>
+            </label>
+            <button className="primary" onClick={watchAll} aria-pressed={all} data-testid="learn-watch-all">
+              <Icon name="play" size={16} /> {l('Watch all', 'সবগুলো দেখুন')}
+            </button>
+          </div>
         </div>
         {!lesson ? <p role="alert">{l('The tutorial is unavailable.', 'টিউটোরিয়ালটি এখন পাওয়া যাচ্ছে না।')}</p> : <>
           <div className="learn-player">
-            <video key={lesson.id} ref={player} controls playsInline preload="metadata" aria-label={title(lesson)}
-              data-testid="learn-video" src={`${CONTENT}${lesson.id}.webm`} poster={`${CONTENT}${lesson.id}.jpg`}
+            <video key={`${language}-${lesson.id}`} ref={player} controls playsInline preload="metadata" aria-label={title(lesson)}
+              data-testid="learn-video" src={`${lessonURL}${lesson.id}.webm`} poster={`${lessonURL}${lesson.id}.jpg`}
               onLoadedMetadata={(event) => {
                 const v = event.currentTarget
+                if (player.current !== v) return
                 if (track.current !== v.textTracks[0] || !track.current) {
-                  track.current = v.addTextTrack('captions', 'English', 'en')
+                  track.current = v.addTextTrack('captions', captionName, language)
                   track.current.mode = captions ? 'showing' : 'hidden'
                   for (const step of lesson.steps) for (const c of step.captions) track.current.addCue(new VTTCue(c.start, c.end, c.text))
                 }
@@ -92,7 +125,7 @@ export function LearnPage() {
                 if (request.current.play) void v.play().catch(() => undefined)
               }}
               onTimeUpdate={(event) => { if (request.current.index === index) setSeconds(event.currentTarget.currentTime) }}
-              onEnded={() => { if (all && index + 1 < LESSONS.length) seek(index + 1, 0, true); else setAll(false) }}
+              onEnded={() => { if (all && index + 1 < lessons.length) seek(index + 1, 0, true); else setAll(false) }}
               onError={() => setError(true)} />
             {error && <div className="learn-error" role="alert">
               <p>{l('This lesson could not play.', 'এই পাঠটি চালানো যায়নি।')}</p>
@@ -100,35 +133,35 @@ export function LearnPage() {
             </div>}
           </div>
           <div className="learn-timeline">
-            <div className="learn-track" style={{ gridTemplateColumns: LESSONS.map((item) => `${item.duration}fr`).join(' ') }}
+            <div className="learn-track" style={{ gridTemplateColumns: lessons.map((item) => `${item.duration}fr`).join(' ') }}
               role="group" aria-label={l('Course chapter timeline', 'পাঠের টাইমলাইন')}>
-              {LESSONS.map((item, i) => <button key={item.id} type="button" data-testid={`learn-marker-${item.id}`}
+              {lessons.map((item, i) => <button key={item.id} type="button" data-testid={`learn-marker-${item.id}`}
                 aria-current={i === index ? 'true' : undefined} className={i < index ? 'seen' : undefined}
-                title={`${courseTime(LESSON_STARTS[i])} · ${title(item)}`} aria-label={`${courseTime(LESSON_STARTS[i])} ${title(item)}`}
+                title={`${courseTime(starts[i])} · ${title(item)}`} aria-label={`${courseTime(starts[i])} ${title(item)}`}
                 style={i === index ? { backgroundImage: `linear-gradient(90deg, var(--accent) ${Math.min(100, seconds / item.duration * 100)}%, #496360 0)` } : undefined}
                 onClick={() => seek(i, 0, true)} />)}
             </div>
             <label className="learn-scrubber">
-              <span>{courseTime(timelineTime)} / {courseTime(COURSE_DURATION)}</span>
+              <span>{courseTime(timelineTime)} / {courseTime(duration)}</span>
               <input type="range" aria-label={l('Seek through the full course', 'পুরো কোর্সে সময় বেছে নিন')}
-                data-testid="learn-seek" min={0} max={COURSE_DURATION} step={0.1} value={Math.min(timelineTime, COURSE_DURATION)}
+                data-testid="learn-seek" min={0} max={duration} step={0.1} value={Math.min(timelineTime, duration)}
                 onChange={(event) => {
-                  const next = coursePosition(event.currentTarget.valueAsNumber)
+                  const next = coursePosition(event.currentTarget.valueAsNumber, language)
                   seek(next.index, next.seconds, player.current?.paused === false)
                 }} />
             </label>
           </div>
           <div className="learn-lesson-head">
-            <div><p className="learn-meta">{index + 1} / {LESSONS.length} · {courseTime(lesson.duration)}</p><h2 aria-live="polite">{title(lesson)}</h2></div>
+            <div><p className="learn-meta">{index + 1} / {lessons.length} · {courseTime(lesson.duration)}</p><h2 aria-live="polite" lang={language}>{title(lesson)}</h2></div>
             <div className="learn-actions">
-              <button onClick={() => setCaptions(!captions)} aria-pressed={captions} title={l('English captions', 'ইংরেজি ক্যাপশন')}
-                data-testid="learn-captions"><Icon name="cc" size={17} /> {l('English CC', 'ইংরেজি CC')}</button>
+              <button onClick={() => setCaptions(!captions)} aria-pressed={captions} title={`${captionName} · ${l('Captions', 'ক্যাপশন')}`}
+                data-testid="learn-captions"><Icon name="cc" size={17} /> {captionName} CC</button>
               <button onClick={() => seek(index - 1, 0, true)} disabled={!index} aria-label={l('Previous lesson', 'আগের পাঠ')}><Icon name="back" size={17} /></button>
-              <button onClick={() => seek(index + 1, 0, true)} disabled={index + 1 >= LESSONS.length} aria-label={l('Next lesson', 'পরের পাঠ')}><Icon name="next" size={17} /></button>
+              <button onClick={() => seek(index + 1, 0, true)} disabled={index + 1 >= lessons.length} aria-label={l('Next lesson', 'পরের পাঠ')}><Icon name="next" size={17} /></button>
             </div>
           </div>
-          <details className="learn-transcript">
-            <summary>{l('English transcript and lesson steps', 'ইংরেজি ট্রান্সক্রিপ্ট ও পাঠের ধাপ')}</summary>
+          <details className="learn-transcript" lang={language}>
+            <summary>{l('Transcript and lesson steps', 'ট্রান্সক্রিপ্ট ও পাঠের ধাপ')}</summary>
             <ol>
               {lesson.steps.map((step) => <li key={step.title}>
                 <button onClick={() => seek(index, step.start, true)}>{courseTime(step.start)} · {step.title}</button>
@@ -144,13 +177,13 @@ export function LearnPage() {
           <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} aria-label={l('Search lessons', 'পাঠ খুঁজুন')}
             placeholder={l('Find a topic…', 'বিষয় খুঁজুন…')} data-testid="learn-search" />
         </div>
-        <div className="learn-list">
+        <div className="learn-list" lang={language}>
           {Object.entries(GROUPS).map(([group, [en, bangla]]) => {
             const matches = results.filter((item) => item.group === group)
             return matches.length ? <section key={group}>
               <h3>{l(en, bangla)}</h3>
               {matches.map((item) => {
-                const i = LESSONS.indexOf(item)
+                const i = lessons.indexOf(item)
                 return <button key={item.id} className="learn-chapter" aria-current={i === index ? 'true' : undefined}
                   onClick={() => choose(i)} data-testid={`learn-chapter-${item.id}`}>
                   <span className="learn-index">{i === index ? <Icon name="play" size={15} /> : String(i + 1).padStart(2, '0')}</span>

@@ -92,3 +92,5 @@ and adds its own phrase timing and delivery controls. The packaged app includes 
 ## Filmify Learn
 
 The tutorial scripts, coffee illustrations, and screenshots are original to Filmify. The English narration was produced with [Kokoro-82M v1.0](https://huggingface.co/hexgrad/Kokoro-82M) by Hexgrad, whose model and voice packs are available under Apache 2.0. The course ships rendered audio and video. The model and voice pack are used only in the optional production script.
+
+The Bengali Learn narration was produced with the Indic Tiny TTS Bengali and Vocos models credited in the Filmify narration models section.

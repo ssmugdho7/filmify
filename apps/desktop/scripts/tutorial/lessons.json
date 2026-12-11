@@ -8,7 +8,7 @@
   ["source", "Start", "Import and pre-trim footage", "মিডিয়া ইমপোর্ট ও প্রি-ট্রিম", [
     ["library", "Find a shot", "Search the media library by name or filter by media type. Select a card to see actions. Use Add to Timeline to insert it, or drag the card onto the timeline. Remove from Media keeps clips that already use the file."],
     ["source", "Open the source monitor", "For a longer recording, use the small scissors on the media card. The source monitor lets you choose just the section you need."],
-    ["mark", "Mark in and out", "Scrub to the beginning and click Mark In. Scrub forward to the end, click Mark Out, then insert the marked range. The original media stays intact."]
+    ["mark", "Mark in and out", "Scrub to the beginning and click Mark In. Scrub to the end and click Mark Out. Click Insert Range when the timing looks right. The original media stays intact."]
   ]],
   ["rough-cut", "Start", "Assemble and trim the rough cut", "রাফ কাট সাজানো ও ট্রিম", [
     ["rough", "Place the playhead", "Build the coffee sequence with a wide shot, a close-up, then the final cup. Click in the timeline ruler to move the playhead. Space plays or pauses the preview."],
@@ -20,10 +20,10 @@
     ["linked", "Keep layers separate", "Keep your main shots on Video One and place titles, overlays, and graphics above the picture. Music and captions have their own tracks. The timeline can scroll as more tracks are added."],
     ["lock", "Lock, hide, or mute a track", "The lock prevents accidental changes. The visibility control hides a visual track or mutes an audio track. This is useful when you need to isolate a layer to see or hear it."],
     ["order", "Change what sits on top", "Double-click a visual clip to open its inspector. Use the layer order controls to move it in front of or behind overlapping items. Disable a single clip in the clip tools to compare the result."],
-    ["group", "Move clips as a group", "Hold Shift to select a range, or use Control or Command to choose individual clips. You can also turn on Multi-select. Choose Group, then drag any member to move them together. Ungroup restores individual selection."]
+    ["group", "Move clips as a group", "Use Multi-select, Shift-click for a range, or Control or Command to choose individual clips. Choose Group and drag any member to move them together. When you need to edit a clip separately, choose Ungroup."]
   ]],
   ["transform", "Build", "Resize, place, and replace media", "মিডিয়ার আকার, অবস্থান ও প্রতিস্থাপন", [
-    ["handles", "Edit on the canvas", "Double-click the video or its timeline clip. Drag it to place it. Pull a corner to scale the whole layer, or use the side or top handle to resize one axis."],
+    ["handles", "Edit on the canvas", "Double-click the video or its timeline clip. Drag the layer itself to position it. Use a side handle to change width, or a top or bottom handle to change height. Use Scale in the inspector to resize both together."],
     ["inspector", "Enter exact values", "In the inspector, set position, scale, stretch, rotation, and opacity. Width and height can be adjusted separately when an image or graphic needs to occupy a specific space."],
     ["replace", "Swap a shot", "Select a media clip and use Replace to choose another source. For a template placeholder, use Replace Shot. A replacement video for a placeholder needs to be long enough for the slot."]
   ]],
@@ -43,6 +43,12 @@
     ["hooks", "Give the opening a job", "Open Hooks to browse opening lines and visuals. Choose an opener that promises the result clearly, then edit its copy for your own footage."],
     ["skills", "Find additional material", "Open Skills from the media area. Search the available examples or install a skill from a trusted folder or repository. Preview the result and check its license before publishing."]
   ]],
+  ["asset-workbench", "Build", "Customize assets from the library", "অ্যাসেট লাইব্রেরির উপকরণ সাজান", [
+    ["graphic", "Insert an editable lower third", "Open Graphics, choose a lower third or callout, then add it. On the timeline, its editable text and graphic layers let you replace the name and style."],
+    ["motion", "Customize a Motion Kit preset", "Open Motion and select a preset. Enter a headline or data, choose an accent, format, and duration, then preview it. Add it at the playhead as an animated clip."],
+    ["audio", "Audition an offline sound", "Go to Sounds and music. Filter to Included with Filmify to show sounds ready to use offline. Select a sound, press Listen, then add it to the project."],
+    ["showcase", "Use a reference as a starting point", "On Opus Showcase, browse examples and open the credited source or prompt. Start from the suggested motion preset or import a render you have permission to use."]
+  ]],
   ["annotations", "Build", "Draw callouts and freeze a frame", "অ্যানোটেশন ও ফ্রিজ ফ্রেম", [
     ["tools", "Turn on annotation", "Pause where you want the viewer to look, then choose Annotate. Pick a pen, highlighter, or arrow and set the color, thickness, and on-screen hold."],
     ["draw", "Mark the image", "Draw on the preview. The annotation appears on its own layer and plays for the selected duration. Select or trim it on the timeline like other overlays."],
@@ -61,18 +67,23 @@
   ]],
   ["captions", "Build", "Generate, style, and correct captions", "ক্যাপশন তৈরি, স্টাইল ও সংশোধন", [
     ["auto", "Choose a transcription source", "Open Captions, then Auto Caption. Select the audio source and language. The on-device model may need a download on first use. You can also add a caption by hand."],
-    ["edit", "Correct the yellow caption cue", "Double-click a yellow cue on the timeline, or its caption in the preview. Edit the text on the right, and correct start and end times. Split or merge cues when a line is too long."],
+    ["edit", "Correct the yellow caption cue", "Double-click the yellow cue and correct the caption text. Edit the start and end times on the right. Split or merge cues when a line is too long, or two lines belong together."],
     ["style", "Choose a style and check the timing", "Preview a caption style from the Captions panel. Play the segment to catch late words or awkward breaks. Use Export Subtitles to make an S R T file for platforms that support separate captions."]
   ]],
   ["zoom", "Advanced", "Zoom in, hold, and return", "জুম ইন, হোল্ড ও আগের ফ্রেমে ফেরা", [
-    ["zoom", "Choose the exact moment", "Select the close-up shot and set the playhead a little before the detail. Open Zoom with Z or More Tools. Set a hold of two seconds for the demonstration."],
-    ["target", "Pick the spot to emphasize", "Choose Zoom Here and click the detail in the preview. The camera moves toward the point and holds. Use a quick punch for emphasis, or a slower push for a more deliberate reveal."],
+    ["zoom", "Choose the exact moment", "Select the close-up shot and put the playhead just before the detail. Open Zoom with Z or More Tools. Set Hold to two seconds so viewers can see the pour."],
+    ["target", "Pick the spot to emphasize", "Choose Zoom to a spot. Click the detail in the preview to move toward it, hold, and return. Zoom In and Zoom Out change the framing over the clip. Try Punch In for a quick emphasis, or Ken Burns for a slow move across a still image."],
     ["return", "Watch the framing return", "Play past the hold to see the layer return to its prior framing. Leave enough time on both sides of the detail. Open the inspector if you want to refine the keyframes manually."]
   ]],
   ["keyframes", "Advanced", "Animate layers with keyframes", "কিফ্রেম দিয়ে লেয়ার অ্যানিমেট", [
     ["first", "Set the starting state", "Select an overlay or video clip and open the inspector. At the first point in time, set its placement and scale, then add a keyframe in the Keyframes section."],
     ["second", "Set an ending state", "Move the playhead forward, change the transform, and add another keyframe. You can animate position, scale, rotation, or opacity. The editor interpolates between the saved states."],
     ["play", "Check the motion in context", "Play from before the first keyframe. Leave time for the viewer to recognize the movement. Jump to or remove keyframes using the inspector if the motion is too early or abrupt."]
+  ]],
+  ["precision", "Advanced", "Fine-tune clip timing and fades", "ক্লিপের সময় ও ফেড নিখুঁত করুন", [
+    ["timing", "Type an exact start and length", "Double-click an overlay and find Clip timing. Enter the start and duration in seconds. The controls are useful when a graphic needs to land exactly on a word or a cut."],
+    ["fades", "Set a deliberate entrance and exit", "Set Fade In and Fade Out in the inspector. On a visual layer these control its transparency at the ends. On audio clips they soften the sound."],
+    ["keys", "Navigate by frame", "Use the left and right arrows to step one frame at a time. Hold Shift to move a second. Home returns to the start. Open Keyboard shortcuts from Editing Help to see the rest."]
   ]],
   ["speed", "Advanced", "Retime video and audio", "ভিডিও ও অডিওর গতি বদলানো", [
     ["speed", "Change constant speed", "Select a video or audio clip and open Speed. Half speed slows the moment. Two times speed shortens it. Watch the timeline after each change because the clip duration changes."],
@@ -94,10 +105,21 @@
     ["key", "Remove a green background", "Select the green screen layer and double-click to open its inspector. Enable chroma key, then choose the color to remove."],
     ["clean", "Clean the edges", "Adjust tolerance until the green disappears. Use softness for cleaner edges. For an image, the Background panel also offers subject cutout when you need a separate foreground."]
   ]],
+  ["imported-layers", "Advanced", "Edit logo, carousel, visualizer, and cursor layers", "লোগো, ক্যারোসেল, ভিজুয়ালাইজার ও কার্সর", [
+    ["logo", "Place a logo that is already in the project", "When an opened project contains a logo layer, double-click it. The inspector can change the corner, scale, margin, opacity, and how it enters or leaves."],
+    ["carousel", "Adjust an existing carousel", "Select a carousel layer to switch between a ring and cover flow. Change the time per turn and scrub the preview to check which image is centered."],
+    ["visualizer", "Choose the audio driving a visualizer", "Select an existing visualizer. Choose bars, a wave, or a circle, then select the audio source and color. Play the video to see the changes."],
+    ["cursor", "Show clicks on a screen recording", "If the recording has cursor data, select it and turn on Cursor Effects. Choose a highlight and click effect such as ripple or spotlight. Auto zoom follows recorded click points."]
+  ]],
   ["assist", "Advanced", "Plan edits with AI assistance", "এআই দিয়ে সম্পাদনার পরিকল্পনা", [
     ["ai", "Give the editor a specific task", "Open AI Edit and describe one concrete change, such as adding a title or shortening the introduction. You can attach reference media or dictate the request using the microphone."],
     ["settings", "Choose the provider", "If no text model is available, open AI Settings from the panel. Set up and route a compatible provider using your own credentials. Paid operations depend on the provider and your plan."],
     ["review", "Review before applying", "Ask for a plan, inspect the proposed edits and preview when offered. Apply only if the changes fit. Use Undo if the result is not what you intended."]
+  ]],
+  ["settings", "Advanced", "Manage providers, modules, and local models", "প্রোভাইডার, মডিউল ও লোকাল মডেল", [
+    ["route", "Route writing, captions, and voices", "Open Editing Help, then AI Providers. Select the service to use per job. Free local speech is available where the tool offers it. Enter credentials only in the provider settings."],
+    ["token", "Use a smaller model request", "Turn on Token Saver for smaller requests. In AI Edit, review which brief, reference, or clip details are included before proposing changes."],
+    ["storage", "Manage optional tools and model storage", "Open Modules and storage to show or hide optional tools. Release idle models from memory or clear their downloaded files. Filmify downloads those files again when needed."]
   ]],
   ["script", "Advanced", "Start a project from a script", "স্ক্রিপ্ট থেকে প্রজেক্ট শুরু", [
     ["new", "Open Script to Video", "From an empty editor, choose Script to Video. Paste a script with short paragraphs and put each idea in its own scene."],
@@ -113,5 +135,10 @@
     ["save", "Save an editable project", "Save the project before exporting. The project file keeps edit decisions. Keep the source footage available in its original location and use Save As when you need a separate version."],
     ["export", "Pick one or more export sizes", "Choose Export and select the main video and any additional platform presets. Open Encoding to adjust frame rate or bitrate when you need a specific delivery setting."],
     ["check", "Watch the encoded video", "Pick an output location and start export. Open the finished M P Four to check the first and last frames, captions, audio, and crop. Use Export Frame for a still and export subtitles separately if needed."]
+  ]],
+  ["handoff", "Finish", "Export a frame, subtitles, and revisions", "স্থিরচিত্র, সাবটাইটেল ও সংশোধিত ভিডিও দিন", [
+    ["frame", "Save a still image", "Move the playhead to a useful frame. Click Export Frame and choose PNG or JPEG in the file dialog. This is useful as a thumbnail starting point."],
+    ["srt", "Deliver a separate subtitle file", "In Captions, use Export Subtitles after correcting the timing. The S R T file remains editable and can be uploaded beside the movie."],
+    ["reframe", "Choose how the extra format is framed", "If the export format has a different ratio, choose Blur Fill, Fit, or Crop. Preview the project at the destination ratio when titles or subjects sit close to the edges."]
   ]]
 ]

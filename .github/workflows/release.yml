@@ -68,13 +68,14 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-      - name: Build the chaptered tutorial MP4
+      - name: Build the chaptered English and Bengali tutorials
         run: |
           if ! command -v ffmpeg >/dev/null; then
             sudo apt-get update
             sudo apt-get install -y ffmpeg
           fi
           python3 apps/desktop/scripts/tutorial/master.py dist/Filmify-Editing-Tutorial.mp4
+          python3 apps/desktop/scripts/tutorial/master.py dist/Filmify-Editing-Tutorial-Bangla.mp4 bn
       - name: Checksums
         working-directory: dist
         run: sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
