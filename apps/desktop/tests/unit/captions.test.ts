@@ -30,6 +30,16 @@ describe('captions', () => {
     expect(activeCue([cue], 1.7)).toBeUndefined()
   })
 
+  it('shows the next cue immediately and keeps word timings during a correction', () => {
+    const [first, second] = chunkCues(words('one two three four'), 2)
+    expect(activeCue([first, second], 1)).toBe(second)
+    const [edited] = captionEdits.setText([first], first.id, 'Someone spoke')
+    expect(edited.words).toEqual([
+      { text: 'Someone', start: 0, end: 0.5 },
+      { text: 'spoke', start: 0.5, end: 1 }
+    ])
+  })
+
   it('edits like the macOS app', () => {
     let cues = chunkCues(words('one two three four'), 2)
     const [a, b] = cues

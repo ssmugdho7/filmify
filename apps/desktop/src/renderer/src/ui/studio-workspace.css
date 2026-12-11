@@ -1,0 +1,127 @@
+/* Filmify's editing desk. Media and properties flank a neutral viewing surface. */
+.app.single-editor {
+  --bg: #141716;
+  --panel: #1b1e1d;
+  --panel-2: #242827;
+  --line: #343a37;
+  --text: #e6eae8;
+  --muted: #a7b0ab;
+  --accent: #58c9bd;
+  --accent-2: #84dcd0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.single-editor button.primary { color: #0d2521; }
+.single-editor button:hover:not(:disabled, .primary) { background: #303735; border-color: #48514d; }
+.single-editor button.primary:hover:not(:disabled) { background: #7cddd2; border-color: #7cddd2; }
+.editor-page { background: #101211; }
+.editor-page .editor-top {
+  display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(94px, 190px) minmax(max-content, 1fr);
+  gap: 8px; align-items: center; min-height: 42px; padding-block: 5px; background: #171a19; border-color: #2d3430;
+}
+html[data-platform=darwin] .editor-page .editor-top { padding-inline-start: 84px; }
+.editor-top .project-name { width: 100%; min-width: 0; text-align: center; }
+.editor-top .file-actions, .editor-top .delivery-actions { gap: 5px; }
+.editor-top .delivery-actions > :is(button, label, details) { flex: none; }
+.editor-top .view-menu > summary { padding-block: 4px; }
+.editor-top .file-actions button, .editor-top .delivery-actions > button { padding: 4px 7px; white-space: nowrap; }
+.editor-top .file-actions button { background: transparent; border-color: transparent; }
+.editor-main { padding: 5px; gap: 0; }
+.editor-main .media-panel, .editor-main .side, .editor-main .stage-col {
+  border: 1px solid var(--line); border-radius: 5px;
+}
+.editor-main .media-panel { width: min(var(--media-width), 34vw); padding: 6px; }
+.editor-main .side { width: min(var(--inspector-width), 34vw); }
+.editor-main .stage-col { overflow: hidden; background: #141716; }
+.editor-main .stage { background: #141716; }
+.editor-main .transport { border-top: 1px solid var(--line); padding-block: 5px; background: #191d1b; }
+.editor-page .dock-head { padding: 3px 6px; min-height: 33px; justify-content: flex-end; }
+.dock-actions { display: flex; flex: none; gap: 4px; align-items: center; }
+.dock-actions button { position: relative; }
+.inspector-tour-anchor { position: absolute; inset: 0; pointer-events: none; }
+.inspector-edge { align-self: flex-start; flex: none; margin: 3px 0 0 3px; }
+.inspector-edge button { border-start-end-radius: 0; border-end-end-radius: 0; }
+.editor-page > .editor-tools { background: var(--panel); }
+.editor-tools .tool-row { padding-block: 3px; }
+.editor-tools .tool-row .tool { display: inline-flex; gap: 5px; align-items: center; min-width: auto; padding: 4px 7px; border-radius: 5px; }
+.editor-tools .tool-row .tool.on { background: #203a36; }
+.editor-page > .timeline { border-top: 1px solid #39423e; }
+.editor-page .timeline-tools { background: #1b1e1d; }
+.pane-divider { flex: none; width: 6px; cursor: col-resize; touch-action: none; border-radius: 6px; }
+.timeline-divider { flex: 0 0 7px; display: grid; place-items: center; cursor: row-resize; touch-action: none; }
+.timeline-divider::after { content: ""; width: 40px; height: 2px; border-radius: 2px; background: #5c6a64; }
+.timeline-divider:is(:hover, :focus-visible, :active),
+.pane-divider:is(:hover, :focus-visible, :active) { background: var(--accent-2); outline: none; }
+.media-panel-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 7px; }
+.media-panel-actions button { display: inline-flex; gap: 3px; align-items: center; padding: 4px 5px; }
+.media-panel-actions button[aria-pressed=true] { border-color: var(--accent-2); }
+.media-panel .tab-body { padding: 0; }
+.editor-page .empty-overlay { background: #141716; gap: 9px; }
+.editor-page .empty-overlay p { margin: 0; }
+.editor-page .empty-overlay > .icon { color: var(--accent-2); }
+.editor-page .clip-bar { background: #1a1e1c; }
+.focus-preview .editor-main { padding: 0; }
+.focus-preview .editor-main .stage-col { border: 0; border-radius: 0; }
+
+.editor-page .timeline-tools button.on { color: #abefdb; border-color: #4d8276; }
+.editor-page .track-head { background: #20242c; }
+.editor-page .track:nth-child(even) .lane { background: #222733; }
+.editor-page .track.audio .clip { background: #305e59; }
+.editor-page .clip.media { background: #385175; }
+.editor-page .clip.clip-disabled { opacity: .4; outline-style: dashed; }
+.editor-page .clip.clip-has-art { align-items: flex-start; background: #263852; }
+.editor-page .clip-has-art .label {
+  padding: 1px 7px; width: 100%; position: relative; z-index: 1;
+  background: linear-gradient(90deg, #171e2ae8, #171e2a82); line-height: 14px;
+}
+.editor-page .clip .handle { z-index: 2; }
+.editor-page .clip .media-artwork { position: absolute; inset: 13px 0 0; opacity: .83; pointer-events: none; }
+.clip-filmstrip { position: absolute; inset: 0; display: flex; }
+.clip-filmstrip span { flex: 1; background-size: auto 100%; background-repeat: repeat-x; background-position: left center; }
+.clip .media-artwork canvas { object-fit: fill; }
+
+.media-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5px; margin-bottom: 9px; }
+.media-filters input { min-width: 0; grid-column: 1 / -1; padding: 5px 7px; }
+.media-filters select { min-width: 0; }
+.media-grid { list-style: none; display: grid; grid-template-columns: repeat(2,minmax(0, 1fr)); gap: 7px; margin: 0; padding: 0; }
+.media-grid li { min-width: 0; position: relative; }
+.media-grid .open-source { position: absolute; inset: 3px 3px auto auto; background: #101514df; color: #e3ebe8; border: 1px solid #52605a; padding: 2px; min-width: 24px; min-height: 24px; }
+.source-monitor { color: var(--text); border: 1px solid var(--line); width: min(640px, 88vw); max-height: 82vh; overflow: auto; }
+.source-monitor::backdrop { background: #0b0e0ddd; }
+.source-monitor header, .source-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.source-monitor h2 { overflow-wrap: anywhere; }
+.source-monitor video { display: block; width: 100%; max-height: 50vh; background: #0e1110; margin: 10px 0; }
+.source-monitor audio { width: 100%; margin: 10px 0; }
+.source-controls output { font-variant-numeric: tabular-nums; color: var(--muted); margin-inline-end: auto; }
+.media-card { display: grid; width: 100%; padding: 0; text-align: start; min-width: 0; overflow: hidden; border-radius: 7px; }
+.media-card-preview { display: block; position: relative; aspect-ratio: 16 / 10; min-width: 0; }
+.media-card-time { position: absolute; inset: auto 3px 3px auto; font-size: 9px; color: #fff; background: #0a1018cd; padding: 0 3px; border-radius: 4px; }
+.media-card-title { padding: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+.media-artwork { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; background: #263548; color: #b2cdec; }
+.media-artwork-audio { background: #254640; color: #abe6d3; }
+.media-artwork :is(img,canvas) { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.track-head .track-lock { flex: none; display: grid; place-items: center; margin-inline-start: auto; color: var(--muted); }
+.track-head .track-lock[aria-pressed=true] { color: #b3e9dc; }
+.track-locked .clip, .track-locked .clip .handle { cursor: default; }
+
+
+.editing-help { width: min(680px, calc(100vw - 30px)); max-height: calc(100vh - 54px); }
+.editing-help header, .editing-help form, .editing-help footer {
+  display: flex; align-items: center; gap: 8px;
+}
+.editing-help header { justify-content: space-between; }
+.editing-help header h2 { display: flex; align-items: center; gap: 8px; }
+.editing-help form input { flex: 1; min-width: 0; padding: 8px 10px; }
+.editing-help footer { padding-top: 8px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.editing-answer:empty { display: none; }
+.editing-answer { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.editing-answer h3 { text-transform: none; letter-spacing: normal; font-size: 15px; opacity: 1; margin: 4px 0; }
+.editing-answer ol { margin-block: 6px 10px; padding-inline-start: 24px; }
+.editing-answer li + li { margin-top: 5px; }
+.editing-answer article + article { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+.editing-question { color: var(--accent-2); margin-top: 0; overflow-wrap: anywhere; }
+.editing-topics { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.editing-topics button { border-radius: 15px; }
+
+.editor-top .learn-link { display: inline-flex; align-items: center; gap: 4px; }

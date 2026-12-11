@@ -7,7 +7,20 @@ export type Lang = 'en' | 'bn'
 
 const local: Record<string, { en: string; bn: string }> = {
   ...UX,
+  'ux.timelineResize': { en: 'Resize timeline', bn: 'টাইমলাইনের উচ্চতা বদলান' },
+  'ux.captionText': { en: 'Caption text', bn: 'ক্যাপশনের লেখা' },
+  'ux.captionStyleAll': { en: 'Style for all captions', bn: 'সব ক্যাপশনের স্টাইল' },
+  'ux.clipTiming': { en: 'Timing', bn: 'সময়' },
+  'ux.mediaSize': { en: 'Media size', bn: 'মিডিয়ার আকার' },
+  'ux.mediaWidth': { en: 'Width (%)', bn: 'প্রস্থ (%)' },
+  'ux.mediaHeight': { en: 'Height (%)', bn: 'উচ্চতা (%)' },
+  'ux.resetStretch': { en: 'Restore aspect ratio', bn: 'আগের অনুপাত ফেরান' },
   'ux.nav.content': { en: 'Create content', bn: 'কনটেন্ট তৈরি' },
+  'ai.builtinVoices': { en: 'On-device voices', bn: 'অন-ডিভাইস ভয়েস' },
+  'ai.addKeysHint': {
+    en: 'Add ElevenLabs, OpenAI or Google keys in the Editor’s Help menu under AI Providers for more voices.',
+    bn: 'আরও ভয়েসের জন্য এডিটরের হেল্প মেনু থেকে AI প্রোভাইডারে ElevenLabs, OpenAI বা Google কী যোগ করুন।'
+  },
   'ai.tokenSaver': { en: 'Token Saver', bn: 'টোকেন সেভার' },
   'ai.tokenSaverHint': {
     en: 'Use built-in suggestions where available and smaller requests for AI writing. Cloud voice billing follows your provider.',
@@ -87,11 +100,9 @@ const local: Record<string, { en: string; bn: string }> = {
   'desk.replacesCaptions': { en: 'This replaces the captions you have now (you can undo).', bn: 'এটি এখনকার ক্যাপশন বদলে দেবে (আগের অবস্থায় ফেরানো যাবে)।' },
   'desk.modelsOnDisk': { en: 'Speech models on this computer: %@.', bn: 'এই কম্পিউটারে কথা চেনার মডেল: %@।' },
   'desk.deleteModels': { en: 'Delete', bn: 'মুছুন' },
-  'ai.builtinVoices': { en: 'Built-in voices (free)', bn: 'বিল্ট-ইন ভয়েস (ফ্রি)' },
   'desk.noBanglaVoice': { en: 'No built-in Bangla voice is available. Add a Bangla system voice, choose a configured Bangla-capable voice, or record your own narration.', bn: 'বিল্ট-ইন বাংলা ভয়েস পাওয়া যায়নি। বাংলা সিস্টেম ভয়েস যোগ করুন, সেটআপ করা বাংলা ভয়েস বাছুন, অথবা নিজের ন্যারেশন রেকর্ড করুন।' },
   'desk.voicePlaceholder': { en: 'Type what the voice should say…', bn: 'ভয়েস কী বলবে লিখুন…' },
-  'desk.contentStudioHint': { en: 'Use Create Content for genre presets, paced cuts and scene-by-scene footage.', bn: 'জঁর প্রিসেট, পেসিং ও দৃশ্য অনুযায়ী ফুটেজের জন্য কনটেন্ট তৈরি খুলুন।' },
-  'desk.aiWriterHint': { en: 'Tip: add a Claude, OpenAI or Gemini key in Settings › AI Providers and the app can write the script for you.', bn: 'টিপ: সেটিংস › এআই প্রোভাইডারে Claude, OpenAI বা Gemini কী যোগ করলে অ্যাপ নিজেই স্ক্রিপ্ট লিখে দেবে।' },
+  'desk.aiWriterHint': { en: 'Tip: add a Claude, OpenAI or Gemini key under AI Providers in the Editor’s Help menu to draft a script.', bn: 'টিপ: স্ক্রিপ্টের ড্রাফট লিখতে এডিটরের হেল্প মেনু থেকে AI প্রোভাইডারে Claude, OpenAI বা Gemini কী যোগ করুন।' },
   'desk.replacesProject': { en: 'This makes a new video in place of the current project (you can undo).', bn: 'এটি বর্তমান প্রজেক্টের জায়গায় নতুন ভিডিও বানাবে (আগের অবস্থায় ফেরানো যাবে)।' },
   'desk.keysPrivacy': { en: 'API keys are encrypted by your computer (Keychain on Mac, Windows data protection) and only sent to the provider they belong to. Media is uploaded only when you use a cloud engine.', bn: 'API কী আপনার কম্পিউটার এনক্রিপ্ট করে রাখে (ম্যাকে কীচেইন, উইন্ডোজে ডেটা প্রোটেকশন) এবং শুধু সেই প্রোভাইডারকেই পাঠানো হয়। ক্লাউড ইঞ্জিন ব্যবহার করলেই কেবল মিডিয়া আপলোড হয়।' },
   'desk.noEncryption': { en: 'This computer cannot encrypt keys, so keys cannot be saved.', bn: 'এই কম্পিউটার কী এনক্রিপ্ট করতে পারে না, তাই কী সেভ করা যাবে না।' },

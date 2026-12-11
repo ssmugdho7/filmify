@@ -173,7 +173,7 @@ export function AIEditPanel() {
   const apply = () => {
     const state = useEditor.getState()
     if (!plan || state.project !== plan.base || !plan.result.steps.length) return
-    state.edit(() => plan.result.project)
+    if (!state.edit(() => plan.result.project)) return
     const fresh = useEditor.getState()
     if (!findClip(fresh.project, fresh.selectedId)) fresh.select(null)
     fresh.seek(fresh.playhead)
@@ -205,7 +205,7 @@ export function AIEditPanel() {
     {model ? <>
       <p className="hint">{t('aiEdit.send').replace('%s', model.name)}</p>
       <TokenSaverControl id="editor-token-saver" />
-    </> : <button onClick={() => useEditor.getState().setPage('settings')}>{t('aiEdit.setup')}</button>}
+    </> : <button onClick={() => useEditor.setState({ aiSettingsOpen: true })} data-testid="ai-edit-setup">{t('aiEdit.setup')}</button>}
     <button className="primary" disabled={disabled || !model || !(prompt.trim() || brief || image)}
       onClick={() => void generate()} data-testid="ai-edit-generate">{t(busy === 'plan' ? 'common.working' : 'aiEdit.generate')}</button>
     {error && <p className="error" role="alert">{error}</p>}

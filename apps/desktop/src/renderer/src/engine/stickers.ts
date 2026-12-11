@@ -3,7 +3,7 @@
 // system's own emoji font. Nothing here is copied from another app's template packs.
 import type { Clip, Keyframe, Project, RGBA, ShapeKind, TextAnimation, Transform } from './model'
 import { canvasSize, newClip, newShapeLayer, newTextLayer, rgba, shapeContent, textContent, uuid, WHITE } from './model'
-import { placeOverlay } from './hooks'
+import { addOverlayClip } from './edit'
 
 export const EMOJI_STICKERS = ['🔥', '😂', '😍', '👍', '👏', '🎉', '💯', '⭐', '❤️', '😮', '🤯', '👀', '✅', '❌', '⚡', '🚀', '💰', '🛒', '📣', '🎁', '👉', '👇', '💡', '🙏']
 
@@ -79,10 +79,10 @@ export function addClips(p: Project, clips: Clip[]): string[] {
   let last = -1
   for (const c of clips) {
     // Later layers of the same graphic go on a track above the earlier ones so they draw on top.
-    let ti = placeOverlay(p, c)
+    let ti = addOverlayClip(p, c)
     if (ti <= last) {
       p.tracks[ti].clips.pop()
-      const free = p.tracks.findIndex((t, i) => i > last && t.kind === 'visual' && t.clips.every((x) => x.start + x.duration <= c.start || x.start >= c.start + c.duration))
+      const free = p.tracks.findIndex((t, i) => i > last && t.kind === 'visual' && !t.isHidden && t.clips.every((x) => x.start + x.duration <= c.start || x.start >= c.start + c.duration))
       if (free >= 0) { p.tracks[free].clips.push(c); ti = free }
       else { p.tracks.splice(last + 1, 0, { id: uuid(), kind: 'visual', name: `Overlay ${p.tracks.filter((t) => t.kind === 'visual').length}`, clips: [c], isMuted: false, isHidden: false }); ti = last + 1 }
     }

@@ -3,7 +3,9 @@ import { exportFrame, exportMP4 } from '@engine/exporter'
 import { findClip, useEditor, type ExportJob, type ExportState } from './store'
 import { encodeWAV } from '@engine/ai'
 import { insertStill, replaceMedia } from '@engine/edit'
-import { contentValue, fileURLToPath, pathToFileURL, uuid, type MediaItem, type Project } from '@engine/model'
+import { contentValue, fileURLToPath, mediaContent, newClip, pathToFileURL, uuid, type MediaItem, type Project } from '@engine/model'
+import { probeMedia } from '@engine/media'
+import { voiceTrack } from '@engine/scriptToVideo'
 import type { VoiceFX } from '@engine/voicefx'
 import { PLATFORMS, type ReframeMode } from '@engine/presets'
 
@@ -35,7 +37,13 @@ export async function createProject(): Promise<boolean> {
 }
 
 export async function openDraft(project: Project): Promise<boolean> {
+  return buildAndOpenDraft(async () => project)
+}
+
+export async function buildAndOpenDraft(build: () => Promise<Project | null>): Promise<boolean> {
   return replaceProject(async () => {
+    const project = await build()
+    if (!project) return false
     s().newProject()
     useEditor.setState({ project, dirty: true, guide: null, startAction: null })
     return true
@@ -183,7 +191,6 @@ export async function importToTimeline(paths?: string[]): Promise<number> {
   const items = await s().importFiles(files)
   // An empty project takes the shape of the first video added (portrait phone video → 9:16, and so on).
   if (wasEmpty) {
-    const { probeMedia } = await import('@engine/media')
     const first = items.find((m) => m.kind === 'video')
     const info = first && await probeMedia(fileURLToPath(first.url))
     if (info?.width && info.height) {
@@ -196,6 +203,41 @@ export async function importToTimeline(paths?: string[]): Promise<number> {
     else s().addMediaToTimeline(useEditor.getState().project.media.find((m) => m.id === item.id)!)
   }
   return items.length
+}
+
+/** Adds recorded or imported narration on the Voice track at a specific timeline position. */
+export function addNarration(path: string, duration: number, at: number): string | undefined {
+  const item: MediaItem = { id: uuid(), url: pathToFileURL(path), kind: 'audio', duration }
+  const clip = newClip(mediaContent(item.id), at, duration)
+  const state = s()
+  if (!state.edit((project) => {
+    project.media.push(item)
+    voiceTrack(project).clips.push(clip)
+    if (project.duckLevel === undefined && project.tracks.some((track) => track.name === 'Music' && track.clips.length)) {
+      project.duckLevel = 0.25
+    }
+  })) return
+  state.select(clip.id)
+  return clip.id
+}
+
+export async function importNarration(): Promise<void> {
+  const { project, playhead, t } = s()
+  try {
+    const [path] = await window.api.openMedia('audio')
+    if (!path) return
+    const info = await probeMedia(path)
+    if (s().project !== project) return
+    if (info?.kind !== 'audio' || !Number.isFinite(info.duration) || info.duration <= 0) {
+      s().setError(t('desk.unreadableAudio'))
+      return
+    }
+    s().setPlaying(false)
+    s().seek(playhead)
+    addNarration(path, info.duration, playhead)
+  } catch (error) {
+    s().setError(String(error))
+  }
 }
 
 /** Freeze frame: the selected video's picture at the playhead, held for 2 seconds there. */

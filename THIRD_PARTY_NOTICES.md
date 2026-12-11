@@ -46,6 +46,31 @@ own code (`SoundEffects.swift`, `MusicBed.swift`). No third-party samples are us
 Video is encoded with the operating system's H.264 encoder (VideoToolbox on macOS, Media Foundation on Windows) through
 WebCodecs. Where no hardware encoder exists, Chromium falls back to its built-in OpenH264 software encoder (BSD-2-Clause).
 
+### Filmify narration models
+
+The acoustic weights for [Indic Tiny TTS Bengali](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-bengali)
+and [Indic Tiny TTS English](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-english) are by Sulabh
+Katiyar under CC BY 4.0. Bangla training voices come from [AI4Bharat Rasa](https://huggingface.co/datasets/ai4bharat/Rasa).
+English training voices come from the LIMMITS 2024 corpus, © Indian Institute of Science, Bangalore (SPIRE Lab),
+under the [SYSPIN dataset terms](https://ee.iisc.ac.in/limmitsdataset/SYSPIN-Dataset-Terms.pdf).
+Both use the [Vocos mel 24 kHz vocoder](https://huggingface.co/charactr/vocos-mel-24khz) under MIT.
+Weights are downloaded from pinned model revisions. Filmify implements the inference pipeline in TypeScript
+and adds its own phrase timing and delivery controls. The packaged app includes the upstream notices.
+
+## Desktop Asset Library
+
+- **Motion Kit 2.1.0** by jasperliu (羽灵同学), MIT. Filmify bundles the renderer, preset definitions
+  and Filmify-generated previews from revision `08498aa09e7384955a77b2a727582cfee43baa9d`.
+  [OpenFilm Community source](https://openfilm.dev/community/jasperliu/motion-kit/)
+- **OpenFilm official audio**, CC0-1.0. The library includes 12 audio files and the manifests for
+  Everyday music, Film score, Editing sounds, Foley, and Nature and ambience. Each pack's revision and
+  shard hash are recorded in `shared/catalogs/openfilm-audio.json`.
+  [OpenFilm Community licensing](https://openfilm.dev/docs/community/licensing/)
+- **Awesome Opus 5.5 Videos** by yihui-dev. Filmify includes catalog metadata from revision
+  `92aee2f586ac0715cb3cbcb6384834f98a33383d` under MIT. Filmify links to the prompt, video, and
+  remake pages. The original content belongs to the credited creators.
+  [Upstream catalog](https://github.com/yihui-dev/awesome-opus5-5-videos)
+
 ## Downloaded at the user's request, not bundled
 
 - Stock media from Pexels or Pixabay (when added) are used under those sites' licences with the user's own API key;
@@ -63,3 +88,7 @@ WebCodecs. Where no hardware encoder exists, Chromium falls back to its built-in
   - PyTorch/torchaudio (BSD-style) and soundfile (BSD-3-Clause) come with them.
 - Voices cloned with ElevenLabs are created in the user's own ElevenLabs account with their key, under ElevenLabs'
   terms and the user's plan.
+
+## Filmify Learn
+
+The tutorial scripts, coffee illustrations, and screenshots are original to Filmify. The English narration was produced with [Kokoro-82M v1.0](https://huggingface.co/hexgrad/Kokoro-82M) by Hexgrad, whose model and voice packs are available under Apache 2.0. The course ships rendered audio and video. The model and voice pack are used only in the optional production script.

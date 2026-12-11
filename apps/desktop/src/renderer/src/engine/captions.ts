@@ -55,7 +55,9 @@ export function toSRT(cues: CaptionCue[]): string {
 }
 
 /** The cue on screen at `time` (cues linger 0.15 s after their last word, like the macOS app). */
-export const activeCue = (cues: CaptionCue[], time: number) => cues.find((c) => time >= cueStart(c) && time < cueEnd(c) + 0.15)
+export const activeCue = (cues: CaptionCue[], time: number) =>
+  cues.findLast((c) => time >= cueStart(c) && time < cueEnd(c)) ??
+  cues.findLast((c) => time >= cueEnd(c) && time < cueEnd(c) + 0.15)
 
 const css = (c: RGBA) => `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${c.a})`
 
@@ -76,7 +78,7 @@ export function captionWords(cue: CaptionCue, time: number, style: CaptionStyle)
  * Draws the caption for `time` onto a canvas of width W × height H, centered at the style's height.
  * `scale` is min(W, H) / 1080 so captions look the same size on every canvas.
  */
-export function drawCaption(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, cue: CaptionCue, time: number, style: CaptionStyle, W: number, H: number): void {
+export function drawCaption(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, cue: CaptionCue, time: number, style: CaptionStyle, W: number, H: number, bounds?: (width: number, height: number) => void): void {
   const scale = Math.min(W, H) / 1080
   const size = style.fontSize * scale
   const words = captionWords(cue, time, style)
@@ -110,6 +112,7 @@ export function drawCaption(ctx: CanvasRenderingContext2D | OffscreenCanvasRende
     const s = 0.6 + 0.4 * ease('easeOut', p)
     ctx.scale(s, s)
   }
+  bounds?.(boxW, boxH)
   if (style.boxColor) {
     ctx.fillStyle = css(style.boxColor)
     ctx.beginPath(); ctx.roundRect(-boxW / 2, -boxH / 2, boxW, boxH, 16); ctx.fill()
@@ -153,7 +156,14 @@ export function spreadWords(words: string[], start: number, end: number): Captio
 export const captionEdits = {
   setText(cues: CaptionCue[], id: string, text: string): CaptionCue[] {
     const words = text.split(/\s+/).filter(Boolean)
-    return cues.flatMap((c) => c.id !== id ? [c] : words.length ? [{ ...c, words: spreadWords(words, cueStart(c), Math.max(cueEnd(c), cueStart(c) + MIN_CUE)) }] : [])
+    return cues.flatMap((c) => {
+      if (c.id !== id) return [c]
+      if (!words.length) return []
+      const timedWords = words.length === c.words.length
+        ? c.words.map((word, i) => ({ ...word, text: words[i] }))
+        : spreadWords(words, cueStart(c), Math.max(cueEnd(c), cueStart(c) + MIN_CUE))
+      return [{ ...c, words: timedWords }]
+    })
   },
   shift(cues: CaptionCue[], id: string, delta: number): CaptionCue[] {
     return sortCues(cues.map((c) => {

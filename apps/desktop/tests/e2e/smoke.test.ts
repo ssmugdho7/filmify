@@ -16,7 +16,6 @@ beforeAll(async () => {
   ;({ app, page } = await launch())
   page.on('console', (m) => consoleLines.push(`${m.type()}: ${m.text()}`))
   page.on('pageerror', (e) => consoleLines.push(`pageerror: ${e}`))
-  await page.click('[data-testid=nav-editor]')
   await page.waitForSelector('[data-testid=preview-canvas]')
 })
 
@@ -76,9 +75,9 @@ describe('app smoke test', () => {
   })
 
   it('switches the interface to Bangla and back', async () => {
-    const before = await page.locator('.nav').textContent()
+    const before = await page.getByTestId('media-open-skills').textContent()
     await page.locator('button.lang').click()
-    const after = await page.locator('.nav').textContent()
+    const after = await page.getByTestId('media-open-skills').textContent()
     expect(before).not.toBe(after)
     expect(/[ঀ-৿]/.test(after ?? '')).toBe(true)
     await page.locator('button.lang').click()

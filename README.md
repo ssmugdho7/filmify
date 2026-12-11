@@ -4,7 +4,11 @@
 
 A video maker for YouTube, Facebook Reels, tutorials and ads with English and Bangla UI.
 
-The [macOS and Windows desktop edition](apps/desktop/README.md) includes Create Content. The table and build commands below describe the native Swift macOS edition.
+[Download Filmify for macOS or Windows](https://github.com/ssmugdho7/filmify/releases/latest). In the [desktop editor](apps/desktop/README.md), choose **Learn** for the offline video course with individual lessons and a chapter timeline.
+
+## Native Swift edition
+
+The table and build commands below describe the native macOS edition.
 
 | Feature | Where it lives |
 |---|---|
@@ -25,7 +29,7 @@ The [macOS and Windows desktop edition](apps/desktop/README.md) includes Create 
 | 32 transitions, speed ramps, layer order, caption editor, custom canvas size, 20 drag-in text styles | `Features/Effects`, `Rendering/SpeedRamp.swift`, `Editor` |
 | Bundled Bangla + Latin fonts (OFL), original music beds and SFX | `shared/assets` (see `THIRD_PARTY_NOTICES.md`) |
 
-Portable data (templates, styles, presets, prompts, strings, assets) for the upcoming Mac + Windows app lives in
+Portable data (templates, styles, presets, prompts, strings, assets) shared by the Mac and Windows app lives in
 [`shared/`](shared/README.md). Feature status: [`docs/FEATURE_AUDIT.md`](docs/FEATURE_AUDIT.md).
 
 ## Build

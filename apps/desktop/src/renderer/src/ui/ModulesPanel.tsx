@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
+import { releaseNarrator } from '@engine/narrator'
 import { cancelTranscription } from '@engine/transcribe'
-import { OPTIONAL_MODULES, moduleEnabled, moduleTitle, useModules } from '../modules'
+import { moduleEnabled, moduleTitle, useModules } from '../modules'
 import { useEditor } from '../store'
+
+const EDITOR_MODULES = ['aiEdit', 'myVoices'] as const
 
 export function ModulesPanel() {
   const t = useEditor((s) => s.t)
@@ -23,6 +26,7 @@ export function ModulesPanel() {
     setBusy(true); setError(''); setStatus('')
     try {
       cancelTranscription()
+      releaseNarrator()
       if (remove) { await window.api.deleteModels(); await refresh(); setConfirm(false) }
       else await window.api.unloadVoiceEngines()
       setStatus(t(remove ? 'modules.cleared' : 'modules.released'))
@@ -31,11 +35,9 @@ export function ModulesPanel() {
 
   const size = bytes === undefined ? '…' : new Intl.NumberFormat(lang === 'bn' ? 'bn-BD' : 'en', { maximumFractionDigits: 1 })
     .format(bytes / (1024 * 1024)) + ' MB'
-  return <section className="page-card module-panel" data-testid="modules-panel">
-    <h1>{t('modules.title')}</h1>
-    <p className="hint">{t('modules.workspaceHint')}</p>
+  return <section className="module-panel" data-testid="modules-panel">
     <div className="module-list">
-      {OPTIONAL_MODULES.map((id) => <label key={id} className="inline">
+      {EDITOR_MODULES.map((id) => <label key={id} className="inline">
         <input type="checkbox" checked={moduleEnabled(id, disabled)} data-testid={`module-${id}`}
           onChange={(e) => setEnabled(id, e.target.checked)} /> {t(moduleTitle(id))}
       </label>)}

@@ -4,6 +4,9 @@
 import type { AISettings } from '../../../preload/index'
 import type { AIRequest, ProviderID } from '../../../main/ai'
 
+import { LOCAL_VOICES, localVoice, speakLocal } from './narrator'
+import type { DeliveryStyle } from './narrationPlan'
+
 export type { ProviderID }
 export type Capability = 'voice' | 'transcription' | 'text'
 
@@ -83,7 +86,7 @@ const LIMITS: Partial<Record<Exclude<VoiceEngine, null>, (s: string) => boolean>
 }
 
 export async function listVoices(_s: AIState, engine: VoiceEngine): Promise<VoiceOption[]> {
-  if (!engine) return (await window.api.systemVoices()).filter((v) => /^(en|bn)/i.test(v.languageCode))
+  if (!engine) return [...LOCAL_VOICES, ...(await window.api.systemVoices().catch(() => [])).filter((v) => /^(en|bn)/i.test(v.languageCode))]
   switch (engine) {
     case 'myVoices': {
       const { engineInfo } = await import('./clones')
@@ -107,8 +110,12 @@ export async function listVoices(_s: AIState, engine: VoiceEngine): Promise<Voic
   }
 }
 
-async function speakOnce(s: AIState, engine: VoiceEngine, text: string, voice: VoiceOption, rate: number): Promise<string> {
-  if (!engine) return (await window.api.systemSpeak(text, voice.id, rate)).path
+async function speakOnce(s: AIState, engine: VoiceEngine, text: string, voice: VoiceOption, rate: number, delivery: DeliveryStyle = 'natural'): Promise<string> {
+  if (!engine) {
+    const profile = localVoice(voice.id)
+    if (profile) return (await speakLocal(text, profile.language, profile.speaker, delivery, rate)).path
+    return (await window.api.systemSpeak(text, voice.id, rate)).path
+  }
   switch (engine) {
     case 'myVoices': {
       const v = (await window.api.voices()).find((x) => x.id === voice.id)
@@ -175,12 +182,12 @@ async function joinAudio(paths: string[]): Promise<string> {
 }
 
 /** Speaks `text` with the chosen engine and voice and returns the audio file's path. Long text is split and joined. */
-export async function synthesize(s: AIState, engine: VoiceEngine, text: string, voice: VoiceOption, rate = 1): Promise<string> {
+export async function synthesize(s: AIState, engine: VoiceEngine, text: string, voice: VoiceOption, rate = 1, delivery: DeliveryStyle = 'natural'): Promise<string> {
   const fits = engine ? LIMITS[engine] : undefined
   const pieces = fits ? splitForVoice(text, fits) : [text.trim()]
-  if (pieces.length <= 1) return speakOnce(s, engine, pieces[0] ?? text, voice, rate)
+  if (pieces.length <= 1) return speakOnce(s, engine, pieces[0] ?? text, voice, rate, delivery)
   const parts: string[] = []
-  for (const p of pieces) parts.push(await speakOnce(s, engine, p, voice, rate))
+  for (const p of pieces) parts.push(await speakOnce(s, engine, p, voice, rate, delivery))
   return joinAudio(parts)
 }
 

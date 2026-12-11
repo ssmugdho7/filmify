@@ -109,8 +109,8 @@ final class FrameRenderer {
     private func place(_ image: CIImage, transform tr: Transform) -> CIImage {
         let e = image.extent
         var m = CGAffineTransform(translationX: -e.midX, y: -e.midY)
+        m = m.concatenating(CGAffineTransform(scaleX: tr.scale * (tr.stretchX ?? 1), y: tr.scale * (tr.stretchY ?? 1)))
         m = m.concatenating(CGAffineTransform(rotationAngle: tr.rotation))
-        m = m.concatenating(CGAffineTransform(scaleX: tr.scale, y: tr.scale))
         m = m.concatenating(CGAffineTransform(translationX: tr.x * canvasSize.width, y: (1 - tr.y) * canvasSize.height))
         var out = image.transformed(by: m)
         if tr.opacity < 1 {

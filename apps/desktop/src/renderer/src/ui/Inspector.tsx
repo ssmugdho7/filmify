@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react'
 import type { CarouselLayer, Clip, LogoLayer, RGBA, ShapeLayer, TextLayer, Transform, VisualizerLayer } from '@engine/model'
-import { SHAPES, TEXT_ANIMATIONS, contentKind, contentValue } from '@engine/model'
+import { SHAPES, TEXT_ANIMATIONS, clampStretch, clipEnd, contentKind, contentValue, uuid } from '@engine/model'
+import { patchTransform, transformAt } from '@engine/timing'
 import { FAMILIES } from '@engine/fonts'
-import { findClip, useEditor } from '../store'
+import { clipLabel, findClip, useEditor } from '../store'
 import { translateName } from '../i18n'
 import { InkTools } from './InkTools'
-import { ProjectPanel } from './ProjectPanel'
+import { CaptionProperties } from './CaptionProperties'
+
+const FONT_CHOICES = FAMILIES.flatMap((family) => [family, `${family} Bold`])
 
 const LOOKS: [string, string | undefined][] = [
   ['none', undefined], ['chrome', 'CIPhotoEffectChrome'], ['fade', 'CIPhotoEffectFade'], ['instant', 'CIPhotoEffectInstant'],
@@ -20,10 +23,16 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function Num({ value, onChange, step = 0.1, min, max }: { value: number; onChange: (v: number) => void; step?: number; min?: number; max?: number }) {
-  return (
-    <input type="number" value={Number(value.toFixed(3))} step={step} min={min} max={max}
-      onChange={(e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) onChange(min !== undefined ? Math.max(min, max !== undefined ? Math.min(max, v) : v) : v) }} />
-  )
+  const shown = Number(value.toFixed(3))
+  return <input key={shown} type="number" defaultValue={shown} step={step} min={min} max={max}
+    onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur() }}
+    onBlur={(event) => {
+      const input = event.currentTarget
+      const number = input.valueAsNumber
+      const next = Number.isFinite(number) ? Math.max(min ?? -Infinity, Math.min(max ?? Infinity, number)) : shown
+      input.value = String(next)
+      if (next !== shown) onChange(next)
+    }} />
 }
 
 function Slider({ value, onChange, min, max, step = 0.01 }: { value: number; onChange: (v: number) => void; min: number; max: number; step?: number }) {
@@ -43,13 +52,32 @@ export function Inspector() {
   const s = useEditor()
   const { t, lang } = s
   const found = findClip(s.project, s.selectedId)
-  if (!found) return <aside className="panel inspector" data-testid="inspector"><p className="hint">{t('desk.noSelection')}</p><ProjectPanel /></aside>
+  const cue = !found && s.project.captions.find((item) => item.id === s.selectedCaptionId)
+  if (cue) return <aside className="panel inspector" data-testid="inspector"><CaptionProperties key={cue.id} cue={cue} /></aside>
+  if (!found) return <aside className="panel inspector" data-testid="inspector"><p className="hint">{t('desk.noSelection')}</p></aside>
   const clip = found.clip
   const kind = contentKind(clip.content)
   const update = (change: (c: Clip) => Clip) => s.updateClip(clip.id, change)
-  const setTr = (patch: Partial<Transform>) => update((c) => ({ ...c, baseTransform: { ...c.baseTransform, ...patch } }))
   const media = kind === 'media' ? s.project.media.find((m) => m.id === contentValue(clip.content, 'media')) : undefined
   const visual = found.track.kind === 'visual'
+  const resizable = visual && media && media.kind !== 'audio'
+  const localTime = s.playhead - clip.start
+  const transform = transformAt(clip, localTime, false)
+  const withinClip = localTime >= 0 && localTime < clip.duration
+  const currentKey = clip.keyframes.find((key) => Math.abs(key.time - localTime) < 0.02)
+  const overlaps = s.project.tracks.filter((track) => track.kind === 'visual').flatMap((track) =>
+    track.clips.filter((item) => item.id !== clip.id && item.start < clipEnd(clip) && clip.start < clipEnd(item))
+  )
+  const order = (front: boolean) => {
+    const layers = overlaps.map((item) => item.z ?? 0)
+    const z = front ? Math.max(...layers) + 1 : Math.min(...layers) - 1
+    update((c) => ({ ...c, z }))
+  }
+  const addKey = () => update((c) => ({
+    ...c,
+    keyframes: [...c.keyframes, { id: uuid(), time: localTime, transform, easing: 'easeInOut' }]
+  }))
+  const resize = (patch: Partial<Transform>) => update((c) => patchTransform(c, localTime, patch))
   const audible = media && media.kind !== 'image'
 
   const text = contentValue(clip.content, 'text')
@@ -66,21 +94,31 @@ export function Inspector() {
   const gradient = contentValue(clip.content, 'gradient')
 
   return (
-    <aside className="panel inspector" data-testid="inspector">
-      <section>
-        <h3>{t('desk.layerType')}</h3>
-        <Row label={t('desk.start')}><Num value={clip.start} min={0} onChange={(v) => update((c) => ({ ...c, start: v }))} /></Row>
-        <Row label={t('desk.duration')}><Num value={clip.duration} min={0.1} onChange={(v) => update((c) => ({ ...c, duration: v }))} /></Row>
-      </section>
-
+    <aside key={clip.id} className="panel inspector" data-testid="inspector">
+      <h2 className="inspector-item" title={clipLabel(s.project, clip, t)}>{clipLabel(s.project, clip, t)}</h2>
+      {found.track.isLocked && <p className="hint">{t('studio.lockedTrack')}</p>}
+      <fieldset className="property-fields" disabled={!!found.track.isLocked}>
+      {resizable && <section>
+        <h3>{t('ux.mediaSize')}</h3>
+        <Row label={t('ux.mediaWidth')}><Stretch value={transform.stretchX ?? 1} change={(v) => resize({ stretchX: v })} /></Row>
+        <Row label={t('ux.mediaHeight')}><Stretch value={transform.stretchY ?? 1} change={(v) => resize({ stretchY: v })} /></Row>
+        <button className="link" onClick={() => resize({ stretchX: 1, stretchY: 1 })}>{t('ux.resetStretch')}</button>
+      </section>}
+      {visual && !!overlaps.length && <section>
+        <h3>{lang === 'bn' ? 'লেয়ারের ক্রম' : 'Layer order'}</h3>
+        <div className="pair">
+          <button onClick={() => order(true)} data-testid="layer-front">{lang === 'bn' ? 'সামনে আনুন' : 'Bring to front'}</button>
+          <button onClick={() => order(false)} data-testid="layer-back">{lang === 'bn' ? 'পেছনে পাঠান' : 'Send to back'}</button>
+        </div>
+      </section>}
       {text && (
         <section>
           <h3>{t('insp.text')}</h3>
-          <textarea value={text.text} rows={3} onChange={(e) => setText({ text: e.target.value })} data-testid="text-input" />
+          <textarea aria-label={t('insp.text')} data-primary-edit="" value={text.text} rows={3} onChange={(e) => setText({ text: e.target.value })} data-testid="text-input" />
           <Row label={t('insp.font')}>
             <select value={text.fontName} onChange={(e) => setText({ fontName: e.target.value })}>
-              {!FAMILIES.some((f) => text.fontName.startsWith(f)) && <option value={text.fontName}>{text.fontName}</option>}
-              {FAMILIES.flatMap((f) => [f, `${f} Bold`]).map((f) => <option key={f} value={f}>{f}</option>)}
+              {!FONT_CHOICES.includes(text.fontName) && <option value={text.fontName}>{text.fontName}</option>}
+              {FONT_CHOICES.map((f) => <option key={f} value={f}>{f}</option>)}
             </select>
           </Row>
           <Row label={t('insp.size')}><Num value={text.fontSize} step={2} min={8} max={600} onChange={(v) => setText({ fontSize: v })} /></Row>
@@ -237,15 +275,35 @@ export function Inspector() {
         </section>
       )}
 
+      <section>
+        <h3>{t('ux.clipTiming')}</h3>
+        <Row label={t('desk.start')}><Num value={clip.start} min={0} onChange={(v) => update((c) => ({ ...c, start: v }))} /></Row>
+        <Row label={t('desk.duration')}><Num value={clip.duration} min={0.1} onChange={(v) => update((c) => ({ ...c, duration: v }))} /></Row>
+      </section>
+
       {visual && kind !== 'logo' && (
         <section>
           <h3>{t('insp.position')}</h3>
-          <Row label="X"><Slider value={clip.baseTransform.x} min={-0.5} max={1.5} onChange={(v) => setTr({ x: v })} /></Row>
-          <Row label="Y"><Slider value={clip.baseTransform.y} min={-0.5} max={1.5} onChange={(v) => setTr({ y: v })} /></Row>
-          <Row label={t('insp.scale')}><Slider value={clip.baseTransform.scale} min={0.05} max={4} onChange={(v) => setTr({ scale: v })} /></Row>
-          <Row label={t('insp.rotation')}><Slider value={(clip.baseTransform.rotation * 180) / Math.PI} min={-180} max={180} step={1} onChange={(v) => setTr({ rotation: (v * Math.PI) / 180 })} /></Row>
-          <Row label={t('insp.opacity')}><Slider value={clip.baseTransform.opacity} min={0} max={1} onChange={(v) => setTr({ opacity: v })} /></Row>
-          {clip.keyframes.length > 0 && <p className="hint">{clip.keyframes.length} keyframes</p>}
+          <Row label="X"><Slider value={transform.x} min={-0.5} max={1.5} onChange={(v) => resize({ x: v })} /></Row>
+          <Row label="Y"><Slider value={transform.y} min={-0.5} max={1.5} onChange={(v) => resize({ y: v })} /></Row>
+          <Row label={t('insp.scale')}><Slider value={transform.scale} min={0.05} max={4} onChange={(v) => resize({ scale: v })} /></Row>
+          <Row label={t('insp.rotation')}><Slider value={(transform.rotation * 180) / Math.PI} min={-180} max={180} step={1} onChange={(v) => resize({ rotation: (v * Math.PI) / 180 })} /></Row>
+          <Row label={t('insp.opacity')}><Slider value={transform.opacity} min={0} max={1} onChange={(v) => resize({ opacity: v })} /></Row>
+          <h3>{lang === 'bn' ? 'কিফ্রেম' : 'Keyframes'}</h3>
+          <div className="chips wrap">
+            {[...clip.keyframes].sort((a, b) => a.time - b.time).map((key) =>
+              <button key={key.id} aria-pressed={currentKey?.id === key.id}
+                onClick={() => { s.setPlaying(false); s.seek(clip.start + key.time) }}>{key.time.toFixed(2)} s</button>)}
+          </div>
+          <div className="pair">
+            <button disabled={!withinClip || !!currentKey} data-testid="add-keyframe" onClick={addKey}>
+              {lang === 'bn' ? 'কিফ্রেম যোগ করুন' : 'Add keyframe'}
+            </button>
+            <button disabled={!currentKey} data-testid="remove-keyframe" onClick={() => update((c) => ({
+              ...c, keyframes: c.keyframes.filter((key) => key.id !== currentKey?.id),
+              baseTransform: c.keyframes.length === 1 ? transform : c.baseTransform
+            }))}>{lang === 'bn' ? 'কিফ্রেম মুছুন' : 'Remove keyframe'}</button>
+          </div>
         </section>
       )}
 
@@ -279,6 +337,21 @@ export function Inspector() {
         <button onClick={s.splitAtPlayhead}>{t('menu.split')}</button>
         <button className="danger" onClick={s.deleteSelected}>{t('menu.delete')}</button>
       </section>
+      </fieldset>
     </aside>
   )
+}
+
+/** Percentage of the layer's fitted size at its current uniform scale. */
+function Stretch({ value, change }: { value: number; change: (value: number) => void }) {
+  const shown = Number((value * 100).toFixed(1))
+  return <input key={shown} type="number" min={5} max={800} step="any" defaultValue={shown}
+    onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur() }}
+    onBlur={(event) => {
+      const input = event.currentTarget
+      const next = input.valueAsNumber
+      const clamped = Number.isFinite(next) ? clampStretch(next / 100) : value
+      input.value = String(Number((clamped * 100).toFixed(1)))
+      if (Number((clamped * 100).toFixed(1)) !== shown) change(clamped)
+    }} />
 }

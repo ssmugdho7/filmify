@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { hookIdeas } from '../../src/renderer/src/engine/hookAngles'
 import { getHooks, insertHook, parseHooks, ruleHooks } from '../../src/renderer/src/engine/hooks'
 import { matchIntent, resolveIntent, INTENTS } from '../../src/renderer/src/engine/intents'
 import { contentValue, newProject, parseProject } from '../../src/renderer/src/engine/model'
@@ -24,6 +25,16 @@ describe('hooks', () => {
     expect(fell.ai).toBe(false)
     expect(fell.hooks).toHaveLength(5)
     expect((await getHooks(null, 'tea', 'bn')).hooks[0]).toMatch(/tea/)
+  })
+
+  it('keeps evidence-driven hooks tied to supplied detail and gives a different first shot for each angle', () => {
+    const generic = hookIdeas('Cabinet slides', 'en', 'demo')
+    const concrete = hookIdeas('Cabinet slides', 'en', 'demo', 'The drawer closes with one finger')
+    expect(generic.some((idea) => idea.id === 'proof')).toBe(false)
+    expect(concrete.find((idea) => idea.id === 'proof')?.text).toContain('The drawer closes with one finger')
+    expect(new Set(concrete.map((idea) => idea.shot)).size).toBe(concrete.length)
+    expect(hookIdeas('ঘরের কাজ', 'bn', 'story', 'তখন দরজা খুলল')[0].text).toBe('তখন দরজা খুলল')
+    expect(parseHooks('["First shot", "First shot!", "Next shot"]')).toEqual(['First shot', 'Next shot'])
   })
 
   it('puts the hook over the first 3 seconds and replaces an earlier one', () => {

@@ -6,32 +6,14 @@ files as the native macOS app (`../../Chalchitra`) and uses the same templates, 
 
 ## What's inside
 
-Open the app and **Home** asks what you want to make: Ad, Reel/Short, YouTube, Tutorial, Music video, Captions, Edit a
-video or Voice-over. You can also type a wish ("a tiktok for my shop", "বিজ্ঞাপন বানাতে চাই"). Each choice shows 3–5 steps
-and tips, and **Start** opens the right page set up for it. The left bar has every page: Create Content, Ad Maker, Editor, Record,
-Captions, Voice, Music Video, Brand Kit, Learn and Settings.
+Filmify opens directly into a single editing workspace in English or Bangla. The desktop workbench
+follows the media, stage, Inspector and timeline layout of [OpenFilm Edit](https://github.com/openfilm/openfilm).
 
-**Create content** builds editable videos from notes or a script using 12 built-in genre presets. Pick a
-9:16 Reel (15–60 seconds) or a 16:9 video (2–5 minutes), then add photos, clips, captions, music or narration.
-The presets and built-in voices use zero model tokens. A configured AI writer can draft the script in one
-optional request, and cloud narration uses the selected provider. Bangla narration requires a Bangla-capable voice.
-
-In **Review scenes**, see the opening, on-screen wording and proposed footage before generating. **Fit the material**
-limits holds around narration and keeps a medium video within its two-minute minimum. Use **Keep exact length**
-when you have planned footage or pauses for the remaining time. The finished timeline opens in the Editor.
-Islamic Content starts with music off and uses the creator's supplied sources. Storytelling uses a hook, turning
-point and payoff. The ten presets with view counts are ranked by the public top-five view totals per category in [TrendReport’s December 6,
-2026 U.S. YouTube chart](https://trendreport.com/charts/2026-12-06/). These are cumulative video view counts.
-Categories can overlap, and one large upload can dominate a category. The chart is a sample from YouTube.
-[Meta’s Reels report](https://about.fb.com/news/2026/03/rewarding-original-creators-on-facebook/) provides
-platform context for making original videos for Facebook.
-
-**Token Saver** is off by default. Enable it in Settings or next to the AI draft button in Create Content.
-It keeps Home suggestions and initial ad writing local where possible, shortens explicit writing prompts,
-lowers output budgets and skips automatic retries for compact drafts. Voice and transcription charges follow
-your selected provider. Home offers a first-video tour, and Learn replays it and the individual tools.
-
-The **Editor** keeps Add, AI Edit, Split, Text, Annotate, Audio, Captions and Undo within reach.
+The **Editor** opens with the media bin, preview, Inspector and timeline in view. Search and filter imported
+media in the bin. Drag either pane divider to resize it. Select the scissors on a video or audio card
+to preview the source, mark an In and Out point, and insert just that range at the playhead. The timeline shows sampled video frames and audio waveforms. Lock a track from its header
+to protect its contents. **Disable clip** or **Shift+E** hides and mutes one clip while retaining its timing.
+The Editor keeps Add, AI Edit, Split, Text, Annotate, Audio, Captions and Undo within reach.
 **More tools** expands speed, zoom, transitions, filters and effects. In **View**, show the media library,
 Inspector and clip actions when needed, and set the timeline to compact, standard, expanded or hidden.
 **Preview** expands playback and restores the same workspace when you exit.
@@ -40,16 +22,48 @@ To draw on an edit, pause at the detail, select **Annotate** and drag with a pen
 the mark's duration, or trim the annotation on its own timeline track. The track's visibility control
 applies to preview and export. Projects save marks as editable Filmify desktop clip data.
 
-The **Record** page offers Screen, Camera and Audio modes. Choose a screen or window, start recording,
-then review the saved file before sending it to the Editor. For a full display, **Ctrl/⌘ + Shift + 8**
-freezes the last captured picture and brings up the drawing surface. **Done drawing** resumes the
-capture and clears the temporary marks. Window and camera recordings can be marked live in their
-preview. **Ctrl/⌘ + Shift + 9** saves the current take. Recordings are stored in the system's Videos
-folder under `Filmify/Recordings`.
+Use **? → AI Providers** in the Editor to set up an optional provider and Token Saver. The dialog also
+has **Modules and storage** for Editor options, freeing idle speech models from memory and clearing
+downloaded models. Filmify downloads the models again when a feature needs them.
 
-In **Settings → Modules and storage**, turn optional destinations on or off, remove downloaded speech
-models or release idle models from memory. Disabled modules stay available to re-enable, and cached
-speech models download again when captions, voice prompts or voice clarity need them.
+**Asset Library** is available from the Editor. Filter **Projects** by 9:16 or 16:9 and use case, then
+preview a layout before opening it as a new draft. Eight new layouts include a result-first tutorial, a matched
+comparison, an interview excerpt, a product demo, a quiet reflection and a repeatable series episode. New layouts
+give each replaceable shot a name on the timeline. Use **Replace shot** to fit an image or clip into the existing
+slot, then edit the sample titles. **Graphics** adds editable speaker cards, quotes, callouts, chapter titles and
+series openings or closings to the current timeline.
+
+**Motion Kit** bundles 320 motion presets from jasperliu's MIT-licensed pack. Browse the thumbnails and
+preview each animation. Customize the text, data, accent, framing and duration, then add it at the
+playhead as a timeline clip. Filmify renders transparent presets as WebM overlays and opaque presets
+as MP4 clips. Preview and rendering run locally.
+
+**Sounds & music** indexes 6,678 tracks and effects from five official OpenFilm CC0 packs.
+**Included with Filmify** shows 12 sounds and music tracks ready for offline use. Preview or insert any
+indexed asset on demand. Filmify checks the published checksum and retains the local file for saved
+projects and future offline use.
+
+**Opus Showcase** indexes all 703 entries from the linked [Opus video collection](https://github.com/yihui-dev/awesome-opus5-5-videos).
+Search by creator, title, technology or topic. Each reference links to its source prompt and post, plus
+a remake where available. Use the suggested motion preset as a starting point or import a rendered
+video from your own remake.
+
+Open **Skills** in the media bin and paste a public GitHub repository link, or install a folder from
+your device. Search the installed collection and preview or insert supported video, image and audio
+files. GitHub media is cached when requested, and local media stays linked to the selected folder.
+Collections with an Opus-style video index also show creator links, prompts, remakes and suggested
+Motion Kit presets. Reference videos belong to their creators. Skill installation reads the files and
+index as data, without running repository code.
+
+**Hooks** offers 16 opening patterns in English and Bangla. Enter a topic and a detail you can show, choose a
+goal, and browse opening lines with first-shot directions. You can set the editor title's appearance and
+duration. Built-in suggestions and templates run offline. The optional AI button uses your configured model
+and respects Token Saver.
+
+The reusable series parts were informed by [OpenFilm’s video spec examples](https://github.com/WEBGRS/openfilm-skill-template).
+The hook angles were informed by [HyperFrames’ story design](https://github.com/heygen-com/hyperframes/blob/main/skills/pr-to-video/references/story-design.md)
+and the [proof-first hook workflow](https://github.com/agentreacher/skills/blob/main/skills/viral-hooks/SKILL.md).
+Filmify renders the layouts as its own editable text and shape layers.
 
 **AI Edit** takes a typed prompt, a TXT/Markdown/CSV brief, a JPEG/PNG/WebP reference, or a voice recording
 or audio file. The first voice transcription may download the local Whisper model. Read the transcript,
@@ -62,32 +76,8 @@ Save an editable project, then use **Save As** for a client revision. Keep the s
 Filmify can reopen it. **Export** shows output dimensions and frame rates for the project and platform
 presets. Under **Encoding settings**, set a frame-rate or bitrate override for every selected MP4.
 
-The first Editor visit opens a guided practice project. Replay the full Editor tour or a single feature
-from **?** or **Learn** in English or Bangla. The practice project preserves the working draft and undo history.
-
-| Home | Editor | Ad Maker |
-|---|---|---|
-| ![Home](../../docs/screenshots/en-02-home-howto.png) | ![Editor](../../docs/screenshots/en-05-zoom.png) | ![Ad Maker](../../docs/screenshots/en-13-ad-templates.png) |
-| ![হোম](../../docs/screenshots/bn-01-home.png) | ![ট্যুর](../../docs/screenshots/bn-03-tour-preview.png) | ![শিখুন](../../docs/screenshots/bn-20-learn.png) |
-
-Every page in both languages: [`docs/screenshots`](../../docs/screenshots/). Usability review with click counts:
-[`docs/UX_REVIEW.md`](../../docs/UX_REVIEW.md). Refresh the screenshots with `npm run build && node scripts/screenshots.cjs`.
-
-**My Voices** clones a voice once so every voice-over, ad and script can use it:
-
-| Engine | Runs | Allowed use | Bangla |
-|---|---|---|---|
-| ElevenLabs | cloud, with your key | per your ElevenLabs plan | ✓ |
-| OmniVoice | this computer, free | **personal use only** (model is CC BY-NC) | ✓ |
-| Chatterbox | this computer, free | commercial use OK (MIT) | — |
-
-Before anything is cloned, the app needs a consent tick ("my own voice" or "written permission"), which is stored
-with the voice. Each engine's licence badge shows on the voice and in every voice picker. "Check clarity" speaks a test
-sentence and has the on-device Whisper write down what it hears, then scores the match (1 − character error rate).
-The free engines run as a Python sidecar ([`sidecar/voice_server.py`](sidecar/voice_server.py)) started with
-[uv](https://docs.astral.sh/uv/). Install uv yourself; the app downloads an engine (3–4 GB, once) only when you press
-**Set up**. Deleting an ElevenLabs voice also deletes it from your ElevenLabs account. To check a local engine for
-real: `npm run build && node scripts/voice-check.cjs <reference.wav> omnivoice bn`.
+The first Editor visit opens a guided practice project. Replay it from **? → Feature tour** in English
+or Bangla. The practice project preserves the working draft and undo history.
 
 The tour steps live in [`shared/tours/tours.json`](../../shared/tours/tours.json) (English + Bangla), so the text
 can be changed without touching code.
@@ -115,11 +105,19 @@ npm run test:export  # builds, exports real MP4s and checks them, then clicks th
 `test:export` writes `export-report.json` (encoder used, time taken). With `ffprobe` installed it also checks the
 files with it.
 
-Run `npm run build && node scripts/benchmark-content.cjs` for the no-key video benchmark. It needs `ffprobe`
-and English and Bangla system voices. It exports three test videos and writes timings and a shot-by-shot
-report to the printed temporary directory. Set `FILMIFY_BENCH_APP` to benchmark a packaged executable.
+Run `npm run benchmark` to measure launch, a 24-shot edit, local skill import and MP4 export.
+The report includes export speed and peak resident memory. Install `ffprobe` first. Set
+`FILMIFY_BENCH_APP` to benchmark a packaged build.
 
 ## Install
+
+Filmify 0.4.7 and newer check [GitHub Releases](https://github.com/ssmugdho7/filmify/releases) when the Editor opens
+and every four hours while that screen stays open. The Editor shows **Update** when a newer stable release has an
+installer for the app's operating system and architecture. Click it to download the installer, then run the
+installer manually. **Help → Check for updates** checks on demand. Earlier Filmify versions need a manual
+installation of 0.4.7 or newer to get release notifications.
+
+For maintainers, publish a version tag matching the app version to run the installer and release workflow.
 
 Every push to `main` builds the installers on GitHub Actions. Open the repository's **Actions** tab, pick the
 latest green **CI** run, and download the artifact (you need to be signed in to GitHub):
@@ -137,8 +135,7 @@ The installers are not signed yet, so the system warns the first time:
 - **Windows:** run the Setup .exe. If SmartScreen says "Windows protected your PC", click **More info › Run anyway**.
   You can choose the install folder. The app is then in the Start menu.
 
-The app asks for microphone permission the first time you record a voice, and for screen recording permission the
-first time you use Record.
+The app asks for microphone permission the first time you record a voice-over or voice prompt.
 
 ## Build installers
 
@@ -169,3 +166,9 @@ exports a real MP4. CI runs it on macOS and Windows after building the installer
 
 Video is encoded with the operating system's hardware H.264 encoder (VideoToolbox on macOS, Media Foundation on
 Windows) where there is one, and Chromium's built-in encoder otherwise. No GPL code is included.
+
+## Video lessons
+
+Choose **Learn** in the editor or **Video lessons** from Editing Help. **Watch all** advances through the course in order. Use the chapter markers, search, or the full-course scrubber to jump to a topic. English captions and a time-linked transcript are available for every lesson. **Back to editor** keeps your open project and undo history.
+
+[Latest Mac and Windows installers](https://github.com/ssmugdho7/filmify/releases/latest)

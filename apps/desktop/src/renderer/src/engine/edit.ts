@@ -3,7 +3,7 @@
 // and deleting, trimming or changing speed there closes the gap (ripple). Other tracks keep their clips in place.
 import type { Clip, Keyframe, MediaItem, Project, Track, Transform, TransitionKind } from './model'
 import { clipEnd, contentKind, contentValue, mediaContent, newClip, newTrack, uuid } from './model'
-import { clampSpeed, sourceSpan, splitClip, withSpeedRamp } from './timing'
+import { clampSpeed, sourceSpan, splitClip, transformAt, withSpeedRamp } from './timing'
 
 export const MAIN = 0
 export const isMainTrack = (p: Project, ti: number) => ti === p.tracks.findIndex((t) => t.kind === 'visual')
@@ -98,6 +98,12 @@ export function setSpeedRamp(p: Project, id: string, ramp: number[] | undefined)
   after(p, f.ti)
 }
 
+/** Restore the previous gain when unmuting, including on projects saved while muted. */
+export function toggleClipMute(c: Clip): Clip {
+  if (c.volume === 0) return { ...c, volume: c.volumeBeforeMute ?? 1, volumeBeforeMute: undefined }
+  return { ...c, volume: 0, volumeBeforeMute: c.volume }
+}
+
 // MARK: - Zoom
 
 export type ZoomPreset = 'zoomIn' | 'zoomOut' | 'kenBurns' | 'punchIn' | 'none'
@@ -128,14 +134,23 @@ export function applyZoom(p: Project, id: string, preset: ZoomPreset, amount = 1
     case 'zoomOut': keys = [kf(0, scaled(z, atZ)), kf(d, scaled(1, at0), 'easeInOut')]; break
     case 'kenBurns': keys = [kf(0, scaled(1, zoomCenter(0.45, 0.5, 1))), kf(d, scaled(Math.min(z, 1.2), zoomCenter(0.55, 0.45, Math.min(z, 1.2))), 'linear')]; break
     case 'punchIn': {
-      // At (or right by) the end of the clip, start early enough for the zoom to show at all.
-      const t0 = Math.min(Math.max(at, 0), Math.max(0, d - 0.6)), t1 = Math.min(t0 + 0.25, d), t2 = Math.min(t1 + hold, d), t3 = Math.min(t2 + 0.3, d)
-      // Keep any zoom already set before this point.
-      keys = c.keyframes.filter((k) => k.time < t0 - 0.01)
-      keys.push(kf(t0, scaled(1, at0)), kf(t1, scaled(z, atZ)))
-      if (t2 > t1) keys.push(kf(t2, scaled(z, atZ)))
-      if (t3 > t2) keys.push(kf(t3, scaled(1, at0)))
-      keys.push(...c.keyframes.filter((k) => k.time > t3 + 0.01))
+      // Leave room for both ramps even when the playhead is near the end of the clip.
+      const rampTime = Math.min(0.55, d)
+      const t0 = Math.min(Math.max(at, 0), d - rampTime)
+      const t1 = t0 + rampTime * (0.25 / 0.55)
+      const t3 = Math.min(d, t0 + rampTime + Math.max(0, hold))
+      const t2 = t3 - rampTime * (0.3 / 0.55)
+      const before = transformAt(c, t0, false)
+      const after = transformAt(c, t3, false)
+      const closeUp = tr(before, {
+        scale: before.scale * z,
+        x: before.x + (before.x - focus.x) * (z - 1),
+        y: before.y + (before.y - focus.y) * (z - 1)
+      })
+      keys = c.keyframes.filter((k) => k.time < t0)
+      keys.push(kf(t0, before), kf(t1, closeUp))
+      if (t2 > t1 + 0.001) keys.push(kf(t2, closeUp))
+      keys.push(kf(t3, after), ...c.keyframes.filter((k) => k.time > t3))
       break
     }
     case 'none': keys = []
@@ -209,9 +224,9 @@ export function insertStill(p: Project, id: string, time: number, still: MediaIt
 }
 
 /** Places a layer on a free visual overlay, adding a track when all overlays overlap. */
-export function addOverlayClip(p: Project, clip: Clip): void {
+export function addOverlayClip(p: Project, clip: Clip): number {
   const free = (t: Track) => t.clips.every((c) => clipEnd(c) <= clip.start || c.start >= clipEnd(clip))
-  let ti = p.tracks.findIndex((t, i) => t.kind === 'visual' && i > 0 && free(t))
+  let ti = p.tracks.findIndex((t, i) => t.kind === 'visual' && i > 0 && !t.isHidden && free(t))
   if (ti < 0) {
     // New tracks go above the last visual track.
     const lastVisual = p.tracks.map((t) => t.kind).lastIndexOf('visual')
@@ -220,4 +235,5 @@ export function addOverlayClip(p: Project, clip: Clip): void {
     ti = lastVisual + 1
   }
   p.tracks[ti].clips.push(clip)
+  return ti
 }

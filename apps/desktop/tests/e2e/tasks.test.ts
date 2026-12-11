@@ -1,7 +1,7 @@
 // The everyday jobs from the usability review, done the way a person would, by clicking in the built app:
 // a 15 s Reel from three photos with a hook and transitions (exported to a real MP4), then on that video: split and
 // delete a middle part, 2× on a section, zoom in, a voice-over recorded with the (fake) microphone and cleaned up,
-// and an ad made from a product photo. Run `npm run build` first (`npm run test:export` does it).
+// followed by an audio effect. Run `npm run build` first (`npm run test:export` does it).
 import { existsSync, mkdtempSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -22,7 +22,7 @@ beforeAll(async () => {
   })
   page.on('pageerror', (e) => errors.push(String(e)))
 })
-afterAll(async () => { await app?.close() })
+afterAll(async () => { await app?.close(); expect(errors).toEqual([]) })
 
 const click = (id: string) => page.click(`[data-testid="${id}"]`)
 const seek = (t: number) => page.evaluate((x) => (globalThis as any).__editor.getState().seek(x), t)
@@ -30,16 +30,11 @@ const selectMain = (i: number) => page.evaluate((n) => { const s = (globalThis a
 const near = (a: number, b: number) => Math.abs(a - b) < 0.05
 
 describe('everyday editing tasks', () => {
-  it('starts from Home: a wish picks the right card, Start opens the editor ready for it', async () => {
-    await page.fill('[data-testid=wish]', 'I want to make a tiktok reel for my shop')
-    await page.keyboard.press('Enter')
-    await expect.poll(() => page.locator('[data-testid=intent-reel]').getAttribute('aria-pressed')).toBe('true')
-    await expect.poll(() => page.locator('[data-testid=howto] li').count()).toBeGreaterThanOrEqual(3)
+  it('opens the Editor ready to import three photos into a portrait project', async () => {
+    await page.getByRole('combobox', { name: 'Canvas' }).selectOption('portrait9x16')
     await answerDialogs(app, [png(join(dir, 'a.png'), 320, 568, [220, 60, 60]), png(join(dir, 'b.png'), 320, 568, [60, 160, 220]), png(join(dir, 'c.png'), 320, 568, [240, 200, 40])])
-    await click('intent-start')
-    await page.waitForSelector('[data-testid=editor]')
+    await click('empty-import')
     await expect.poll(() => state(page, '(s) => s.project.aspect')).toBe('portrait9x16')
-    // "Start" for a Reel opens the file picker: three photos land on the main track end to end.
     await expect.poll(async () => (await mainClips(page)).length).toBe(3)
     const clips = await mainClips(page)
     expect(clips.map((c) => c.start)).toEqual([0, 5, 10])
@@ -80,7 +75,6 @@ describe('everyday editing tasks', () => {
 
   it('splits twice and deletes the middle; the gap closes', async () => {
     await page.keyboard.press(process.platform === 'darwin' ? 'Meta+n' : 'Control+n')
-    await page.click('[data-testid=nav-editor]')
     await answerDialogs(app, [reel])
     await click('empty-import')
     await expect.poll(async () => (await mainClips(page)).length).toBe(1)
@@ -143,25 +137,4 @@ describe('everyday editing tasks', () => {
     await expect.poll(() => state(page, `(s) => { const c = s.project.tracks.find((t) => t.name === 'Voice').clips[0]; const m = s.project.media.find((m) => m.id === c.content.media?._0); return !!m && !m.derivedFrom }`), { timeout: 30_000 }).toBe(true)
   })
 
-  it('makes an ad from a product photo and opens it in the editor', async () => {
-    await page.click('[data-testid=nav-ad]')
-    await page.fill('[data-testid=ad-product]', 'Cold brew coffee')
-    await page.fill('[data-testid=ad-price]', '450')
-    await answerDialogs(app, [png(join(dir, 'product.png'), 400, 400, [250, 250, 250])])
-    await click('ad-add-photos')
-    await page.waitForSelector('[data-testid=ad-cutout]')
-    await click('ad-next') // templates
-    await click('ad-next') // hooks and words
-    await page.waitForSelector('[data-testid=ad-hook]')
-    await page.locator('[data-testid=ad-hook]').first().click()
-    await click('ad-next') // voice and music
-    await click('ad-voice-none')
-    await click('ad-next') // make it
-    await page.waitForSelector('[data-testid=ad-export]', { timeout: 60_000 })
-    await click('ad-edit')
-    await page.waitForSelector('[data-testid=editor]')
-    expect(await state<number>(page, `(s) => s.project.tracks.reduce((n, t) => n + t.clips.length, 0)`)).toBeGreaterThan(3)
-    expect(await state<string>(page, `(s) => JSON.stringify(s.project.tracks)`)).toContain('Cold brew')
-    expect(errors).toEqual([])
-  })
 })

@@ -14,7 +14,7 @@ jobs:
   build:
     name: Build (${{ matrix.os }})
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
@@ -68,6 +68,13 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      - name: Build the chaptered tutorial MP4
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          python3 apps/desktop/scripts/tutorial/master.py dist/Filmify-Editing-Tutorial.mp4
       - name: Checksums
         working-directory: dist
         run: sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt

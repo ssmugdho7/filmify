@@ -34,6 +34,9 @@ const P: Record<string, string> = {
   replace: 'M4 8h13l-3-3M20 16H7l3 3',
   detach: 'M3 8h10v8H3zM16 10v4M19 8v8M22 11v2',
   crop: 'M6 2v16h16M2 6h16v16',
+  inspector: 'M3 5h18v14H3zM14 5v14M17 9h1M17 12h1M17 15h1',
+  'panel-collapse': 'M3 5h18v14H3zM15 5v14M8 9l3 3-3 3',
+  mute: 'M4 9v6h4l5 4V5L8 9zM16 10l5 5M21 10l-5 5',
   help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01',
   pen: 'm4 17 12-12 3 3L7 20H4v-3zm10-10 3 3M4 22h16',
   camera: 'M3 6h12v12H3zM15 10l6-3v10l-6-3',
@@ -42,8 +45,15 @@ const P: Record<string, string> = {
   font: 'M4 20 10 4h1l6 16M6.5 14h8',
   check: 'M5 12l5 5L20 7',
   folder: 'M3 6h6l2 2h10v11H3z',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+  back: 'M15 5l-7 7 7 7',
+  next: 'M9 5l7 7-7 7',
   close: 'M6 6l12 12M18 6 6 18',
-  image: 'M3 4h18v16H3zM8.5 9a1.5 1.5 0 1 0 0 .1M21 16l-5-5-9 9'
+  image: 'M3 4h18v16H3zM8.5 9a1.5 1.5 0 1 0 0 .1M21 16l-5-5-9 9',
+  visibility: 'M2 12s3.7-6 10-6 10 6 10 6-3.7 6-10 6S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+  unlock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 7-2.6',
+  landscape: 'M2 19l6-9 4 5 4-7 6 11zM7 5a1.5 1.5 0 1 0 0 .1'
 }
 
 export function Icon({ name, size = 22 }: { name: string; size?: number }) {

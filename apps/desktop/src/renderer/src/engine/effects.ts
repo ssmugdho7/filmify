@@ -3,6 +3,7 @@
 // The Swift versions draw y-up; here the canvas is y-down, so "from the bottom" positions and rotations are flipped.
 import type { CarouselLayer, LogoLayer, RGBA, VisualizerLayer } from './model'
 import { ease } from './timing'
+import { fft } from './fft'
 import type { Ctx, Drawable } from './render'
 import { drawableSize } from './render'
 
@@ -18,29 +19,6 @@ export interface AudioLevels { fps: number; frames: Float32Array[] }
 export function bandsAt(l: AudioLevels | undefined, time: number): Float32Array {
   if (!l || !l.frames.length) return new Float32Array(BANDS)
   return l.frames[Math.min(Math.max(Math.floor(time * l.fps), 0), l.frames.length - 1)]
-}
-
-/** In-place radix-2 FFT. */
-function fft(re: Float64Array, im: Float64Array): void {
-  const n = re.length
-  for (let i = 1, j = 0; i < n; i++) {
-    let bit = n >> 1
-    for (; j & bit; bit >>= 1) j ^= bit
-    j ^= bit
-    if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]] }
-  }
-  for (let len = 2; len <= n; len <<= 1) {
-    const ang = (-2 * Math.PI) / len, wr = Math.cos(ang), wi = Math.sin(ang)
-    for (let i = 0; i < n; i += len) {
-      let cr = 1, ci = 0
-      for (let k = 0; k < len / 2; k++) {
-        const a = i + k, b = a + len / 2
-        const tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr
-        re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti
-        const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr
-      }
-    }
-  }
 }
 
 /** Log-spaced bands from ~40 Hz to ~16 kHz for each video frame, normalised to the loudest moment. */
@@ -167,7 +145,7 @@ export function drawCarousel(g: Ctx, c: CarouselLayer, time: number, images: Dra
 export const LOGO_MOTION_LENGTH = 0.6
 
 /** Draws the logo in its corner with its intro/outro motion; ignores the clip's own transform and transitions. */
-export function drawLogo(g: Ctx, logo: LogoLayer, img: Drawable, t: number, clipDuration: number, W: number, H: number): void {
+export function drawLogo(g: Ctx, logo: LogoLayer, img: Drawable, t: number, clipDuration: number, W: number, H: number, bounds?: (width: number, height: number) => void): void {
   const s0 = drawableSize(img)
   if (s0.width <= 0 || s0.height <= 0) return
   const short = Math.min(W, H)
@@ -201,6 +179,7 @@ export function drawLogo(g: Ctx, logo: LogoLayer, img: Drawable, t: number, clip
   g.translate(cx + dx, cy + dy)
   g.rotate(rotation)
   g.scale(s * scale, s * scale)
+  bounds?.(s0.width, s0.height)
   g.drawImage(img, -s0.width / 2, -s0.height / 2)
   g.restore()
 }

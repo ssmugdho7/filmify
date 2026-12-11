@@ -61,6 +61,12 @@ export function HomePage() {
             data-testid={entry.id === 'content' ? 'home-create-content' : `home-start-${entry.id}`}>
             <Icon name={entry.icon} size={20} /><span>{entry.title[lang]}</span>
           </button>)}
+          <button className="home-start" data-testid="home-templates" onClick={() => {
+            const state = useEditor.getState()
+            state.setPage('editor')
+            state.setGuide(null)
+            state.setPanel('templates')
+          }}><Icon name="canvas" size={20} /><span>{t('library.title')}</span></button>
         </div>
       </header>
       {showQuickStart && <section className="home-quick-start" aria-labelledby="quick-start-title" data-testid="home-quick-start">

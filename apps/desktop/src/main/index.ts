@@ -5,8 +5,12 @@ import { extname, join, resolve } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { registerAI } from './ai'
+import { registerVideoSkills } from './videoSkills'
+import { registerAssetLibrary } from './assetLibrary'
+import { SPEECH_GRAPH_PATHS } from '../speechModels'
 import { registerBrand } from './brand'
 import { registerRecorder } from './record'
+import { registerReleaseUpdates } from './releaseUpdates'
 import { registerVoices } from './voices'
 
 // Tests run with their own data folder so they never touch (or depend on) a real user's voices and settings.
@@ -40,7 +44,7 @@ let clearingModels = false
  * folder and served from disk after that. Only public model repos of known organisations are allowed.
  */
 async function serveModelFile(rel: string, request: Request): Promise<Response> {
-  if (!/^(onnx-community|Xenova)\/[\w.-]+\/resolve\/[\w.-]+\/[\w./-]+$/.test(rel) || rel.includes('..')) return new Response('forbidden', { status: 403 })
+  if (rel.includes('..') || (!SPEECH_GRAPH_PATHS.has(rel) && !/^(onnx-community|Xenova)\/[\w.-]+\/resolve\/[\w.-]+\/[\w./-]+$/.test(rel))) return new Response('forbidden', { status: 403 })
   const local = join(modelsDir(), 'hf', ...rel.split('/'))
   if (existsSync(local)) return serveFile(local, request)
   if (clearingModels) return new Response('Model storage is being cleared', { status: 503 })
@@ -123,18 +127,23 @@ let nextHandle = 1
 
 function registerIPC(): void {
   registerAI()
+  registerAssetLibrary(sharedDir)
+  registerVideoSkills()
   registerBrand()
   registerRecorder()
+  registerReleaseUpdates(!app.isPackaged || !!testJobs)
   registerVoices()
   ipcMain.handle('app:info', () => ({
     platform: process.platform, version: app.getVersion(), sharedURL: 'media://shared', sharedPath: sharedDir, testJobs: testJobs ? true : false,
     downloads: app.getPath('downloads'), locale: app.getLocale()
   }))
 
-  ipcMain.handle('dialog:openMedia', async (e) => {
+  ipcMain.handle('dialog:openMedia', async (e, kind?: 'audio') => {
+    const audio = kind === 'audio'
     const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender)!, {
-      properties: ['openFile', 'multiSelections'],
-      filters: [{ name: 'Media', extensions: ['mp4', 'mov', 'm4v', 'webm', 'mkv', 'mp3', 'm4a', 'wav', 'aac', 'ogg', 'flac', 'png', 'apng', 'jpg', 'jpeg', 'webp', 'gif'] }]
+      properties: audio ? ['openFile'] : ['openFile', 'multiSelections'],
+      filters: audio ? [{ name: 'Audio', extensions: ['mp3', 'm4a', 'wav', 'aac', 'ogg', 'flac', 'webm', 'aiff'] }]
+        : [{ name: 'Media', extensions: ['mp4', 'mov', 'm4v', 'webm', 'mkv', 'mp3', 'm4a', 'wav', 'aac', 'ogg', 'flac', 'png', 'apng', 'jpg', 'jpeg', 'webp', 'gif'] }]
     })
     return r.canceled ? [] : r.filePaths
   })

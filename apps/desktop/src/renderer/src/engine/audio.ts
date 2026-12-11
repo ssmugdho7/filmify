@@ -47,7 +47,7 @@ export function envelope(clip: Clip, voice: Range[], duckLevel: number | undefin
 
 /** Speech intervals: clips on unmuted audio tracks named "Voice". */
 export function voiceRanges(p: Project): Range[] {
-  return p.tracks.filter((t) => t.kind === 'audio' && t.name === 'Voice' && !t.isMuted).flatMap((t) => t.clips.map((c) => ({ start: c.start, end: clipEnd(c) })))
+  return p.tracks.filter((t) => t.kind === 'audio' && t.name === 'Voice' && !t.isMuted).flatMap((t) => t.clips.filter((c) => !c.disabled && c.volume > 0).map((c) => ({ start: c.start, end: clipEnd(c) })))
 }
 
 export interface AudibleClip { clip: Clip; item: MediaItem; isMusic: boolean }
@@ -59,7 +59,7 @@ export function audibleClips(p: Project): AudibleClip[] {
   for (const track of p.tracks) {
     if (track.kind === 'caption' || track.isMuted) continue
     for (const clip of track.clips) {
-      if (clip.volume === 0 || contentKind(clip.content) !== 'media') continue
+      if (clip.disabled || clip.volume === 0 || contentKind(clip.content) !== 'media') continue
       const item = media.get(contentValue(clip.content, 'media')!)
       if (!item || item.kind === 'image') continue
       out.push({ clip, item, isMusic: track.name !== 'Voice' })

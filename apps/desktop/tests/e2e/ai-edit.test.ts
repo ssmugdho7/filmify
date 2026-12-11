@@ -34,11 +34,15 @@ it('reviews text, a brief and an image with a configured model, applies once and
     try {
       const asset = png(join(dir, 'cover.png'), 640, 360, [100, 40, 150])
       await answerDialogs(app, [asset])
-      await pick('nav-editor').click()
       await pick('empty-import').click()
       await pick('clip').first().waitFor()
       await pick('tool-aiEdit').click()
-      await pick('ai-edit-panel').getByRole('button', { name: 'Set up an AI text model' }).waitFor()
+      await pick('ai-edit-prompt').fill('Keep this edit brief while I configure my model.')
+      await pick('ai-edit-setup').click()
+      await page.getByRole('dialog', { name: 'AI Providers' }).waitFor()
+      await page.keyboard.press('Escape')
+      expect(await pick('ai-edit-prompt').inputValue()).toContain('configure my model')
+      expect(await state(page, '(s) => s.page')).toBe('editor')
       await pick('tool-aiEdit').click()
       await page.evaluate((port) => window.api.saveAISettings({
         tokenSaver: true,

@@ -1,0 +1,1450 @@
+[
+  {
+    "id": "workspace",
+    "group": "Start",
+    "title": "Set up your workspace",
+    "bn": "এডিটিং ওয়ার্কস্পেস",
+    "steps": [
+      {
+        "title": "Meet the editor",
+        "start": 0,
+        "end": 11.941,
+        "spoken": "We are making a short coffee tutorial for YouTube. Start with a project name. The media library is on the left, the preview is in the middle, and the timeline runs along the bottom.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 8.085,
+            "text": "We are making a short coffee tutorial for YouTube. Start with a\nproject name. The media library is on the left, the preview is"
+          },
+          {
+            "start": 8.085,
+            "end": 11.43,
+            "text": "in the middle, and the timeline runs along the bottom."
+          }
+        ]
+      },
+      {
+        "title": "Bring in footage",
+        "start": 11.941,
+        "end": 22.082,
+        "spoken": "Choose Add Media to import and place footage on the timeline. Choose Import Media at the top left to keep files in the library until you need them.",
+        "captions": [
+          {
+            "start": 12.221,
+            "end": 20.29,
+            "text": "Choose Add Media to import and place footage on the timeline.\nChoose Import Media at the top left to keep files in the library"
+          },
+          {
+            "start": 20.29,
+            "end": 21.571,
+            "text": "until you need them."
+          }
+        ]
+      },
+      {
+        "title": "Make room for your edit",
+        "start": 22.082,
+        "end": 33.623,
+        "spoken": "Open View to hide the library, toggle clip tools, or change the timeline height. You can also drag the pane dividers. Open the inspector with the icon on the right edge.",
+        "captions": [
+          {
+            "start": 22.362,
+            "end": 30.443,
+            "text": "Open View to hide the library, toggle clip tools, or change the\ntimeline height. You can also drag the pane dividers. Open the"
+          },
+          {
+            "start": 30.443,
+            "end": 33.137,
+            "text": "inspector with the icon on the right edge."
+          }
+        ]
+      },
+      {
+        "title": "Get help as you work",
+        "start": 33.623,
+        "end": 46.031,
+        "spoken": "Click the question mark or press the question mark key. Ask a question to get editing steps and open the relevant tool. The help window also has a feature tour and keyboard shortcuts.",
+        "captions": [
+          {
+            "start": 33.903,
+            "end": 41.759,
+            "text": "Click the question mark or press the question mark key. Ask a\nquestion to get editing steps and open the relevant tool. The"
+          },
+          {
+            "start": 41.759,
+            "end": 45.528,
+            "text": "help window also has a feature tour and keyboard shortcuts."
+          }
+        ]
+      }
+    ],
+    "duration": 46.038
+  },
+  {
+    "id": "source",
+    "group": "Start",
+    "title": "Import and pre-trim footage",
+    "bn": "মিডিয়া ইমপোর্ট ও প্রি-ট্রিম",
+    "steps": [
+      {
+        "title": "Find a shot",
+        "start": 0,
+        "end": 10.408,
+        "spoken": "Search the media library by name or filter by media type. Click a card to add the entire file, or drag a card to position it on the timeline.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 8.989,
+            "text": "Search the media library by name or filter by media type. Click\na card to add the entire file, or drag a card to position it on"
+          },
+          {
+            "start": 8.989,
+            "end": 9.88,
+            "text": "the timeline."
+          }
+        ]
+      },
+      {
+        "title": "Open the source monitor",
+        "start": 10.408,
+        "end": 19.016,
+        "spoken": "For a longer recording, use the small scissors on the media card. The source monitor lets you choose just the section you need.",
+        "captions": [
+          {
+            "start": 10.688,
+            "end": 18.226,
+            "text": "For a longer recording, use the small scissors on the media\ncard. The source monitor lets you choose just the section you"
+          },
+          {
+            "start": 18.226,
+            "end": 18.538,
+            "text": "need."
+          }
+        ]
+      },
+      {
+        "title": "Mark in and out",
+        "start": 19.016,
+        "end": 29.29,
+        "spoken": "Scrub to the beginning and click Mark In. Scrub forward to the end, click Mark Out, then insert the marked range. The original media stays intact.",
+        "captions": [
+          {
+            "start": 19.296,
+            "end": 27.529,
+            "text": "Scrub to the beginning and click Mark In. Scrub forward to the\nend, click Mark Out, then insert the marked range. The original"
+          },
+          {
+            "start": 27.529,
+            "end": 28.771,
+            "text": "media stays intact."
+          }
+        ]
+      }
+    ],
+    "duration": 29.33
+  },
+  {
+    "id": "rough-cut",
+    "group": "Start",
+    "title": "Assemble and trim the rough cut",
+    "bn": "রাফ কাট সাজানো ও ট্রিম",
+    "steps": [
+      {
+        "title": "Place the playhead",
+        "start": 0,
+        "end": 11.008,
+        "spoken": "Build the coffee sequence with a wide shot, a close-up, then the final cup. Click in the timeline ruler to move the playhead. Space plays or pauses the preview.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 8.299,
+            "text": "Build the coffee sequence with a wide shot, a close-up, then the\nfinal cup. Click in the timeline ruler to move the playhead."
+          },
+          {
+            "start": 8.299,
+            "end": 10.48,
+            "text": "Space plays or pauses the preview."
+          }
+        ]
+      },
+      {
+        "title": "Split and remove a section",
+        "start": 11.008,
+        "end": 22.216,
+        "spoken": "Select a clip, place the playhead, and press S or click Split. Select the unwanted segment and press Delete. Filmify closes the gap on the main video track.",
+        "captions": [
+          {
+            "start": 11.288,
+            "end": 19.809,
+            "text": "Select a clip, place the playhead, and press S or click Split.\nSelect the unwanted segment and press Delete. Filmify closes the"
+          },
+          {
+            "start": 19.809,
+            "end": 21.688,
+            "text": "gap on the main video track."
+          }
+        ]
+      },
+      {
+        "title": "Fine-tune the cut",
+        "start": 22.216,
+        "end": 32.757,
+        "spoken": "Drag the left or right edge of a clip to trim it. Drag the body to change its order. Snap helps align with edges, and Fit Timeline shows the full edit.",
+        "captions": [
+          {
+            "start": 22.496,
+            "end": 30.341,
+            "text": "Drag the left or right edge of a clip to trim it. Drag the body\nto change its order. Snap helps align with edges, and Fit"
+          },
+          {
+            "start": 30.341,
+            "end": 32.221,
+            "text": "Timeline shows the full edit."
+          }
+        ]
+      },
+      {
+        "title": "Recover an edit",
+        "start": 32.757,
+        "end": 43.298,
+        "spoken": "Undo takes you back one edit. Redo restores it. Use these while experimenting, or duplicate a clip to make another version without losing the original.",
+        "captions": [
+          {
+            "start": 33.037,
+            "end": 40.967,
+            "text": "Undo takes you back one edit. Redo restores it. Use these while\nexperimenting, or duplicate a clip to make another version"
+          },
+          {
+            "start": 40.967,
+            "end": 42.787,
+            "text": "without losing the original."
+          }
+        ]
+      }
+    ],
+    "duration": 43.338
+  },
+  {
+    "id": "tracks",
+    "group": "Start",
+    "title": "Organize tracks and layers",
+    "bn": "ট্র্যাক ও লেয়ার সাজানো",
+    "steps": [
+      {
+        "title": "Keep layers separate",
+        "start": 0,
+        "end": 12.608,
+        "spoken": "Keep your main shots on Video One and place titles, overlays, and graphics above the picture. Music and captions have their own tracks. The timeline can scroll as more tracks are added.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 8.168,
+            "text": "Keep your main shots on Video One and place titles, overlays,\nand graphics above the picture. Music and captions have their"
+          },
+          {
+            "start": 8.168,
+            "end": 12.08,
+            "text": "own tracks. The timeline can scroll as more tracks are added."
+          }
+        ]
+      },
+      {
+        "title": "Lock, hide, or mute a track",
+        "start": 12.608,
+        "end": 24.816,
+        "spoken": "The lock prevents accidental changes. The visibility control hides a visual track or mutes an audio track. This is useful when you need to isolate a layer to see or hear it.",
+        "captions": [
+          {
+            "start": 12.888,
+            "end": 20.908,
+            "text": "The lock prevents accidental changes. The visibility control\nhides a visual track or mutes an audio track. This is useful"
+          },
+          {
+            "start": 20.908,
+            "end": 24.288,
+            "text": "when you need to isolate a layer to see or hear it."
+          }
+        ]
+      },
+      {
+        "title": "Change what sits on top",
+        "start": 24.816,
+        "end": 38.824,
+        "spoken": "Double-click a visual clip to open its inspector. Use the layer order controls to move it in front of or behind overlapping items. Disable a single clip in the clip tools to compare the result.",
+        "captions": [
+          {
+            "start": 25.096,
+            "end": 33.552,
+            "text": "Double-click a visual clip to open its inspector. Use the layer\norder controls to move it in front of or behind overlapping"
+          },
+          {
+            "start": 33.552,
+            "end": 38.296,
+            "text": "items. Disable a single clip in the clip tools to compare the\nresult."
+          }
+        ]
+      }
+    ],
+    "duration": 38.831
+  },
+  {
+    "id": "transform",
+    "group": "Build",
+    "title": "Resize, place, and replace media",
+    "bn": "মিডিয়ার আকার, অবস্থান ও প্রতিস্থাপন",
+    "steps": [
+      {
+        "title": "Edit on the canvas",
+        "start": 0,
+        "end": 10.941,
+        "spoken": "Double-click the video or its timeline clip. Drag it to place it. Pull a corner to scale the whole layer, or use the side or top handle to resize one axis.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 8.453,
+            "text": "Double-click the video or its timeline clip. Drag it to place\nit. Pull a corner to scale the whole layer, or use the side or"
+          },
+          {
+            "start": 8.453,
+            "end": 10.43,
+            "text": "top handle to resize one axis."
+          }
+        ]
+      },
+      {
+        "title": "Enter exact values",
+        "start": 10.941,
+        "end": 23.482,
+        "spoken": "In the inspector, set position, scale, stretch, rotation, and opacity. Width and height can be adjusted separately when an image or graphic needs to occupy a specific space.",
+        "captions": [
+          {
+            "start": 11.221,
+            "end": 19.573,
+            "text": "In the inspector, set position, scale, stretch, rotation, and\nopacity. Width and height can be adjusted separately when an"
+          },
+          {
+            "start": 19.573,
+            "end": 22.996,
+            "text": "image or graphic needs to occupy a specific space."
+          }
+        ]
+      },
+      {
+        "title": "Swap a shot",
+        "start": 23.482,
+        "end": 35.623,
+        "spoken": "Select a media clip and use Replace to choose another source. For a template placeholder, use Replace Shot. A replacement video for a placeholder needs to be long enough for the slot.",
+        "captions": [
+          {
+            "start": 23.762,
+            "end": 31.325,
+            "text": "Select a media clip and use Replace to choose another source.\nFor a template placeholder, use Replace Shot. A replacement"
+          },
+          {
+            "start": 31.325,
+            "end": 35.137,
+            "text": "video for a placeholder needs to be long enough for the slot."
+          }
+        ]
+      }
+    ],
+    "duration": 35.63
+  },
+  {
+    "id": "titles",
+    "group": "Build",
+    "title": "Style and animate titles",
+    "bn": "টাইটেল স্টাইল ও অ্যানিমেশন",
+    "steps": [
+      {
+        "title": "Add a title",
+        "start": 0,
+        "end": 9.874,
+        "spoken": "Put the playhead over the first shot. Open Text and choose Add Text, then type the title in the inspector or the text field in the clip toolbar.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 8.276,
+            "text": "Put the playhead over the first shot. Open Text and choose Add\nText, then type the title in the inspector or the text field in"
+          },
+          {
+            "start": 8.276,
+            "end": 9.355,
+            "text": "the clip toolbar."
+          }
+        ]
+      },
+      {
+        "title": "Make the text readable",
+        "start": 9.874,
+        "end": 22.548,
+        "spoken": "Pick a font, size and color. Use outline or a background box when the footage is busy. Adjust alignment and wrapping for longer lines, and trim the title to its intended screen time.",
+        "captions": [
+          {
+            "start": 10.154,
+            "end": 18.044,
+            "text": "Pick a font, size and color. Use outline or a background box\nwhen the footage is busy. Adjust alignment and wrapping for"
+          },
+          {
+            "start": 18.044,
+            "end": 22.054,
+            "text": "longer lines, and trim the title to its intended screen time."
+          }
+        ]
+      },
+      {
+        "title": "Give the title motion",
+        "start": 22.548,
+        "end": 32.889,
+        "spoken": "Choose a text animation such as slide or typewriter. Play from before the title to see it enter. You can select another animation or set it to None.",
+        "captions": [
+          {
+            "start": 22.828,
+            "end": 30.559,
+            "text": "Choose a text animation such as slide or typewriter. Play from\nbefore the title to see it enter. You can select another"
+          },
+          {
+            "start": 30.559,
+            "end": 32.378,
+            "text": "animation or set it to None."
+          }
+        ]
+      }
+    ],
+    "duration": 32.929
+  },
+  {
+    "id": "graphics",
+    "group": "Build",
+    "title": "Add graphics, stickers, and motion",
+    "bn": "গ্রাফিক, স্টিকার ও মোশন",
+    "steps": [
+      {
+        "title": "Point to the detail",
+        "start": 0,
+        "end": 11.141,
+        "spoken": "Open More Tools, then Motion. Choose an arrow, circle, rectangle, or line to create an editable graphic. An arrow helps show where the water should land.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 8.403,
+            "text": "Open More Tools, then Motion. Choose an arrow, circle,\nrectangle, or line to create an editable graphic. An arrow helps"
+          },
+          {
+            "start": 8.403,
+            "end": 10.655,
+            "text": "show where the water should land."
+          }
+        ]
+      },
+      {
+        "title": "Style and place the graphic",
+        "start": 11.141,
+        "end": 22.482,
+        "spoken": "Drag it into position in the preview. Select the graphic in the timeline for its size, color, and layer order. Trim its edges so it disappears when the shot changes.",
+        "captions": [
+          {
+            "start": 11.421,
+            "end": 19.636,
+            "text": "Drag it into position in the preview. Select the graphic in the\ntimeline for its size, color, and layer order. Trim its edges so"
+          },
+          {
+            "start": 19.636,
+            "end": 21.946,
+            "text": "it disappears when the shot changes."
+          }
+        ]
+      },
+      {
+        "title": "Use a sticker or animated overlay",
+        "start": 22.482,
+        "end": 34.49,
+        "spoken": "The Stickers panel inserts emoji or imports a GIF. Motion also offers animated presets. Add these on overlay tracks so the video underneath remains editable.",
+        "captions": [
+          {
+            "start": 22.762,
+            "end": 31.56,
+            "text": "The Stickers panel inserts emoji or imports a GIF. Motion also\noffers animated presets. Add these on overlay tracks so the"
+          },
+          {
+            "start": 31.56,
+            "end": 34.012,
+            "text": "video underneath remains editable."
+          }
+        ]
+      }
+    ],
+    "duration": 34.529
+  },
+  {
+    "id": "assets",
+    "group": "Build",
+    "title": "Use templates, hooks, and skills",
+    "bn": "টেমপ্লেট, হুক ও স্কিলস",
+    "steps": [
+      {
+        "title": "Browse ready-made projects",
+        "start": 0,
+        "end": 13.808,
+        "spoken": "Open the Asset Library and choose Project Templates. Filter by format or purpose. Preview a card before opening it as a draft. Save your existing edit before replacing the timeline with a draft.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 8.767,
+            "text": "Open the Asset Library and choose Project Templates. Filter by\nformat or purpose. Preview a card before opening it as a draft."
+          },
+          {
+            "start": 8.767,
+            "end": 13.28,
+            "text": "Save your existing edit before replacing the timeline with a\ndraft."
+          }
+        ]
+      },
+      {
+        "title": "Browse editable assets",
+        "start": 13.808,
+        "end": 25.749,
+        "spoken": "Use the Motion tab to preview a graphic and add it to the current timeline. Check whether an item opens a full project or inserts a layer before you click its primary button.",
+        "captions": [
+          {
+            "start": 14.088,
+            "end": 21.904,
+            "text": "Use the Motion tab to preview a graphic and add it to the\ncurrent timeline. Check whether an item opens a full project or"
+          },
+          {
+            "start": 21.904,
+            "end": 25.263,
+            "text": "inserts a layer before you click its primary button."
+          }
+        ]
+      },
+      {
+        "title": "Give the opening a job",
+        "start": 25.749,
+        "end": 35.557,
+        "spoken": "Open Hooks to browse opening lines and visuals. Choose an opener that promises the result clearly, then edit its copy for your own footage.",
+        "captions": [
+          {
+            "start": 26.029,
+            "end": 34.246,
+            "text": "Open Hooks to browse opening lines and visuals. Choose an opener\nthat promises the result clearly, then edit its copy for your"
+          },
+          {
+            "start": 34.246,
+            "end": 35.029,
+            "text": "own footage."
+          }
+        ]
+      },
+      {
+        "title": "Find additional material",
+        "start": 35.557,
+        "end": 48.365,
+        "spoken": "Open Skills from the media area. Search the available examples or install a skill from a trusted folder or repository. Preview the result and check its license before publishing.",
+        "captions": [
+          {
+            "start": 35.837,
+            "end": 44.415,
+            "text": "Open Skills from the media area. Search the available examples\nor install a skill from a trusted folder or repository. Preview"
+          },
+          {
+            "start": 44.415,
+            "end": 47.887,
+            "text": "the result and check its license before publishing."
+          }
+        ]
+      }
+    ],
+    "duration": 48.438
+  },
+  {
+    "id": "annotations",
+    "group": "Build",
+    "title": "Draw callouts and freeze a frame",
+    "bn": "অ্যানোটেশন ও ফ্রিজ ফ্রেম",
+    "steps": [
+      {
+        "title": "Turn on annotation",
+        "start": 0,
+        "end": 9.341,
+        "spoken": "Pause where you want the viewer to look, then choose Annotate. Pick a pen, highlighter, or arrow and set the color, thickness, and on-screen hold.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 7.688,
+            "text": "Pause where you want the viewer to look, then choose Annotate.\nPick a pen, highlighter, or arrow and set the color, thickness,"
+          },
+          {
+            "start": 7.688,
+            "end": 8.805,
+            "text": "and on-screen hold."
+          }
+        ]
+      },
+      {
+        "title": "Mark the image",
+        "start": 9.341,
+        "end": 20.349,
+        "spoken": "Draw on the preview. The annotation appears on its own layer and plays for the selected duration. Select or trim it on the timeline like other overlays.",
+        "captions": [
+          {
+            "start": 9.621,
+            "end": 17.882,
+            "text": "Draw on the preview. The annotation appears on its own layer and\nplays for the selected duration. Select or trim it on the"
+          },
+          {
+            "start": 17.882,
+            "end": 19.846,
+            "text": "timeline like other overlays."
+          }
+        ]
+      },
+      {
+        "title": "Hold a frame for longer",
+        "start": 20.349,
+        "end": 31.623,
+        "spoken": "To pause the footage itself, select a video clip and move the playhead to the frame. Choose Freeze Frame in the clip tools. Use the new still as an extra beat in the edit.",
+        "captions": [
+          {
+            "start": 20.629,
+            "end": 28.226,
+            "text": "To pause the footage itself, select a video clip and move the\nplayhead to the frame. Choose Freeze Frame in the clip tools."
+          },
+          {
+            "start": 28.226,
+            "end": 31.129,
+            "text": "Use the new still as an extra beat in the edit."
+          }
+        ]
+      }
+    ],
+    "duration": 31.63
+  },
+  {
+    "id": "sound",
+    "group": "Build",
+    "title": "Mix clip audio, music, and effects",
+    "bn": "ক্লিপের অডিও, মিউজিক ও ইফেক্ট মিক্স",
+    "steps": [
+      {
+        "title": "Mute or level a clip",
+        "start": 0,
+        "end": 13.741,
+        "spoken": "Select a video or audio clip and open Audio. Mute silences only that clip and remembers its previous level. The volume control lets you bring noisy footage down without muting it completely.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 8.913,
+            "text": "Select a video or audio clip and open Audio. Mute silences only\nthat clip and remembers its previous level. The volume control"
+          },
+          {
+            "start": 8.913,
+            "end": 13.23,
+            "text": "lets you bring noisy footage down without muting it completely."
+          }
+        ]
+      },
+      {
+        "title": "Edit sound on its own",
+        "start": 13.741,
+        "end": 24.149,
+        "spoken": "Detach Audio puts the sound on a separate track, where you can split, trim, or fade it independently. Use fade in and fade out to soften the ends.",
+        "captions": [
+          {
+            "start": 14.021,
+            "end": 22.363,
+            "text": "Detach Audio puts the sound on a separate track, where you can\nsplit, trim, or fade it independently. Use fade in and fade out"
+          },
+          {
+            "start": 22.363,
+            "end": 23.621,
+            "text": "to soften the ends."
+          }
+        ]
+      },
+      {
+        "title": "Add music and sound effects",
+        "start": 24.149,
+        "end": 36.357,
+        "spoken": "Audition the music and sound effects in the Audio panel. Insert a bed beneath the narration and use short effects for specific edit points. Keep them quieter than the spoken track.",
+        "captions": [
+          {
+            "start": 24.429,
+            "end": 32.454,
+            "text": "Audition the music and sound effects in the Audio panel. Insert\na bed beneath the narration and use short effects for specific"
+          },
+          {
+            "start": 32.454,
+            "end": 35.829,
+            "text": "edit points. Keep them quieter than the spoken track."
+          }
+        ]
+      },
+      {
+        "title": "Make room for speech",
+        "start": 36.357,
+        "end": 48.765,
+        "spoken": "Turn on automatic ducking with narration on the Voice track. That lowers the background bed during speech. Listen across the beginning and end of each voice segment to verify the mix.",
+        "captions": [
+          {
+            "start": 36.637,
+            "end": 44.557,
+            "text": "Turn on automatic ducking with narration on the Voice track.\nThat lowers the background bed during speech. Listen across the"
+          },
+          {
+            "start": 44.557,
+            "end": 48.262,
+            "text": "beginning and end of each voice segment to verify the mix."
+          }
+        ]
+      }
+    ],
+    "duration": 48.838
+  },
+  {
+    "id": "voice",
+    "group": "Build",
+    "title": "Record, import, and clean narration",
+    "bn": "ভয়েস রেকর্ড, ইমপোর্ট ও পরিষ্কার",
+    "steps": [
+      {
+        "title": "Choose a narration starting point",
+        "start": 0,
+        "end": 8.674,
+        "spoken": "Put the playhead where the voice line should start and open Voice. Use Import to place an existing audio file on the Voice track.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 7.81,
+            "text": "Put the playhead where the voice line should start and open\nVoice. Use Import to place an existing audio file on the Voice"
+          },
+          {
+            "start": 7.81,
+            "end": 8.18,
+            "text": "track."
+          }
+        ]
+      },
+      {
+        "title": "Record with a microphone",
+        "start": 8.674,
+        "end": 19.415,
+        "spoken": "Choose Record and allow microphone access if prompted. Read while the edit plays, then stop. Trim the recorded clip or move it to line it up with the action.",
+        "captions": [
+          {
+            "start": 8.954,
+            "end": 16.819,
+            "text": "Choose Record and allow microphone access if prompted. Read\nwhile the edit plays, then stop. Trim the recorded clip or move"
+          },
+          {
+            "start": 16.819,
+            "end": 18.929,
+            "text": "it to line it up with the action."
+          }
+        ]
+      },
+      {
+        "title": "Polish the voice",
+        "start": 19.415,
+        "end": 32.223,
+        "spoken": "Select the voice clip. Try Reduce Noise, normalization, or a voice preset in the Voice panel. Apply the settings, listen to the result, and use Original if you need to reset the effects.",
+        "captions": [
+          {
+            "start": 19.695,
+            "end": 27.707,
+            "text": "Select the voice clip. Try Reduce Noise, normalization, or a\nvoice preset in the Voice panel. Apply the settings, listen to"
+          },
+          {
+            "start": 27.707,
+            "end": 31.745,
+            "text": "the result, and use Original if you need to reset the effects."
+          }
+        ]
+      }
+    ],
+    "duration": 32.23
+  },
+  {
+    "id": "captions",
+    "group": "Build",
+    "title": "Generate, style, and correct captions",
+    "bn": "ক্যাপশন তৈরি, স্টাইল ও সংশোধন",
+    "steps": [
+      {
+        "title": "Choose a transcription source",
+        "start": 0,
+        "end": 11.608,
+        "spoken": "Open Captions, then Auto Caption. Select the audio source and language. The on-device model may need a download on first use. You can also add a caption by hand.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 8.737,
+            "text": "Open Captions, then Auto Caption. Select the audio source and\nlanguage. The on-device model may need a download on first use."
+          },
+          {
+            "start": 8.737,
+            "end": 11.105,
+            "text": "You can also add a caption by hand."
+          }
+        ]
+      },
+      {
+        "title": "Correct the yellow caption cue",
+        "start": 11.608,
+        "end": 23.616,
+        "spoken": "Double-click a yellow cue on the timeline, or its caption in the preview. Edit the text on the right, and correct start and end times. Split or merge cues when a line is too long.",
+        "captions": [
+          {
+            "start": 11.888,
+            "end": 19.897,
+            "text": "Double-click a yellow cue on the timeline, or its caption in the\npreview. Edit the text on the right, and correct start and end"
+          },
+          {
+            "start": 19.897,
+            "end": 23.113,
+            "text": "times. Split or merge cues when a line is too long."
+          }
+        ]
+      },
+      {
+        "title": "Choose a style and check the timing",
+        "start": 23.616,
+        "end": 37.29,
+        "spoken": "Preview a caption style from the Captions panel. Play the segment to catch late words or awkward breaks. Use Export Subtitles to make an S R T file for platforms that support separate captions.",
+        "captions": [
+          {
+            "start": 23.896,
+            "end": 31.608,
+            "text": "Preview a caption style from the Captions panel. Play the\nsegment to catch late words or awkward breaks. Use Export"
+          },
+          {
+            "start": 31.608,
+            "end": 36.771,
+            "text": "Subtitles to make an S R T file for platforms that support\nseparate captions."
+          }
+        ]
+      }
+    ],
+    "duration": 37.33
+  },
+  {
+    "id": "zoom",
+    "group": "Advanced",
+    "title": "Zoom in, hold, and return",
+    "bn": "জুম ইন, হোল্ড ও আগের ফ্রেমে ফেরা",
+    "steps": [
+      {
+        "title": "Choose the exact moment",
+        "start": 0,
+        "end": 10.808,
+        "spoken": "Select the close-up shot and set the playhead a little before the detail. Open Zoom with Z or More Tools. Set a hold of two seconds for the demonstration.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 8.359,
+            "text": "Select the close-up shot and set the playhead a little before\nthe detail. Open Zoom with Z or More Tools. Set a hold of two"
+          },
+          {
+            "start": 8.359,
+            "end": 10.33,
+            "text": "seconds for the demonstration."
+          }
+        ]
+      },
+      {
+        "title": "Pick the spot to emphasize",
+        "start": 10.808,
+        "end": 22.482,
+        "spoken": "Choose Zoom Here and click the detail in the preview. The camera moves toward the point and holds. Use a quick punch for emphasis, or a slower push for a more deliberate reveal.",
+        "captions": [
+          {
+            "start": 11.088,
+            "end": 18.52,
+            "text": "Choose Zoom Here and click the detail in the preview. The camera\nmoves toward the point and holds. Use a quick punch for"
+          },
+          {
+            "start": 18.52,
+            "end": 21.988,
+            "text": "emphasis, or a slower push for a more deliberate reveal."
+          }
+        ]
+      },
+      {
+        "title": "Watch the framing return",
+        "start": 22.482,
+        "end": 34.623,
+        "spoken": "Play past the hold to see the layer return to its prior framing. Leave enough time on both sides of the detail. Open the inspector if you want to refine the keyframes manually.",
+        "captions": [
+          {
+            "start": 22.762,
+            "end": 30.562,
+            "text": "Play past the hold to see the layer return to its prior framing.\nLeave enough time on both sides of the detail. Open the"
+          },
+          {
+            "start": 30.562,
+            "end": 34.137,
+            "text": "inspector if you want to refine the keyframes manually."
+          }
+        ]
+      }
+    ],
+    "duration": 34.63
+  },
+  {
+    "id": "keyframes",
+    "group": "Advanced",
+    "title": "Animate layers with keyframes",
+    "bn": "কিফ্রেম দিয়ে লেয়ার অ্যানিমেট",
+    "steps": [
+      {
+        "title": "Set the starting state",
+        "start": 0,
+        "end": 11.008,
+        "spoken": "Select an overlay or video clip and open the inspector. At the first point in time, set its placement and scale, then add a keyframe in the Keyframes section.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 8.271,
+            "text": "Select an overlay or video clip and open the inspector. At the\nfirst point in time, set its placement and scale, then add a"
+          },
+          {
+            "start": 8.271,
+            "end": 10.48,
+            "text": "keyframe in the Keyframes section."
+          }
+        ]
+      },
+      {
+        "title": "Set an ending state",
+        "start": 11.008,
+        "end": 23.549,
+        "spoken": "Move the playhead forward, change the transform, and add another keyframe. You can animate position, scale, rotation, or opacity. The editor interpolates between the saved states.",
+        "captions": [
+          {
+            "start": 11.288,
+            "end": 19.803,
+            "text": "Move the playhead forward, change the transform, and add another\nkeyframe. You can animate position, scale, rotation, or opacity."
+          },
+          {
+            "start": 19.803,
+            "end": 23.038,
+            "text": "The editor interpolates between the saved states."
+          }
+        ]
+      },
+      {
+        "title": "Check the motion in context",
+        "start": 23.549,
+        "end": 35.623,
+        "spoken": "Play from before the first keyframe. Leave time for the viewer to recognize the movement. Jump to or remove keyframes using the inspector if the motion is too early or abrupt.",
+        "captions": [
+          {
+            "start": 23.829,
+            "end": 32.077,
+            "text": "Play from before the first keyframe. Leave time for the viewer\nto recognize the movement. Jump to or remove keyframes using the"
+          },
+          {
+            "start": 32.077,
+            "end": 35.129,
+            "text": "inspector if the motion is too early or abrupt."
+          }
+        ]
+      }
+    ],
+    "duration": 35.63
+  },
+  {
+    "id": "speed",
+    "group": "Advanced",
+    "title": "Retime video and audio",
+    "bn": "ভিডিও ও অডিওর গতি বদলানো",
+    "steps": [
+      {
+        "title": "Change constant speed",
+        "start": 0,
+        "end": 12.341,
+        "spoken": "Select a video or audio clip and open Speed. Half speed slows the moment. Two times speed shortens it. Watch the timeline after each change because the clip duration changes.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 8.358,
+            "text": "Select a video or audio clip and open Speed. Half speed slows\nthe moment. Two times speed shortens it. Watch the timeline"
+          },
+          {
+            "start": 8.358,
+            "end": 11.83,
+            "text": "after each change because the clip duration changes."
+          }
+        ]
+      },
+      {
+        "title": "Speed up and slow down within a shot",
+        "start": 12.341,
+        "end": 23.749,
+        "spoken": "For video, try a speed ramp preset in the Speed panel to vary the speed within a single clip. Use a slower part for the pour and faster sections on either side.",
+        "captions": [
+          {
+            "start": 12.621,
+            "end": 20.888,
+            "text": "For video, try a speed ramp preset in the Speed panel to vary\nthe speed within a single clip. Use a slower part for the pour"
+          },
+          {
+            "start": 20.888,
+            "end": 23.221,
+            "text": "and faster sections on either side."
+          }
+        ]
+      },
+      {
+        "title": "Check the sound and timing",
+        "start": 23.749,
+        "end": 34.823,
+        "spoken": "Select an audio recording and try its own speed setting. Listen after retiming. Realign narration and captions if a preceding edit changes the timing.",
+        "captions": [
+          {
+            "start": 24.029,
+            "end": 32.649,
+            "text": "Select an audio recording and try its own speed setting. Listen\nafter retiming. Realign narration and captions if a preceding"
+          },
+          {
+            "start": 32.649,
+            "end": 34.304,
+            "text": "edit changes the timing."
+          }
+        ]
+      }
+    ],
+    "duration": 34.83
+  },
+  {
+    "id": "transitions",
+    "group": "Advanced",
+    "title": "Shape a cut with a transition",
+    "bn": "ট্রানজিশন দিয়ে কাট তৈরি",
+    "steps": [
+      {
+        "title": "Choose a cut",
+        "start": 0,
+        "end": 13.141,
+        "spoken": "Click the plus sign at the cut between two video clips. Open Transitions to see the available effects. Start with Crossfade and use more stylized transitions when the story calls for one.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 8.463,
+            "text": "Click the plus sign at the cut between two video clips. Open\nTransitions to see the available effects. Start with Crossfade"
+          },
+          {
+            "start": 8.463,
+            "end": 12.655,
+            "text": "and use more stylized transitions when the story calls for one."
+          }
+        ]
+      },
+      {
+        "title": "Control how long the effect takes",
+        "start": 13.141,
+        "end": 23.949,
+        "spoken": "Adjust the duration slider and preview the cut. A shorter transition keeps the pace moving. Apply to all cuts only when the same effect fits the full sequence.",
+        "captions": [
+          {
+            "start": 13.421,
+            "end": 20.99,
+            "text": "Adjust the duration slider and preview the cut. A shorter\ntransition keeps the pace moving. Apply to all cuts only when"
+          },
+          {
+            "start": 20.99,
+            "end": 23.471,
+            "text": "the same effect fits the full sequence."
+          }
+        ]
+      },
+      {
+        "title": "Preview the join",
+        "start": 23.949,
+        "end": 34.157,
+        "spoken": "Play from before the cut. Check that the next shot arrives at the right moment and the effect does not hide information. Choose None to restore a straight cut.",
+        "captions": [
+          {
+            "start": 24.229,
+            "end": 31.387,
+            "text": "Play from before the cut. Check that the next shot arrives at\nthe right moment and the effect does not hide information."
+          },
+          {
+            "start": 31.387,
+            "end": 33.654,
+            "text": "Choose None to restore a straight cut."
+          }
+        ]
+      }
+    ],
+    "duration": 34.23
+  },
+  {
+    "id": "color",
+    "group": "Advanced",
+    "title": "Correct color and apply filters",
+    "bn": "রং ঠিক করা ও ফিল্টার",
+    "steps": [
+      {
+        "title": "Try a filter on one shot",
+        "start": 0,
+        "end": 11.808,
+        "spoken": "Select the shot, then open Filters. Compare a few looks and pick one that suits the footage. Keep the coffee and skin tones natural if the goal is a practical tutorial.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 8.382,
+            "text": "Select the shot, then open Filters. Compare a few looks and pick\none that suits the footage. Keep the coffee and skin tones"
+          },
+          {
+            "start": 8.382,
+            "end": 11.28,
+            "text": "natural if the goal is a practical tutorial."
+          }
+        ]
+      },
+      {
+        "title": "Match neighbouring shots",
+        "start": 11.808,
+        "end": 22.082,
+        "spoken": "In the inspector, use the color sliders to make small corrections. Compare the shots on both sides of the cut so exposure and color do not jump.",
+        "captions": [
+          {
+            "start": 12.088,
+            "end": 19.529,
+            "text": "In the inspector, use the color sliders to make small\ncorrections. Compare the shots on both sides of the cut so"
+          },
+          {
+            "start": 19.529,
+            "end": 21.588,
+            "text": "exposure and color do not jump."
+          }
+        ]
+      },
+      {
+        "title": "Compare with the source",
+        "start": 22.082,
+        "end": 32.623,
+        "spoken": "Use the neutral filter or reset the color controls to compare. A good starting point is to correct exposure and contrast first, then add a look.",
+        "captions": [
+          {
+            "start": 22.362,
+            "end": 31.021,
+            "text": "Use the neutral filter or reset the color controls to compare. A\ngood starting point is to correct exposure and contrast first,"
+          },
+          {
+            "start": 31.021,
+            "end": 32.112,
+            "text": "then add a look."
+          }
+        ]
+      }
+    ],
+    "duration": 32.63
+  },
+  {
+    "id": "background",
+    "group": "Advanced",
+    "title": "Composite a background or green screen",
+    "bn": "ব্যাকগ্রাউন্ড ও গ্রিন স্ক্রিন কম্পোজিট",
+    "steps": [
+      {
+        "title": "Add a backdrop",
+        "start": 0,
+        "end": 11.874,
+        "spoken": "Open Background and insert a solid or gradient. Keep the backdrop behind the subject by adjusting layer order. Fit can leave room to see this background around the source.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 7.985,
+            "text": "Open Background and insert a solid or gradient. Keep the\nbackdrop behind the subject by adjusting layer order. Fit can"
+          },
+          {
+            "start": 7.985,
+            "end": 11.38,
+            "text": "leave room to see this background around the source."
+          }
+        ]
+      },
+      {
+        "title": "Remove a green background",
+        "start": 11.874,
+        "end": 20.482,
+        "spoken": "Select the green screen layer and double-click to open its inspector. Enable chroma key, then choose the color to remove.",
+        "captions": [
+          {
+            "start": 12.154,
+            "end": 20.004,
+            "text": "Select the green screen layer and double-click to open its\ninspector. Enable chroma key, then choose the color to remove."
+          }
+        ]
+      },
+      {
+        "title": "Clean the edges",
+        "start": 20.482,
+        "end": 32.69,
+        "spoken": "Adjust tolerance until the green disappears. Use softness for cleaner edges. For an image, the Background panel also offers subject cutout when you need a separate foreground.",
+        "captions": [
+          {
+            "start": 20.762,
+            "end": 28.838,
+            "text": "Adjust tolerance until the green disappears. Use softness for\ncleaner edges. For an image, the Background panel also offers"
+          },
+          {
+            "start": 28.838,
+            "end": 32.187,
+            "text": "subject cutout when you need a separate foreground."
+          }
+        ]
+      }
+    ],
+    "duration": 32.729
+  },
+  {
+    "id": "assist",
+    "group": "Advanced",
+    "title": "Plan edits with AI assistance",
+    "bn": "এআই দিয়ে সম্পাদনার পরিকল্পনা",
+    "steps": [
+      {
+        "title": "Give the editor a specific task",
+        "start": 0,
+        "end": 12.474,
+        "spoken": "Open AI Edit and describe one concrete change, such as adding a title or shortening the introduction. You can attach reference media or dictate the request using the microphone.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 8.656,
+            "text": "Open AI Edit and describe one concrete change, such as adding a\ntitle or shortening the introduction. You can attach reference"
+          },
+          {
+            "start": 8.656,
+            "end": 11.98,
+            "text": "media or dictate the request using the microphone."
+          }
+        ]
+      },
+      {
+        "title": "Choose the provider",
+        "start": 12.474,
+        "end": 25.815,
+        "spoken": "If no text model is available, open AI Settings from the panel. Set up and route a compatible provider using your own credentials. Paid operations depend on the provider and your plan.",
+        "captions": [
+          {
+            "start": 12.754,
+            "end": 20.778,
+            "text": "If no text model is available, open AI Settings from the panel.\nSet up and route a compatible provider using your own"
+          },
+          {
+            "start": 20.778,
+            "end": 25.304,
+            "text": "credentials. Paid operations depend on the provider and your\nplan."
+          }
+        ]
+      },
+      {
+        "title": "Review before applying",
+        "start": 25.815,
+        "end": 36.556,
+        "spoken": "Ask for a plan, inspect the proposed edits and preview when offered. Apply only if the changes fit. Use Undo if the result is not what you intended.",
+        "captions": [
+          {
+            "start": 26.095,
+            "end": 34.353,
+            "text": "Ask for a plan, inspect the proposed edits and preview when\noffered. Apply only if the changes fit. Use Undo if the result"
+          },
+          {
+            "start": 34.353,
+            "end": 36.045,
+            "text": "is not what you intended."
+          }
+        ]
+      }
+    ],
+    "duration": 36.629
+  },
+  {
+    "id": "script",
+    "group": "Advanced",
+    "title": "Start a project from a script",
+    "bn": "স্ক্রিপ্ট থেকে প্রজেক্ট শুরু",
+    "steps": [
+      {
+        "title": "Open Script to Video",
+        "start": 0,
+        "end": 8.274,
+        "spoken": "From an empty editor, choose Script to Video. Paste a script with short paragraphs and put each idea in its own scene.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 7.755,
+            "text": "From an empty editor, choose Script to Video. Paste a script\nwith short paragraphs and put each idea in its own scene."
+          }
+        ]
+      },
+      {
+        "title": "Choose a voice and format",
+        "start": 8.274,
+        "end": 21.148,
+        "spoken": "Set the output ratio and choose an available voice. Available system voices depend on your operating system. Optional AI voices may need a model download or a provider key.",
+        "captions": [
+          {
+            "start": 8.554,
+            "end": 17.045,
+            "text": "Set the output ratio and choose an available voice. Available\nsystem voices depend on your operating system. Optional AI"
+          },
+          {
+            "start": 17.045,
+            "end": 20.654,
+            "text": "voices may need a model download or a provider key."
+          }
+        ]
+      },
+      {
+        "title": "Edit the generated scenes",
+        "start": 21.148,
+        "end": 33.089,
+        "spoken": "Create the project, then adjust the generated scenes, narration, and captions on the timeline. Replace placeholders with your footage and check that each scene fits the voice line.",
+        "captions": [
+          {
+            "start": 21.428,
+            "end": 29.214,
+            "text": "Create the project, then adjust the generated scenes, narration,\nand captions on the timeline. Replace placeholders with your"
+          },
+          {
+            "start": 29.214,
+            "end": 32.578,
+            "text": "footage and check that each scene fits the voice line."
+          }
+        ]
+      }
+    ],
+    "duration": 33.129
+  },
+  {
+    "id": "format",
+    "group": "Finish",
+    "title": "Reframe for YouTube and Shorts",
+    "bn": "ইউটিউব ও শর্টসের জন্য রিফ্রেম",
+    "steps": [
+      {
+        "title": "Set the main project canvas",
+        "start": 0,
+        "end": 11.941,
+        "spoken": "In Project Settings, choose a frame rate or set a custom width and height. Use the aspect picker for a standard shape. For this YouTube tutorial, begin with sixteen by nine.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 8.513,
+            "text": "In Project Settings, choose a frame rate or set a custom width\nand height. Use the aspect picker for a standard shape. For this"
+          },
+          {
+            "start": 8.513,
+            "end": 11.43,
+            "text": "YouTube tutorial, begin with sixteen by nine."
+          }
+        ]
+      },
+      {
+        "title": "Build a vertical version",
+        "start": 11.941,
+        "end": 28.615,
+        "spoken": "Choose nine by sixteen for Shorts and scrub the important shots. Use the Canvas panel to adjust the scale and reposition the subject as needed. Fit and fill are also available as options when reframing to a different export preset.",
+        "captions": [
+          {
+            "start": 12.221,
+            "end": 20.766,
+            "text": "Choose nine by sixteen for Shorts and scrub the important shots.\nUse the Canvas panel to adjust the scale and reposition the"
+          },
+          {
+            "start": 20.766,
+            "end": 28.071,
+            "text": "subject as needed. Fit and fill are also available as options\nwhen reframing to a different export preset."
+          }
+        ]
+      },
+      {
+        "title": "Keep text away from the edges",
+        "start": 28.615,
+        "end": 39.223,
+        "spoken": "Keep text away from where platform buttons will cover the picture. Check titles and captions at the new size and review the opening and ending in Preview mode.",
+        "captions": [
+          {
+            "start": 28.895,
+            "end": 36.314,
+            "text": "Keep text away from where platform buttons will cover the\npicture. Check titles and captions at the new size and review"
+          },
+          {
+            "start": 36.314,
+            "end": 38.745,
+            "text": "the opening and ending in Preview mode."
+          }
+        ]
+      }
+    ],
+    "duration": 39.23
+  },
+  {
+    "id": "delivery",
+    "group": "Finish",
+    "title": "Save, export MP4, and verify",
+    "bn": "সেভ, এমপি৪ এক্সপোর্ট ও যাচাই",
+    "steps": [
+      {
+        "title": "Save an editable project",
+        "start": 0,
+        "end": 12.608,
+        "spoken": "Save the project before exporting. The project file keeps edit decisions. Keep the source footage available in its original location and use Save As when you need a separate version.",
+        "captions": [
+          {
+            "start": 0.28,
+            "end": 8.316,
+            "text": "Save the project before exporting. The project file keeps edit\ndecisions. Keep the source footage available in its original"
+          },
+          {
+            "start": 8.316,
+            "end": 12.105,
+            "text": "location and use Save As when you need a separate version."
+          }
+        ]
+      },
+      {
+        "title": "Pick one or more export sizes",
+        "start": 12.608,
+        "end": 24.416,
+        "spoken": "Choose Export and select the main video and any additional platform presets. Open Encoding to adjust frame rate or bitrate when you need a specific delivery setting.",
+        "captions": [
+          {
+            "start": 12.888,
+            "end": 21.071,
+            "text": "Choose Export and select the main video and any additional\nplatform presets. Open Encoding to adjust frame rate or bitrate"
+          },
+          {
+            "start": 21.071,
+            "end": 23.888,
+            "text": "when you need a specific delivery setting."
+          }
+        ]
+      },
+      {
+        "title": "Watch the encoded video",
+        "start": 24.416,
+        "end": 38.89,
+        "spoken": "Pick an output location and start export. Open the finished M P Four to check the first and last frames, captions, audio, and crop. Use Export Frame for a still and export subtitles separately if needed.",
+        "captions": [
+          {
+            "start": 24.696,
+            "end": 33.158,
+            "text": "Pick an output location and start export. Open the finished M P\nFour to check the first and last frames, captions, audio, and"
+          },
+          {
+            "start": 33.158,
+            "end": 38.371,
+            "text": "crop. Use Export Frame for a still and export subtitles\nseparately if needed."
+          }
+        ]
+      }
+    ],
+    "duration": 38.93
+  }
+]

@@ -7,13 +7,13 @@ import { synthesize, textModel, TONES, type Tone, type VoiceEngine, type VoiceOp
 import { loadImage, mediaURL, probeMedia } from '@engine/media'
 import { ASPECTS, mediaName, pathToFileURL, uuid, type AspectPreset, type MediaItem, type Size } from '@engine/model'
 import { FrameRenderer, type FrameSources } from '@engine/render'
-import { getHooks } from '@engine/hooks'
 import { removeBackground } from '@engine/bgremove'
 import { CAPTION_STYLE_LIST } from '@engine/captions'
 import { adSources, pictureSizes } from '../adSources'
 import { useAI } from '../aiState'
 import { useEditor } from '../store'
 import { exportVideo, openDraft } from '../actions'
+import { HookComposer } from './HookLibrary'
 import { VoicePicker } from './VoicePicker'
 import { PreviewPanel } from './PreviewPanel'
 import { Icon } from './Icons'
@@ -50,9 +50,7 @@ export function AdMaker() {
   const writer = ai ? textModel(ai) : null
   const [writerChoice, setWriterChoice] = useState<boolean | null>(null)
   const useAIWriter = writerChoice ?? !writer?.tokenSaver
-  const automaticHookWriter = writer?.tokenSaver ? null : writer
   const [storyboard, setStoryboard] = useState<AdStoryboard | null>(null)
-  const [hooks, setHooks] = useState<string[]>([])
   const [note, setNote] = useState<string | null>(null)
 
   const [voiceMode, setVoiceMode] = useState<VoiceMode>('generated')
@@ -88,11 +86,10 @@ export function AdMaker() {
     setStoryboard({ ...storyboard, scenes })
   }
 
-  // Step 3 starts with a storyboard written for the product and five hooks to choose from.
+  // Prepare the storyboard before an opening can be selected.
   useEffect(() => {
     if (step !== 2) return
     if (!storyboard) void write().then(setStoryboard)
-    if (!hooks.length) void getHooks(automaticHookWriter, brief.product || brief.context || t(tpl.titleKey), bangla ? 'bn' : 'en').then((r) => setHooks(r.hooks))
   }, [step])
 
   const addPhotos = async () => {
@@ -243,15 +240,11 @@ export function AdMaker() {
             <fieldset className="group">
               <legend>{t('ux.ad.hooks')}</legend>
               <p className="hint">{t('ux.ad.hooksHint')}</p>
-              <ul className="hook-list" data-testid="ad-hooks">
-                {hooks.map((h) => (
-                  <li key={h}><button className={storyboard?.scenes[0]?.headline === h ? 'on' : ''} onClick={() => storyboard && scene(0, { headline: h })} data-testid="ad-hook">{h}</button></li>
-                ))}
-                {!hooks.length && <li><progress /></li>}
-              </ul>
-              {writer && <button className="link" onClick={() => void getHooks(writer, brief.product || brief.context || t(tpl.titleKey), bangla ? 'bn' : 'en').then((r) => setHooks(r.hooks))}>
-                {writer?.tokenSaver ? t('ux.ad.aiHooks') : t('ux.ad.moreHooks')}
-              </button>}
+              {storyboard?.scenes.length ? <div data-testid="ad-hooks">
+                <HookComposer topic={brief.product || t(tpl.titleKey)} detail={brief.context.trim().length <= 64 ? brief.context : ''}
+                  language={bangla ? 'bn' : 'en'} initialGoal="promo" model={writer} initiallyShown testId="ad-hooks"
+                  optionId="ad-hook" active={storyboard.scenes[0].headline} choose={(headline) => scene(0, { headline })} />
+              </div> : <progress />}
             </fieldset>
             <fieldset className="group">
               <legend>{t('desk.storyboard')}</legend>

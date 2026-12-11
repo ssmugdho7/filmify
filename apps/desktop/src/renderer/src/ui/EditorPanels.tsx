@@ -1,23 +1,23 @@
 // The editor's tool panels (right side): one per button in the tool row. Each does the common job in one or two
 // clicks — presets first, a slider or two after — and works on the selected clip, or on the clip under the playhead
 // when nothing is selected.
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import rampsJson from '@shared/styles/speed-ramps.json'
 import type { Clip, Project, TextAnimation, TransitionKind } from '@engine/model'
-import { ASPECTS, TEXT_ANIMATIONS, TRANSITIONS, clipEnd, contentKind, contentValue, newProject, newTextLayer, newClip, pathToFileURL, rgba, textContent, uuid, type AspectPreset } from '@engine/model'
-import { applyZoom, cutPoints, detachAudio, isMainTrack, setSpeed, setSpeedRamp, transitionToAll, type ZoomPreset } from '@engine/edit'
-import { getHooks, insertHook } from '@engine/hooks'
+import { ASPECTS, SHAPES, TEXT_ANIMATIONS, TRANSITIONS, clipEnd, contentKind, contentValue, cueStart, newProject, newTextLayer, newClip, pathToFileURL, rgba, textContent, uuid, type AspectPreset } from '@engine/model'
+import { applyZoom, cutPoints, detachAudio, isMainTrack, setSpeed, setSpeedRamp, toggleClipMute, transitionToAll, type ZoomPreset } from '@engine/edit'
 import { EMOJI_STICKERS, MOTIONS, addClips, emojiClip, motionClips } from '@engine/stickers'
 import { VOICE_EFFECTS, type VoiceEffect } from '@engine/voicefx'
 import { removeBackground } from '@engine/bgremove'
-import { CAPTION_STYLE_LIST } from '@engine/captions'
+import { CAPTION_STYLE_LIST, captionEdits, toSRT } from '@engine/captions'
+import type { InspectItem } from './EditorPage'
 import { FrameRenderer } from '@engine/render'
 import { drawWithTransition } from '@engine/transitions'
 import { loadImage, mediaURL } from '@engine/media'
-import { textModel } from '@engine/ai'
 import { findClip, useEditor, type ToolPanel } from '../store'
-import { useAI } from '../aiState'
-import { applyVoiceFX } from '../actions'
+import { applyVoiceFX, importNarration } from '../actions'
+import { HookLibrary } from './HookLibrary'
+import { TemplateLibrary, type TemplatePreviewState } from './TemplateLibrary'
 import { ProjectPanel } from './ProjectPanel'
 import { SoundList, TextPresets } from './MediaPanel'
 import { VoiceRecorder } from './Pages'
@@ -59,34 +59,35 @@ function NeedClip({ what }: { what: string }) {
 const TITLES: Record<ToolPanel, string> = {
   speed: 'ux.tool.speed', zoom: 'ux.tool.zoom', transitions: 'ux.tool.transitions', text: 'ux.tool.text', stickers: 'ux.tool.stickers', effects: 'ux.tool.effects',
   audio: 'ux.tool.audio', voice: 'ux.tool.voice', captions: 'ux.tool.captions', filters: 'ux.tool.filters', canvas: 'ux.tool.canvas', background: 'ux.tool.background',
-  hooks: 'ux.tool.hooks', volume: 'ux.tool.audio', project: 'ux.projectSettings', aiEdit: 'aiEdit.title', annotate: 'ink.title'
+  hooks: 'ux.tool.hooks', volume: 'ux.tool.audio', project: 'ux.projectSettings', aiEdit: 'aiEdit.title', annotate: 'ink.title', templates: 'library.title', skills: 'library.title'
 }
 
-export function ToolPanelView({ panel }: { panel: ToolPanel }) {
+export function ToolPanelView({ panel, onTemplatePreview, inspect, dockActions }: { panel: ToolPanel; onTemplatePreview: (preview: TemplatePreviewState | null) => void; inspect: InspectItem; dockActions: ReactNode }) {
   const t = useEditor((s) => s.t)
   return (
     <section className="tool-panel" data-testid={`panel-${panel}`}>
       <header>
         <h2>{t(TITLES[panel])}</h2>
-        <button className="icon-btn" onClick={() => useEditor.getState().setPanel(null)} aria-label={t('common.close')} title={`${t('common.close')} (Esc)`}><Icon name="close" size={18} /></button>
+        {dockActions}
       </header>
       <FirstUseTip feature={panel === 'volume' ? 'audio' : panel} />
       <div className="tool-panel-body">
         {panel === 'speed' && <SpeedPanel />}
         {panel === 'zoom' && <ZoomPanel />}
         {panel === 'transitions' && <TransitionsPanel />}
-        {panel === 'text' && <TextPanel />}
+        {panel === 'text' && <TextPanel inspect={inspect} />}
         {panel === 'stickers' && <StickersPanel />}
         {panel === 'effects' && <EffectsPanel />}
         {(panel === 'audio' || panel === 'volume') && <AudioPanel />}
         {panel === 'voice' && <VoicePanel />}
-        {panel === 'captions' && <CaptionsPanel />}
+        {panel === 'captions' && <CaptionsPanel inspect={inspect} />}
         {panel === 'filters' && <FiltersPanel />}
         {panel === 'canvas' && <CanvasPanel />}
         {panel === 'project' && <ProjectPanel />}
         {panel === 'aiEdit' && <Suspense fallback={<p role="status">{t('common.working')}</p>}><AIEditPanel /></Suspense>}
         {panel === 'background' && <BackgroundPanel />}
-        {panel === 'hooks' && <HooksPanel />}
+        {panel === 'hooks' && <HookLibrary />}
+        {(panel === 'templates' || panel === 'skills') && <TemplateLibrary key={panel} onPreview={onTemplatePreview} initialTab={panel === 'skills' ? 'skills' : 'projects'} />}
       </div>
     </section>
   )
@@ -151,12 +152,12 @@ function ZoomPanel() {
   const t = useEditor((s) => s.t), project = useEditor((s) => s.project), pick = useEditor((s) => s.pickPoint)
   const c = useTarget()
   const [amount, setAmount] = useState(1.4)
-  const visual = c && ['media', 'solid', 'gradient', 'text', 'shape'].includes(contentKind(c.content))
+  const [hold, setHold] = useState(1.5)
+  const visual = c && mediaOf(project, c)?.kind !== 'audio' && ['media', 'solid', 'gradient', 'text', 'shape'].includes(contentKind(c.content))
   if (!c || !visual) return <NeedClip what="ux.needClip" />
   const at = () => Math.max(0, useEditor.getState().playhead - c.start)
-  const zoom = (preset: ZoomPreset, focus?: { x: number; y: number }) => useEditor.getState().edit((p) => applyZoom(p, c.id, preset, amount, at(), focus))
+  const zoom = (preset: ZoomPreset, focus?: { x: number; y: number }) => useEditor.getState().edit((p) => applyZoom(p, c.id, preset, amount, at(), focus, hold))
   const hasZoom = c.keyframes.length > 0
-  void project
   return (
     <>
       <div className="big-choices">
@@ -166,11 +167,26 @@ function ZoomPanel() {
         <button onClick={() => zoom('punchIn')} data-testid="zoom-punch"><ZoomGlyph from={1} to={1.8} quick /> {t('ux.punchIn')}</button>
       </div>
       <button className={`wide-btn ${pick ? 'on' : ''}`} data-testid="zoom-here"
-        onClick={() => useEditor.getState().setPickPoint(pick ? null : (x, y) => { zoom('punchIn', { x, y }); useEditor.getState().setPickPoint(null) })}>
+        onClick={() => {
+          const s = useEditor.getState()
+          s.setPlaying(false)
+          s.setPickPoint(pick ? null : (x, y) => { zoom('punchIn', { x, y }); s.setPickPoint(null) })
+        }}>
         <Icon name="zoom" /> {pick ? t('ux.zoomHereNow') : t('ux.zoomHere')}
       </button>
       <label className="row"><span>{t('ux.zoomAmount')}</span>
         <span className="slider"><input type="range" min={1.1} max={3} step={0.05} value={amount} onChange={(e) => setAmount(parseFloat(e.target.value))} /><output>{Math.round(amount * 100)}%</output></span>
+      </label>
+      <label className="row"><span>{t('ux.zoomHold')}</span>
+        <input type="number" min={0.5} max={8} step={0.5} defaultValue={hold} data-testid="zoom-hold"
+          onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
+          onBlur={(e) => {
+            const input = e.currentTarget
+            const value = input.valueAsNumber
+            const next = Number.isFinite(value) ? Math.min(8, Math.max(0.5, value)) : hold
+            input.value = String(next)
+            setHold(next)
+          }} />
       </label>
       <p className="hint">{t('ux.zoomHint')}</p>
       {hasZoom && <button className="link danger" onClick={() => zoom('none')}>{t('ux.removeZoom')}</button>}
@@ -191,14 +207,17 @@ function ZoomGlyph({ from, to, pan = false, quick = false }: { from: number; to:
 
 function TransitionsPanel() {
   const t = useEditor((s) => s.t), project = useEditor((s) => s.project), selectedId = useEditor((s) => s.selectedId), playhead = useEditor((s) => s.playhead)
-  const [dur, setDur] = useState(0.5)
+  const [preferredDuration, setPreferredDuration] = useState(0.5)
   const cuts = cutPoints(project)
   if (!cuts.length) return <NeedClip what="ux.needTwoClips" />
   // The cut into the selected clip, otherwise the cut nearest the playhead.
   const cut = cuts.find((c) => c.rightId === selectedId) ?? cuts.reduce((a, b) => (Math.abs(b.time - playhead) < Math.abs(a.time - playhead) ? b : a))
-  const set = (kind: TransitionKind) => useEditor.getState().edit((p) => {
+  const incoming = findClip(project, cut.rightId)?.clip
+  const maxDuration = Math.max(0.05, Math.min(1.5, (incoming?.duration ?? 3) / 2))
+  const dur = Math.min(maxDuration, cut.kind === 'none' ? preferredDuration : incoming?.transitionDuration ?? 0.5)
+  const set = (kind: TransitionKind, duration = dur) => useEditor.getState().edit((p) => {
     const f = findClip(p, cut.rightId)
-    if (f) { f.clip.transitionIn = kind; f.clip.transitionDuration = Math.min(dur, f.clip.duration / 2) }
+    if (f) { f.clip.transitionIn = kind; f.clip.transitionDuration = Math.min(duration, f.clip.duration / 2) }
   })
   return (
     <>
@@ -212,7 +231,11 @@ function TransitionsPanel() {
         ))}
       </div>
       <label className="row"><span>{t('ux.duration')}</span>
-        <span className="slider"><input type="range" min={0.2} max={1.5} step={0.1} value={dur} onChange={(e) => setDur(parseFloat(e.target.value))} /><output>{dur.toFixed(1)} s</output></span>
+        <span className="slider"><input type="range" min={0.05} max={maxDuration} step={0.05} value={dur} data-testid="transition-duration" onChange={(e) => {
+          const time = Number(e.target.value)
+          setPreferredDuration(time)
+          if (cut.kind !== 'none') set(cut.kind, time)
+        }} /><output>{dur.toFixed(1)} s</output></span>
       </label>
       <button className="primary wide-btn" onClick={() => useEditor.getState().edit((p) => transitionToAll(p, cut.kind === 'none' ? 'crossfade' : cut.kind, dur))} data-testid="transition-all">
         {t('ux.applyAll')} ({t(`transition.${cut.kind === 'none' ? 'crossfade' : cut.kind}`)})
@@ -258,7 +281,7 @@ function TransitionThumb({ kind }: { kind: TransitionKind }) {
 
 // MARK: - Text
 
-function TextPanel() {
+function TextPanel({ inspect }: { inspect: InspectItem }) {
   const t = useEditor((s) => s.t), project = useEditor((s) => s.project), selectedId = useEditor((s) => s.selectedId)
   const sel = findClip(project, selectedId)
   const isText = sel && contentKind(sel.clip.content) === 'text'
@@ -269,7 +292,11 @@ function TextPanel() {
   }
   return (
     <>
-      <button className="primary wide-btn" onClick={() => useEditor.getState().addText()} data-testid="add-text"><Icon name="plus" /> {t('ux.addText')}</button>
+      <button className="primary wide-btn" onClick={() => {
+        useEditor.getState().addText()
+        const id = useEditor.getState().selectedId
+        if (id) inspect(id, 'clip', true)
+      }} data-testid="add-text"><Icon name="plus" /> {t('ux.addText')}</button>
       <h3>{isText ? t('ux.animateSelected') : t('ux.animatedText')}</h3>
       <div className="thumb-grid">
         {TEXT_ANIMATIONS.filter((a) => a !== 'none').map((a) => (
@@ -355,7 +382,12 @@ function EffectsPanel() {
   }
   return (
     <>
-      <p className="hint">{t('ux.motionHint')}</p>
+      <h3>{t('tool.shapes')}</h3>
+      <div className="chips wrap">
+        {SHAPES.map((shape) => <button key={shape} onClick={() => useEditor.getState().addShape(shape)}
+          data-testid={`graphic-${shape}`}>{t(`shape.${shape}`)}</button>)}
+      </div>
+      <h3>{t('ux.tool.effects')}</h3>
       <div className="motion-list">
         {MOTIONS.map((m) => (
           <button key={m.id} onClick={() => add(m.id)} data-testid={`motion-${m.id}`}><Icon name="sparkle" /> {m[lang]}</button>
@@ -378,6 +410,9 @@ function AudioPanel() {
       {audible ? (
         <div className="clip-audio">
           <h3>{t('ux.thisClip')}</h3>
+          <button onClick={() => upd(toggleClipMute)} aria-pressed={c.volume === 0} data-testid="clip-mute">
+            <Icon name={c.volume === 0 ? 'mute' : 'volume'} size={16} /> {t(c.volume === 0 ? 'ux.clipUnmute' : 'ux.clipMute')}
+          </button>
           <label className="row"><span>{t('insp.volume')}</span>
             <span className="slider"><input type="range" min={0} max={2} step={0.05} value={c.volume} onChange={(e) => upd((x) => ({ ...x, volume: parseFloat(e.target.value) }))} data-testid="clip-volume" /><output>{Math.round(c.volume * 100)}%</output></span>
           </label>
@@ -428,6 +463,9 @@ function VoicePanel() {
   return (
     <>
       <VoiceRecorder />
+      <button className="wide-btn" onClick={() => void importNarration()} data-testid="voice-import">
+        <Icon name="folder" size={16} /> {t('ux.importNarration')}
+      </button>
       <h3>{t('ux.voiceFx')}</h3>
       {isSound ? (
         <>
@@ -450,12 +488,22 @@ function VoicePanel() {
   )
 }
 
-function CaptionsPanel() {
+function CaptionsPanel({ inspect }: { inspect: InspectItem }) {
   const t = useEditor((s) => s.t), project = useEditor((s) => s.project)
   const [open, setOpen] = useState(false)
   return (
     <>
       <button className="primary wide-btn" onClick={() => setOpen(true)} data-testid="auto-captions"><Icon name="cc" /> {t('tool.caption')}</button>
+      <button onClick={() => {
+        const s = useEditor.getState()
+        const captions = captionEdits.add(s.project.captions, s.playhead, t('caption.newText'))
+        const cue = captions.find((c) => !s.project.captions.some((prior) => prior.id === c.id))
+        if (cue && s.edit((p) => { p.captions = captions })) {
+          s.setPlaying(false)
+          s.seek(cueStart(cue))
+          inspect(cue.id, 'caption', true)
+        }
+      }} disabled={project.tracks.some((track) => track.kind === 'caption' && track.isLocked)}>{t('caption.addAtPlayhead')}</button>
       <p className="hint">{project.captions.length ? `${project.captions.length} ${t('ux.captionLines')}` : t('ux.captionHint')}</p>
       <h3>{t('ux.captionStyle')}</h3>
       <div className="chips wrap">
@@ -463,6 +511,12 @@ function CaptionsPanel() {
           <button key={s.id} className={project.captionStyle === s.id ? 'on' : ''} onClick={() => useEditor.getState().edit((p) => { p.captionStyle = s.id })} data-testid={`capstyle-${s.id}`}>{t(`caption.style.${s.id}`)}</button>
         ))}
       </div>
+      {project.captions.length > 0 && <button onClick={async () => {
+        try {
+          const path = await window.api.saveDialog(`${project.name}.srt`, 'subtitles')
+          if (path) await window.api.writeText(path, toSRT(project.captions))
+        } catch (error) { useEditor.getState().setError(String(error)) }
+      }}>{t('caption.exportSRT')}</button>}
       {open && <CaptionDialog onClose={() => setOpen(false)} />}
     </>
   )
@@ -580,40 +634,3 @@ function BackgroundPanel() {
     </>
   )
 }
-
-// MARK: - Hooks
-
-function HooksPanel() {
-  const t = useEditor((s) => s.t), lang = useEditor((s) => s.lang), name = useEditor((s) => s.project.name)
-  const ai = useAI((s) => s.state), loadAI = useAI((s) => s.load)
-  useEffect(() => { void loadAI() }, [])
-  const [topic, setTopic] = useState(name === 'Untitled' ? '' : name)
-  const [hooks, setHooks] = useState<string[]>([])
-  const [fromAI, setFromAI] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const get = async () => {
-    setBusy(true)
-    const r = await getHooks(ai ? textModel(ai) : null, topic, /[ঀ-৿]/.test(topic) ? 'bn' : lang)
-    setHooks(r.hooks); setFromAI(r.ai); setBusy(false)
-  }
-  return (
-    <>
-      <p className="hint">{t('ux.hookHint')}</p>
-      <form className="pair" onSubmit={(e) => { e.preventDefault(); void get() }}>
-        <input type="text" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder={t('ux.hookTopic')} data-testid="hook-topic" />
-        <button className="primary" type="submit" disabled={busy} data-testid="hook-get">{busy ? t('common.working') : t('ux.getHooks')}</button>
-      </form>
-      {hooks.length > 0 && (
-        <>
-          <p className="hint">{fromAI ? t('ux.hooksAI') : t('ux.hooksBuiltIn')}</p>
-          <ul className="hook-list">
-            {hooks.map((h) => (
-              <li key={h}><button onClick={() => { let id = ''; useEditor.getState().edit((p) => { id = insertHook(p, h) }); useEditor.setState({ selectedId: id, playhead: 0.6 }) }} data-testid="hook-option">{h}</button></li>
-            ))}
-          </ul>
-        </>
-      )}
-    </>
-  )
-}
-

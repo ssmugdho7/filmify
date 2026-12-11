@@ -4,30 +4,27 @@ import { useEditor } from '../store'
 import { createProject, exportCurrentFrame, exportVideo, importToTimeline, openProject, saveProject } from '../actions'
 import { runExportJobs } from '../testRunner'
 import { ExportDialog } from './ExportDialog'
-import { HomePage } from './HomePage'
 import { EditorPage } from './EditorPage'
 import './content-studio.css'
-import { LearnPage, TourOverlay } from './Tour'
-import { BrandPage, CaptionsPage, MusicPage, Nav, SettingsPage, VoicePage } from './Pages'
-import { moduleEnabled, useModules, type OptionalModule } from '../modules'
+import './studio-workspace.css'
+import { TourOverlay } from './Tour'
 
-const AdMaker = lazy(() => import('./AdMaker').then((module) => ({ default: module.AdMaker })))
-const ContentStudio = lazy(() => import('./ContentStudio').then((module) => ({ default: module.ContentStudio })))
-const MyVoicesPage = lazy(() => import('./MyVoicesPage').then((module) => ({ default: module.MyVoicesPage })))
-const RecordPage = lazy(() => import('./RecordPage').then((module) => ({ default: module.RecordPage })))
+const LearnPage = lazy(() => import('./LearnPage').then((module) => ({ default: module.LearnPage })))
+const SettingsDialog = lazy(() => import('./SettingsDialog').then((module) => ({ default: module.SettingsDialog })))
+const closeAISettings = () => useEditor.setState({ aiSettingsOpen: false })
 
 export function App() {
   const [ready, setReady] = useState(false)
   const error = useEditor((s) => s.error)
   const t = useEditor((s) => s.t)
   const lang = useEditor((s) => s.lang)
-  const page = useEditor((s) => s.page)
   const exportState = useEditor((s) => s.exportState)
   const touring = useEditor((s) => !!s.tour)
   const focusPreview = useEditor((s) => s.focusPreview)
-  const capturing = useEditor((s) => s.captureActive)
-  const disabled = useModules((s) => s.disabled)
-  const setEnabled = useModules((s) => s.setEnabled)
+  const aiSettingsOpen = useEditor((s) => s.aiSettingsOpen)
+  const page = useEditor((s) => s.page)
+  const learning = page === 'learn'
+  const inactive = touring || !!exportState || aiSettingsOpen
 
   useEffect(() => {
     window.api.info().then(async (info) => {
@@ -44,11 +41,10 @@ export function App() {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement
       const s = useEditor.getState()
-      if (s.tour || s.exportState || s.captureActive || target.closest('[role=dialog]')) return
+      if (s.page === 'learn' || s.tour || s.exportState || s.aiSettingsOpen || target.closest('[role=dialog]')) return
       const mod = e.metaKey || e.ctrlKey
       const k = e.key.toLowerCase()
       if (target.closest('input, textarea, select, [contenteditable]') && !(mod && k === 's')) return
-      const editing = s.page === 'editor'
       if (s.focusPreview) {
         if (e.key === ' ') { if (!target.closest('button')) { e.preventDefault(); s.setPlaying(!s.playing) } }
         else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -61,11 +57,11 @@ export function App() {
       if (mod && k === 'z') { e.preventDefault(); if (e.shiftKey) s.redo(); else s.undo() }
       else if (mod && k === 'y') { e.preventDefault(); s.redo() }
       else if (mod && k === 's') { e.preventDefault(); void saveProject(e.shiftKey) }
-      else if (mod && k === 'o') { e.preventDefault(); void openProject().then((opened) => { if (opened) useEditor.getState().setPage('editor') }) }
-      else if (mod && k === 'i') { e.preventDefault(); s.setPage('editor'); void importToTimeline() }
+      else if (mod && k === 'o') { e.preventDefault(); void openProject() }
+      else if (mod && k === 'i') { e.preventDefault(); void importToTimeline() }
       else if (mod && k === 'e') { e.preventDefault(); if (e.shiftKey) void exportCurrentFrame(); else exportVideo() }
-      else if (mod && k === 'n') { e.preventDefault(); void createProject().then((created) => { if (created) s.setPage('home') }) }
-      else if (mod || !editing) return
+      else if (mod && k === 'n') { e.preventDefault(); void createProject() }
+      else if (mod) return
       else if (e.key === ' ' && !target.closest('button, summary')) { e.preventDefault(); s.setPlaying(!s.playing) }
       else if (k === 's') s.splitAtPlayhead()
       else if (e.key === 'Delete' || e.key === 'Backspace') s.deleteSelected()
@@ -78,29 +74,13 @@ export function App() {
   }, [])
 
   return (
-    <div className={focusPreview ? "app focus-preview" : "app"}>
-      <Nav inactive={touring || !!exportState || capturing} />
-      <main className={`app-main page-${page}`} inert={touring || !!exportState}>
+    <div className={focusPreview ? 'app single-editor focus-preview' : 'app single-editor'}>
+      <main className={learning ? "app-main page-learn" : "app-main page-editor"} inert={inactive}>
         <Suspense fallback={<p className="page hint" role="status">{t('common.working')}</p>}>
-        {moduleEnabled(page, disabled) ? <>
-        {page === 'home' && <HomePage />}
-        {page === 'editor' && (ready ? <EditorPage /> : <div className="preview" />)}
-        {page === 'ad' && <AdMaker />}
-        {page === 'content' && <ContentStudio />}
-        {page === 'record' && <RecordPage />}
-        {page === 'captions' && <CaptionsPage />}
-        {page === 'voice' && <VoicePage />}
-        {page === 'myVoices' && <MyVoicesPage />}
-        {page === 'music' && <MusicPage />}
-        {page === 'brand' && <BrandPage />}
-        {page === 'settings' && <SettingsPage />}
-        {page === 'learn' && <LearnPage />}
-        </> : <div className="page">
-          <p>{t('modules.pageOff')}</p>
-          <button onClick={() => setEnabled(page as OptionalModule, true)}>{t('modules.enable')}</button>
-        </div>}
+          {ready ? (learning ? <LearnPage /> : <EditorPage />) : <p className="page hint" role="status">{t('common.working')}</p>}
         </Suspense>
       </main>
+      {aiSettingsOpen && <Suspense><SettingsDialog onClose={closeAISettings} /></Suspense>}
       {exportState && <ExportDialog />}
       <TourOverlay />
       {error && (

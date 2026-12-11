@@ -55,3 +55,7 @@
 .content-scene-list li + li { border-top: 1px solid var(--line); }
 .content-scene-list li p { color: var(--muted); margin: 3px 0 5px; }
 .content-scene-list li label { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; }
+
+.content-opening-list { padding:10px;border:1px solid var(--line);border-radius:10px }
+.content-opening-list summary { cursor:pointer;font-weight:600 }
+.content-opening-list[open] summary { margin-bottom:9px }

@@ -3,6 +3,7 @@ import { listVoices, provider, readyProviders, type AIState, type VoiceEngine, t
 import { useEditor } from '../store'
 import { LicenseBadge } from './LicenseBadge'
 import { useModules } from '../modules'
+import { localVoice } from '@engine/narrator'
 import type { CloneEngine } from '@engine/clones'
 
 /** Picks an engine (the computer's free voices or any provider with a key) and one of its voices. */
@@ -27,7 +28,7 @@ export function VoicePicker({ ai, engine, setEngine, voice, setVoice, preferBang
       setVoice(list.find((v) => v.languageCode.toLowerCase().startsWith(preferBangla ? 'bn' : 'en')) ?? list[0] ?? null)
     }).catch((e) => live && setError(String(e.message ?? e)))
     return () => { live = false }
-  }, [engine, cloneEnabled])
+  }, [engine, cloneEnabled, preferBangla])
 
   return (
     <>
@@ -40,7 +41,7 @@ export function VoicePicker({ ai, engine, setEngine, voice, setVoice, preferBang
       </label>
       <label className="row"><span>{t('common.voice')}</span>
         <select value={voice?.id ?? ''} onChange={(e) => setVoice(voices.find((v) => v.id === e.target.value) ?? null)} data-testid="voice-select">
-          {voices.map((v) => <option key={v.id} value={v.id}>{v.name} ({v.languageCode})</option>)}
+          {voices.map((v) => <option key={v.id} value={v.id}>{localVoice(v.id) ? t(`narration.voice.${v.id}`) : `${v.name} (${v.languageCode})`}</option>)}
         </select>
       </label>
       {error && <p className="error">{error}</p>}

@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
-import { mediaName, type RGBA } from '@engine/model'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { mediaName, type MediaItem, type RGBA } from '@engine/model'
+import { mediaURL } from '@engine/media'
 import { cssFont } from '@engine/fonts'
 import { MUSIC_BEDS, REELS_TEMPLATES, SOUND_EFFECTS, TEXT_PRESETS, presetClip, soundItem, type Sound } from '@engine/templates'
-import { mediaURL } from '@engine/media'
 import { useEditor } from '../store'
 import { importMedia, openDraft } from '../actions'
+import { MediaArtwork } from './MediaArtwork'
+import { Icon } from './Icons'
 
 export const formatTime = (s: number) => {
   const m = Math.floor(s / 60), sec = s - m * 60
@@ -12,27 +14,40 @@ export const formatTime = (s: number) => {
 }
 
 export function MediaPanel() {
-  const t = useEditor((s) => s.t)
-  const [tab, setTab] = useState<'media' | 'text' | 'reels' | 'sounds'>('media')
+  const lang = useEditor((s) => s.lang), t = useEditor((s) => s.t), panel = useEditor((s) => s.panel)
+  const open = (next: 'templates' | 'skills') => {
+    const s = useEditor.getState()
+    s.setPlaying(false)
+    s.setPanel(panel === next ? null : next)
+  }
   return (
-    <aside className="panel media-panel">
-      <nav className="tabs" role="tablist">
-        {(['media', 'text', 'reels', 'sounds'] as const).map((k) => (
-          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)} data-testid={`tab-${k}`}>
-            {t({ media: 'desk.media', text: 'tool.text', reels: 'desk.reels', sounds: 'desk.sounds' }[k])}
-          </button>
-        ))}
-      </nav>
-      {tab === 'media' && <MediaList />}
-      {tab === 'text' && <TextPresets />}
-      {tab === 'reels' && <ReelsList />}
-      {tab === 'sounds' && <SoundList />}
+    <aside className="panel media-panel" aria-label={t('desk.media')}>
+      <div className="media-panel-actions">
+        <button onClick={() => void importMedia()} data-testid="media-import"><Icon name="plus" size={15} /> {t('desk.import')}</button>
+        <button onClick={() => open('templates')} aria-pressed={panel === 'templates'} data-testid="media-open-templates"><Icon name="canvas" size={15} /> {lang === 'bn' ? 'অ্যাসেট' : 'Assets'}</button>
+        <button onClick={() => open('skills')} aria-pressed={panel === 'skills'} data-testid="media-open-skills"><Icon name="sparkle" size={15} /> {lang === 'bn' ? 'স্কিলস' : 'Skills'}</button>
+      </div>
+      <MediaList />
     </aside>
   )
 }
 
 function MediaList() {
-  const { project, t, addMediaToTimeline, importFiles } = useEditor()
+  const media = useEditor((s) => s.project.media)
+  const t = useEditor((s) => s.t)
+  const lang = useEditor((s) => s.lang)
+  const { addMediaToTimeline, importFiles } = useEditor.getState()
+  const [source, setSource] = useState<MediaItem>()
+  const [query, setQuery] = useState('')
+  const [kind, setKind] = useState('all')
+  const [sort, setSort] = useState('recent')
+  const [limit, setLimit] = useState(36)
+  const term = query.trim().toLocaleLowerCase()
+  const items = useMemo(() => {
+    const matches = [...new Map(media.map((item) => [item.id, item])).values()]
+      .filter((item) => (kind === 'all' || item.kind === kind) && mediaName(item).toLocaleLowerCase().includes(term))
+    return sort === 'name' ? matches.sort((a, b) => mediaName(a).localeCompare(mediaName(b), undefined, { numeric: true })) : matches.reverse()
+  }, [media, kind, term, sort])
   return (
     <div
       className="tab-body"
@@ -43,29 +58,81 @@ function MediaList() {
         if (paths.length) importFiles(paths)
       }}
     >
-      <div className="panel-head">
-        <h2>{t('desk.media')}</h2>
-        <button onClick={() => importMedia()}>+ {t('desk.import')}</button>
+      <div className="media-filters">
+        <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setLimit(36) }}
+          aria-label={t('studio.searchMedia')} placeholder={t('studio.searchMedia')} data-testid="media-search" />
+        <select value={kind} onChange={(e) => { setKind(e.target.value); setLimit(36) }} aria-label={t('studio.mediaType')} data-testid="media-kind">
+          {['all', 'video', 'image', 'audio'].map((value) => <option key={value} value={value}>{t(`studio.media.${value}`)}</option>)}
+        </select>
+        <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label={t('studio.sortMedia')}>
+          <option value="recent">{t('studio.recent')}</option><option value="name">{t('studio.name')}</option>
+        </select>
       </div>
-      {project.media.length === 0 && <p className="hint">{t('desk.noMedia')}</p>}
-      <ul className="media-list">
-        {project.media.map((m) => (
-          <li key={m.id} draggable onDragStart={(e) => e.dataTransfer.setData('application/x-chalchitra-media', m.id)} title={mediaName(m)}>
-            <div className={`thumb ${m.kind}`}>
-              {m.kind === 'image' && <img src={mediaURL(m)} alt="" loading="lazy" />}
-              {m.kind === 'video' && <video src={`${mediaURL(m)}#t=0.5`} preload="metadata" muted />}
-              {m.kind === 'audio' && <span aria-hidden>♪</span>}
-            </div>
-            <div className="meta">
-              <span className="name">{mediaName(m)}</span>
-              <span className="dur">{m.kind === 'image' ? '' : formatTime(m.duration)}</span>
-            </div>
-            <button className="add" aria-label={t('desk.addToTimeline')} title={t('desk.addToTimeline')} onClick={() => addMediaToTimeline(m)}>+</button>
+      {items.length === 0 && <p className="hint">{t(media.length ? 'studio.noMediaMatches' : 'desk.noMedia')}</p>}
+      <ul className="media-grid">
+        {items.slice(0, limit).map((m) => (
+          <li key={m.id} draggable onDragStart={(e) => e.dataTransfer.setData('application/x-chalchitra-media', m.id)}>
+            <button className="media-card" aria-label={`${t('desk.addToTimeline')} · ${mediaName(m)}`} title={mediaName(m)}
+              onClick={() => addMediaToTimeline(m)} data-testid="media-card">
+              <span className="media-card-preview">
+                <MediaArtwork media={m} />
+                {m.kind !== 'image' && <span className="media-card-time">{formatTime(m.duration)}</span>}
+              </span>
+              <span className="media-card-title">{mediaName(m)}</span>
+            </button>
+            {m.kind !== 'image' && <button className="open-source icon-btn" data-testid="media-source"
+              aria-label={`${lang === 'bn' ? 'সোর্স ট্রিম' : 'Trim source'} · ${mediaName(m)}`}
+              title={lang === 'bn' ? 'সোর্স ট্রিম' : 'Trim source'}
+              onClick={() => { useEditor.getState().setPlaying(false); setSource(m) }}><Icon name="scissors" size={14} /></button>}
           </li>
         ))}
       </ul>
+      {items.length > limit && <button onClick={() => setLimit((n) => n + 36)}>{t('studio.moreMedia')}</button>}
+      {source && <SourceMonitor media={source} close={() => setSource(undefined)} />}
     </div>
   )
+}
+
+function SourceMonitor({ media, close }: { media: MediaItem; close: () => void }) {
+  const t = useEditor((s) => s.t), lang = useEditor((s) => s.lang)
+  const player = useRef<HTMLMediaElement | null>(null)
+  const modal = useRef<HTMLDialogElement>(null)
+  const [start, setStart] = useState(0)
+  const [end, setEnd] = useState(media.duration)
+  const [ready, setReady] = useState(false)
+  const [error, setError] = useState(false)
+  const locked = useEditor((s) => !!s.project.tracks.find((track) => track.kind === (media.kind === 'audio' ? 'audio' : 'visual'))?.isLocked)
+  useEffect(() => { modal.current?.showModal() }, [])
+  const label = lang === 'bn'
+    ? { markIn: 'ইন মার্ক করুন', markOut: 'আউট মার্ক করুন', insert: 'প্লেহেডে যোগ করুন', range: 'সোর্স রেঞ্জ', error: 'সোর্স প্রিভিউ লোড করা যায়নি।' }
+    : { markIn: 'Mark In', markOut: 'Mark Out', insert: 'Insert at playhead', range: 'Source range', error: 'The source preview could not load.' }
+  const mark = (which: 'in' | 'out') => {
+    if (!player.current) return
+    const current = Math.min(media.duration, Math.max(0, player.current.currentTime))
+    if (which === 'in') setStart(current)
+    else setEnd(current)
+  }
+  const insert = () => {
+    const s = useEditor.getState()
+    if (s.addMediaToTimeline(media, s.playhead, undefined, { in: start, out: end })) close()
+  }
+  const sourceProps = {
+    src: mediaURL(media), controls: true, preload: 'metadata',
+    onLoadedMetadata: () => setReady(true), onError: () => { setError(true); setReady(false) },
+    ref: (node: HTMLMediaElement | null) => { player.current = node }
+  }
+  return <dialog className="source-monitor modal" ref={modal} aria-label={label.range} data-testid="source-monitor"
+    onCancel={(e) => { e.preventDefault(); close() }} onKeyDown={(e) => e.stopPropagation()}>
+    <header><h2>{mediaName(media)}</h2><button onClick={close} aria-label={t('common.close')}><Icon name="close" size={15} /></button></header>
+    {media.kind === 'audio' ? <audio {...sourceProps} /> : <video {...sourceProps} playsInline />}
+    {(error || locked) && <p role="alert">{error ? label.error : t('studio.lockedTrack')}</p>}
+    <div className="source-controls">
+      <button disabled={!ready} onClick={() => mark('in')} data-testid="source-in">{label.markIn}</button>
+      <button disabled={!ready} onClick={() => mark('out')} data-testid="source-out">{label.markOut}</button>
+      <output aria-label={label.range}>{start.toFixed(2)} → {end.toFixed(2)} s</output>
+      <button className="primary" disabled={!ready || locked || end - start < 0.05} onClick={insert} data-testid="source-insert">{label.insert}</button>
+    </div>
+  </dialog>
 }
 
 const css = (c: RGBA | null | undefined) => (c ? `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${c.a})` : undefined)
@@ -93,6 +160,7 @@ export function ReelsList() {
   const { t, lang } = useEditor()
   return (
     <div className="tab-body">
+      <button className="wide-btn" onClick={() => useEditor.getState().setPanel('templates')} data-testid="media-open-templates">{t('library.browse')}</button>
       <p className="hint">{t('desk.reelsHint')}</p>
       <ul className="template-list">
         {REELS_TEMPLATES.map((r) => (

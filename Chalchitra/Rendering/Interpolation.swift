@@ -27,7 +27,9 @@ extension Clip {
                 tr = Transform(x: mix(a.transform.x, b.transform.x), y: mix(a.transform.y, b.transform.y),
                                scale: mix(a.transform.scale, b.transform.scale),
                                rotation: mix(a.transform.rotation, b.transform.rotation),
-                               opacity: mix(a.transform.opacity, b.transform.opacity))
+                               opacity: mix(a.transform.opacity, b.transform.opacity),
+                               stretchX: mix(a.transform.stretchX ?? 1, b.transform.stretchX ?? 1),
+                               stretchY: mix(a.transform.stretchY ?? 1, b.transform.stretchY ?? 1))
             }
         }
         var fade = 1.0

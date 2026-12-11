@@ -46,6 +46,8 @@ struct Transform: Codable, Hashable {
     var scale: Double = 1
     var rotation: Double = 0   // radians
     var opacity: Double = 1
+    var stretchX: Double? = nil
+    var stretchY: Double? = nil
 }
 
 enum Easing: String, Codable, CaseIterable { case linear, easeIn, easeOut, easeInOut }
@@ -85,6 +87,7 @@ struct Clip: Identifiable, Codable, Hashable {
     var sourceIn: Double = 0          // trim start inside the source (s)
     var speed: Double = 1
     var volume: Float = 1
+    var volumeBeforeMute: Float? = nil
     var fadeIn: Double = 0
     var fadeOut: Double = 0
     var keyframes: [Keyframe] = []

@@ -10,6 +10,8 @@ extraResources:
   - from: ../../shared
     to: shared
     filter: ["**/*", "!**/*.md"]
+  - from: resources/voice-licenses
+    to: voice-licenses
   - from: sidecar
     to: sidecar
     filter: ["*.py"]

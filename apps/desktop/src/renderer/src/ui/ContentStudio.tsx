@@ -8,6 +8,7 @@ import { adSources, pictureSizes } from '../adSources'
 import { useAI } from '../aiState'
 import { openDraft } from '../actions'
 import { useEditor } from '../store'
+import { HookComposer } from './HookLibrary'
 import { VoicePicker } from './VoicePicker'
 import { TokenSaverControl } from './TokenSaverControl'
 
@@ -27,6 +28,7 @@ export function ContentStudio() {
   const [notes, setNotes] = useState('')
   const [script, setScript] = useState('')
   const [media, setMedia] = useState<MediaItem[]>([])
+  const [opening, setOpening] = useState<{ key: string; text: string }>()
   const [footageChoices, setFootageChoices] = useState<Record<string, string>>({})
   const [music, setMusic] = useState<MediaItem | null>(null)
   const [musicChoices, setMusicChoices] = useState<Record<string, boolean>>({})
@@ -47,12 +49,18 @@ export function ContentStudio() {
   const plan = useMemo(() => contentStoryboard({ genre, title, narration, lang: scriptLang, format, imageCount: media.length }),
     [genre, title, narration, scriptLang, format, media.length])
   const sceneKey = (index: number) => `${index}:${plan.scenes[index].voice}`
+  const openingKey = JSON.stringify([genre.id, scriptLang, title, plan.scenes[0]?.voice])
+  const openingText = opening?.key === openingKey ? opening.text : ''
+  const setOpeningText = (text: string) => setOpening({ key: openingKey, text })
   const storyboard = {
     ...plan, scenes: plan.scenes.map((scene, i) => {
       const selected = footageChoices[sceneKey(i)]
-      if (selected === '') return { ...scene, imageIndex: null }
       const index = selected ? media.findIndex((item) => item.id === selected) : -1
-      return index >= 0 ? { ...scene, imageIndex: index } : scene
+      return {
+        ...scene,
+        headline: i === 0 && openingText.trim() ? openingText.trim() : scene.headline,
+        imageIndex: selected === '' ? null : index >= 0 ? index : scene.imageIndex
+      }
     })
   }
   const writer = ai ? textModel(ai) : null
@@ -247,6 +255,19 @@ export function ContentStudio() {
             <p className="hint">{T('Preset assembly and built-in voices use zero model tokens.', 'প্রিসেট দিয়ে ভিডিও তৈরি ও বিল্ট-ইন ভয়েসে মডেল টোকেন লাগে না।')}</p>
           </fieldset>
 
+          {storyboard.scenes.length > 0 && <details className="content-opening-list" data-testid="content-opening">
+            <summary>{t('hooks.opening')}</summary>
+            <div className="hook-composer">
+              <p className="hint">{t('hooks.openingHelp')}</p>
+              <label className="hook-field"><span>{t('desk.headline')}</span>
+                <input data-testid="content-opening-title" value={openingText} maxLength={120} disabled={!!busy}
+                  placeholder={plan.scenes[0].headline} onChange={(e) => setOpeningText(e.target.value)} />
+              </label>
+              <HookComposer key={genre.id} topic={title.trim() || plan.scenes[0].headline} detail={plan.scenes[0].headline}
+                language={scriptLang} initialGoal={genre.id === 'howto' ? 'teach' : genre.id === 'storytelling' ? 'story' : 'all'}
+                testId="content-hook" active={openingText} choose={setOpeningText} />
+            </div>
+          </details>}
           {storyboard.scenes.length > 0 && <details className="content-scene-list">
             <summary>{T('Review scenes', 'দৃশ্যগুলো দেখুন')} ({storyboard.scenes.length})</summary>
             <ol>{storyboard.scenes.map((scene, i) => (

@@ -1,7 +1,7 @@
 // Timing math shared by preview and export. Ported from the macOS app (Interpolation.swift, SpeedRamp.swift,
 // FrameRenderer.stackedClips) so both apps place and time everything the same way.
 import type { Clip, Easing, Project, Transform } from './model'
-import { clipEnd } from './model'
+import { clipEnd, uuid } from './model'
 
 export function ease(e: Easing, t: number): number {
   const x = Math.min(Math.max(t, 0), 1)
@@ -14,7 +14,7 @@ export function ease(e: Easing, t: number): number {
 }
 
 /** Transform at a time local to the clip (0 = clip start), including fades. */
-export function transformAt(clip: Clip, t: number): Transform {
+export function transformAt(clip: Clip, t: number, includeFades = true): Transform {
   let tr: Transform = { ...clip.baseTransform }
   const keys = [...clip.keyframes].sort((a, b) => a.time - b.time)
   if (keys.length) {
@@ -27,9 +27,11 @@ export function transformAt(clip: Clip, t: number): Transform {
       const p = ease(b.easing, (t - a.time) / (b.time - a.time))
       const mix = (x: number, y: number) => x + (y - x) * p
       tr = { x: mix(a.transform.x, b.transform.x), y: mix(a.transform.y, b.transform.y), scale: mix(a.transform.scale, b.transform.scale),
-        rotation: mix(a.transform.rotation, b.transform.rotation), opacity: mix(a.transform.opacity, b.transform.opacity) }
+        rotation: mix(a.transform.rotation, b.transform.rotation), opacity: mix(a.transform.opacity, b.transform.opacity),
+        stretchX: mix(a.transform.stretchX ?? 1, b.transform.stretchX ?? 1), stretchY: mix(a.transform.stretchY ?? 1, b.transform.stretchY ?? 1) }
     }
   }
+  if (!includeFades) return tr
   let fade = 1
   if (clip.fadeIn > 0) fade = Math.min(fade, t / clip.fadeIn)
   if (clip.fadeOut > 0) fade = Math.min(fade, (clip.duration - t) / clip.fadeOut)
@@ -37,12 +39,23 @@ export function transformAt(clip: Clip, t: number): Transform {
   return tr
 }
 
+/** Changes the visible transform, editing a keyframe at the playhead when the clip is animated. */
+export function patchTransform(clip: Clip, localTime: number, patch: Partial<Transform>): Clip {
+  if (!clip.keyframes.length) return { ...clip, baseTransform: { ...clip.baseTransform, ...patch } }
+  const time = Math.max(0, Math.min(clip.duration, localTime))
+  const index = clip.keyframes.findIndex((key) => Math.abs(key.time - time) < 0.02)
+  const keys = [...clip.keyframes]
+  if (index >= 0) keys[index] = { ...keys[index], transform: { ...keys[index].transform, ...patch } }
+  else keys.push({ id: uuid(), time, easing: 'easeInOut', transform: { ...transformAt(clip, time, false), ...patch } })
+  return { ...clip, keyframes: keys }
+}
+
 /** Visual clips on screen at `time`, bottom first: by `z`, then track order, then timeline order. */
 export function stackedClips(p: Project, time: number): Clip[] {
   const items: { clip: Clip; key: [number, number, number] }[] = []
   p.tracks.forEach((track, ti) => {
     if (track.kind !== 'visual' || track.isHidden) return
-    track.clips.forEach((clip, ci) => { if (time >= clip.start && time < clipEnd(clip)) items.push({ clip, key: [clip.z ?? 0, ti, ci] }) })
+    track.clips.forEach((clip, ci) => { if (!clip.disabled && time >= clip.start && time < clipEnd(clip)) items.push({ clip, key: [clip.z ?? 0, ti, ci] }) })
   })
   items.sort((a, b) => a.key[0] - b.key[0] || a.key[1] - b.key[1] || a.key[2] - b.key[2])
   return items.map((i) => i.clip)

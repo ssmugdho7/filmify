@@ -9,10 +9,13 @@ import { useAI } from '../aiState'
 import { openDraft } from '../actions'
 import { useEditor } from '../store'
 import { VoicePicker } from './VoicePicker'
+import { localVoice } from '@engine/narrator'
+import type { DeliveryStyle } from '@engine/narrationPlan'
+import { NarrationDelivery } from './NarrationDelivery'
 
 const hasBangla = (s: string) => /[ঀ-৿]/.test(s)
 
-/** Inside a page (Home › Captions, Voice, …) dialogs draw as the page's own content instead of a floating window. */
+/** Page forms share the markup of their dialog counterparts. */
 export const AsPage = createContext(false)
 
 export function Modal({ title, children, onClose, wide }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean }) {
@@ -47,6 +50,7 @@ export function VoiceDialog({ onClose, initialText = '' }: { onClose: () => void
   const [text, setText] = useState(initialText)
   const [engine, setEngine] = useState<VoiceEngine>(null)
   const [voice, setVoice] = useState<VoiceOption | null>(null)
+  const [delivery, setDelivery] = useState<DeliveryStyle>('natural')
   const [rate, setRate] = useState(1)
   const [alsoCaption, setAlsoCaption] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -57,7 +61,7 @@ export function VoiceDialog({ onClose, initialText = '' }: { onClose: () => void
     if (!ai || !voice || !text.trim()) return
     setBusy(true); setError(null)
     try {
-      const path = await synthesize(ai, engine, text, voice, rate)
+      const path = await synthesize(ai, engine, text, voice, rate, delivery)
       const dur = (await probeMedia(path))?.duration
       if (!dur) throw new Error('The voice-over file could not be read.')
       const start = useEditor.getState().playhead
@@ -77,7 +81,8 @@ export function VoiceDialog({ onClose, initialText = '' }: { onClose: () => void
   return (
     <Modal title={t('tool.voice')} onClose={onClose}>
       <textarea rows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder={t('desk.voicePlaceholder')} data-testid="voice-text" />
-      {ai && <VoicePicker ai={ai} engine={engine} setEngine={setEngine} voice={voice} setVoice={setVoice} preferBangla={hasBangla(text) || lang === 'bn'} />}
+      {ai && <VoicePicker ai={ai} engine={engine} setEngine={setEngine} voice={voice} setVoice={setVoice} preferBangla={hasBangla(text) || (!text.trim() && lang === 'bn')} />}
+      {!engine && voice && localVoice(voice.id) && <><NarrationDelivery value={delivery} onChange={setDelivery} /><p className="hint">{t('narration.downloadHint')}</p></>}
       <label className="row"><span>{t('insp.speed')}</span>
         <span className="slider"><input type="range" min={0.7} max={1.3} step={0.05} value={rate} onChange={(e) => setRate(parseFloat(e.target.value))} /><output>{rate.toFixed(2)}</output></span>
       </label>
@@ -98,6 +103,7 @@ export function ScriptDialog({ onClose }: { onClose: () => void }) {
   const [script, setScript] = useState('')
   const [engine, setEngine] = useState<VoiceEngine>(null)
   const [voice, setVoice] = useState<VoiceOption | null>(null)
+  const [delivery, setDelivery] = useState<DeliveryStyle>('natural')
   const [aspect, setAspect] = useState<AspectPreset>('portrait9x16')
   const [style, setStyle] = useState<CaptionStyleID>('boldPop')
   const [useMedia, setUseMedia] = useState(true)
@@ -110,7 +116,7 @@ export function ScriptDialog({ onClose }: { onClose: () => void }) {
   const writer = ai ? textModel(ai) : null
   const media = useEditor((s) => s.project.media)
   const visuals = useMemo(() => media.filter((m) => m.kind !== 'audio'), [media])
-  const bangla = hasBangla(script) || (!script && lang === 'bn')
+  const bangla = hasBangla(script) || (!script.trim() && lang === 'bn')
 
   const write = async () => {
     if (!writer) return
@@ -127,7 +133,7 @@ export function ScriptDialog({ onClose }: { onClose: () => void }) {
     try {
       const project = await buildScriptVideo({
         script, aspect, captionStyle: style, visuals: useMedia ? visuals : [],
-        speak: (text) => synthesize(ai, engine, text, voice),
+        speak: (text) => synthesize(ai, engine, text, voice, 1, delivery),
         onProgress: (d, n) => setBusy(`${t('common.working')} ${d}/${n}`)
       })
       setBusy(t('common.working'))
@@ -137,10 +143,6 @@ export function ScriptDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal title={t('tool.script')} onClose={onClose} wide>
-      <div className="pair">
-        <p className="hint">{t('desk.contentStudioHint')}</p>
-        <button className="link" disabled={!!busy} onClick={() => { onClose(); useEditor.getState().setPage('content') }}>{t('ux.nav.content')}</button>
-      </div>
       {writer && (
         <fieldset className="group">
           <legend>{t('ai.writeScript')} · {writer.name}</legend>
@@ -156,6 +158,7 @@ export function ScriptDialog({ onClose }: { onClose: () => void }) {
       {!writer && <p className="hint">{t('desk.aiWriterHint')}</p>}
       <textarea rows={9} value={script} onChange={(e) => setScript(e.target.value)} placeholder={t('script.placeholder')} data-testid="script-text" />
       {ai && <VoicePicker ai={ai} engine={engine} setEngine={setEngine} voice={voice} setVoice={setVoice} preferBangla={bangla} />}
+      {!engine && voice && localVoice(voice.id) && <><NarrationDelivery value={delivery} onChange={setDelivery} /><p className="hint">{t('narration.downloadHint')}</p></>}
       <label className="row"><span>{t('common.aspect')}</span>
         <select value={aspect} onChange={(e) => setAspect(e.target.value as AspectPreset)}>
           {(Object.keys(ASPECTS) as AspectPreset[]).map((a) => <option key={a} value={a}>{ASPECTS[a].label}</option>)}

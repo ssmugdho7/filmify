@@ -1,6 +1,9 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { AIRequest, ProviderID, SystemVoice } from '../main/ai'
 import type { BrandKit } from '../main/brand'
+import type { VideoSkill } from '../videoSkills'
+import type { MotionSettings } from '../assetTypes'
+import type { UpdateStatus } from '../releaseUpdates'
 import type { LocalEngine, StoredVoice } from '../main/voices'
 
 export type BrandKitFile = BrandKit & { logoPath?: string | null }
@@ -18,7 +21,19 @@ const api = {
   /** Path of a file dropped from Finder/Explorer. */
   pathForFile: (f: File): string => webUtils.getPathForFile(f),
   info: (): Promise<AppInfo> => ipcRenderer.invoke('app:info'),
-  openMedia: (): Promise<string[]> => ipcRenderer.invoke('dialog:openMedia'),
+  checkRelease: (manual = false): Promise<UpdateStatus> => call('releases:check', manual),
+  downloadRelease: (): Promise<boolean> => call('releases:download'),
+  videoSkills: (): Promise<VideoSkill[]> => call('skills:list'),
+  installGitHubSkill: (repo: string): Promise<VideoSkill[]> => call('skills:github', repo),
+  installFolderSkill: (): Promise<VideoSkill[] | null> => call('skills:folder'),
+  removeVideoSkill: (id: string): Promise<VideoSkill[]> => call('skills:remove', id),
+  skillMedia: (skillId: string, entryId: string): Promise<string> => call('skills:media', skillId, entryId),
+  libraryAudio: (id: string): Promise<string> => call('library:audio', id),
+  motionOpen: (settings: MotionSettings, preview = false): Promise<{ token: string; width: number; height: number }> => call('library:motion-open', settings, preview),
+  motionFrame: (token: string, seconds: number): Promise<Uint8Array<ArrayBuffer>> => call('library:motion-frame', token, seconds),
+  motionClose: (token: string): Promise<void> => call('library:motion-close', token),
+  motionPath: (transparent: boolean): Promise<string> => call('library:motion-path', transparent),
+  openMedia: (kind?: 'audio'): Promise<string[]> => ipcRenderer.invoke('dialog:openMedia', kind),
   confirmProjectChanges: (lang: 'en' | 'bn'): Promise<'save' | 'discard' | 'cancel'> => call('dialog:projectChanges', lang),
   writeProject: (path: string, text: string): Promise<void> => call('project:write', path, text),
   openProject: (): Promise<{ path: string; text: string } | null> => ipcRenderer.invoke('dialog:openProject'),
@@ -42,7 +57,7 @@ const api = {
   aiRequest: <T = unknown>(req: AIRequest): Promise<T> => call<T>('ai:request', req),
   systemVoices: (): Promise<SystemVoice[]> => call('voice:systemList'),
   systemSpeak: (text: string, voice: string, rate: number): Promise<{ path: string }> => call('voice:systemSpeak', text, voice, rate),
-  generatedPath: (ext: string): Promise<string> => call('media:generatedPath', ext),
+  generatedPath: (ext: string, kind?: 'cartoon'): Promise<string> => call('media:generatedPath', ext, kind),
   brand: (): Promise<BrandKitFile> => call('brand:get'),
   saveBrand: (kit: BrandKitFile): Promise<BrandKitFile> => call('brand:save', kit),
   pickBrandLogo: (): Promise<BrandKitFile> => call('brand:pickLogo'),

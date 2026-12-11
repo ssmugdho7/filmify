@@ -42,7 +42,7 @@ enum CompositionBuilder {
 
         // Speech on "Voice" tracks; music on other audio tracks ducks under it when project.duckLevel is set.
         let voice = project.tracks.filter { $0.kind == .audio && $0.name == "Voice" && !$0.isMuted }
-            .flatMap(\.clips).map { $0.start...$0.end }
+            .flatMap(\.clips).filter { $0.volume > 0 }.map { $0.start...$0.end }
 
         for track in project.tracks where track.kind != .caption {
             for clip in track.clips {

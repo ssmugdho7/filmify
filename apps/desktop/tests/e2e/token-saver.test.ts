@@ -12,16 +12,16 @@ interface DraftRequest {
   messages: { role: string; content: string }[]
 }
 
-it('persists Token Saver, sends a smaller opt-in AI draft and avoids automatic writing or retries', async () => {
+it('persists Token Saver, makes shorter opt-in hook requests and falls back to local ideas without retrying', async () => {
   const requests: DraftRequest[] = []
-  let reply: 'ok' | 'length' | 'unavailable' = 'ok'
+  let reply: 'ok' | 'unavailable' = 'ok'
   const server = createServer(async (req, res) => {
     const chunks: Buffer[] = []
     for await (const chunk of req) chunks.push(chunk as Buffer)
     requests.push(JSON.parse(Buffer.concat(chunks).toString('utf8')))
     if (reply === 'unavailable') res.writeHead(503, { 'Content-Type': 'application/json' }).end(JSON.stringify({ error: { message: 'Temporary problem' } }))
     else res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({
-      choices: [{ finish_reason: reply === 'length' ? 'length' : 'stop', message: { content: 'Rinse the paper filter.\n\nPour the rinse water away.' } }]
+      choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(['Start with a warm filter', 'Pour the rinse water away', 'See the paper turn translucent']) } }]
     }))
   })
   server.listen(0, '127.0.0.1')
@@ -35,63 +35,45 @@ it('persists Token Saver, sends a smaller opt-in AI draft and avoids automatic w
       await page.evaluate((port) => window.api.saveAISettings({
         configs: { openAICompatible: { baseURL: `http://127.0.0.1:${port}/v1`, models: { text: 'filmify-test-draft' } } }
       }), address.port)
-      await page.getByTestId('nav-content').click()
-      const saver = page.getByTestId('content-token-saver').getByRole('checkbox')
-      await saver.waitFor()
+      const openAISettings = async () => {
+        await page.getByTestId('help-btn').click()
+        await page.getByTestId('help-ai-settings').click()
+        return page.getByTestId('settings-token-saver').getByRole('checkbox')
+      }
+      const saver = await openAISettings()
       expect(await saver.isChecked()).toBe(false)
+      await page.keyboard.press('Escape')
 
-      const title = page.getByTestId('content-title')
-      const notes = page.getByTestId('content-notes')
-      const script = page.getByTestId('content-script')
-      const draft = page.getByTestId('content-ai-draft')
-      await title.fill('Paper filter prep')
+      await page.getByTestId('tool-hooks').click()
+      await page.getByTestId('hook-topic').fill('Paper filter prep')
       const context = 'Rinse the paper filter with hot water. Discard the rinse water before adding coffee.'
-      await notes.fill(context)
-      await draft.click()
-      await expect.poll(() => script.inputValue()).toContain('Pour the rinse water away.')
-      expect(requests).toHaveLength(1)
+      await page.getByTestId('hook-detail').fill(context)
+      const options = page.getByTestId('hook-option')
+      await page.getByTestId('hook-get').click()
+      await expect.poll(() => options.count()).toBe(5)
+      expect(requests).toHaveLength(0)
+      await page.getByTestId('hook-ai').click()
+      await expect.poll(() => options.nth(1).textContent()).toContain('Pour the rinse water away')
 
-      await script.fill('')
-      await saver.check()
-      await expect.poll(() => draft.textContent()).toContain('Token Saver')
-      await draft.click()
-      await expect.poll(() => script.inputValue()).toContain('Pour the rinse water away.')
-      expect(requests).toHaveLength(2)
-      expect(requests[1].max_tokens).toBeLessThan(requests[0].max_completion_tokens!)
+      await (await openAISettings()).check()
+      await page.keyboard.press('Escape')
+      await page.getByTestId('hook-ai').click()
+      await expect.poll(() => requests.length).toBe(2)
+      expect(requests[1].max_tokens).toBeLessThan((requests[0].max_tokens ?? requests[0].max_completion_tokens)!)
       const prompt = (req: DraftRequest) => req.messages.map((message) => message.content).join('\n')
       expect(prompt(requests[1]).length).toBeLessThan(prompt(requests[0]).length)
-      expect(prompt(requests[1])).toContain(context)
-
-      const error = page.getByTestId('content-studio').getByRole('alert')
-      reply = 'length'
-      await script.fill('')
-      await draft.click()
-      await expect.poll(() => error.textContent()).toContain('output limit')
-      expect(await script.inputValue()).toBe('')
-      expect(await notes.inputValue()).toBe(context)
+      expect(prompt(requests[1])).toContain('Creator detail: ' + context.replace(/\.$/, ''))
 
       reply = 'unavailable'
-      await draft.click()
-      await expect.poll(() => error.textContent()).toContain('Temporary problem')
-      expect(requests).toHaveLength(4)
+      await page.getByTestId('hook-ai').click()
+      await expect.poll(() => options.count()).toBe(5)
+      expect(requests).toHaveLength(3)
+      expect(await page.getByTestId('hook-detail').inputValue()).toBe(context)
 
       await page.reload()
-      await page.getByTestId('nav-settings').click()
-      const saved = page.getByTestId('settings-token-saver').getByRole('checkbox')
-      await expect.poll(() => saved.isChecked()).toBe(true)
-
-      await page.getByTestId('nav-ad').click()
-      await page.getByTestId('ad-product').fill('Paper filter')
-      await page.getByTestId('ad-next').click()
-      await page.getByTestId('ad-next').click()
-      await page.getByTestId('ad-scenes').waitFor()
-      await page.getByTestId('ad-hook').first().waitFor()
-      expect(requests).toHaveLength(4)
-      await page.getByTestId('nav-home').click()
-      await page.getByTestId('wish').fill('Something with a round table and a blue sky')
-      await page.getByTestId('wish').press('Enter')
-      await page.getByText('Not sure what that is yet:', { exact: false }).waitFor()
-      expect(requests).toHaveLength(4)
+      await page.getByTestId('editor').waitFor()
+      const persisted = await openAISettings()
+      await expect.poll(() => persisted.isChecked()).toBe(true)
     } finally {
       await app.close()
     }

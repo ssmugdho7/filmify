@@ -1,20 +1,22 @@
 // Shared bits for the end-to-end tests: launch the built app, answer its file dialogs, read the editor state.
-import { writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import { deflateSync } from 'node:zlib'
 import { _electron as electron, type ElectronApplication, type Page } from 'playwright-core'
 
 export const appDir = resolve(__dirname, '../..')
 export const shared = resolve(appDir, '../../shared')
 
-export async function launch(env: Record<string, string> = {}, opts: { keepTour?: boolean; lang?: 'en' | 'bn' } = {}): Promise<{ app: ElectronApplication; page: Page }> {
-  const vars = { ...process.env, CHALCHITRA_FAKE_CAPTURE: '1', ...env } as Record<string, string>
+export async function launch(env: Record<string, string> = {}, opts: { keepTour?: boolean; lang?: 'en' | 'bn'; fakeMic?: boolean } = {}): Promise<{ app: ElectronApplication; page: Page }> {
+  const vars = { ...process.env, CHALCHITRA_FAKE_CAPTURE: '1', CHALCHITRA_USER_DATA: env.CHALCHITRA_USER_DATA ?? mkdtempSync(join(tmpdir(), 'filmify-e2e-')), ...env } as Record<string, string>
   // CHALCHITRA_PACKAGED_APP: run the installed/packaged app instead of the build in out/.
   const exe = process.env.CHALCHITRA_PACKAGED_APP
-  const app = await electron.launch(exe ? { executablePath: exe, env: vars } : { args: ['.'], cwd: appDir, env: vars })
+  const flags = opts.fakeMic ? ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] : []
+  const app = await electron.launch(exe ? { executablePath: exe, args: flags, env: vars } : { args: ['.', ...flags], cwd: appDir, env: vars })
   const page = await app.firstWindow()
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.waitForSelector('[data-testid=home]')
+  await page.waitForSelector('[data-testid=editor]')
   // A fresh start each run; most tests do not want the editor tour in the way.
   await page.evaluate(([keep, lang]) => {
     localStorage.clear()
@@ -22,7 +24,7 @@ export async function launch(env: Record<string, string> = {}, opts: { keepTour?
     if (!keep) { localStorage.setItem('tour.editor', 'skipped'); for (const k of ['speed', 'zoom', 'transitions', 'text', 'stickers', 'effects', 'audio', 'voice', 'captions', 'filters', 'canvas', 'background', 'hooks']) localStorage.setItem(`tip.${k}`, '1') }
   }, [!!opts.keepTour, opts.lang ?? 'en'] as const)
   await page.reload()
-  await page.waitForSelector('[data-testid=home]')
+  await page.waitForSelector('[data-testid=editor]')
   return { app, page }
 }
 

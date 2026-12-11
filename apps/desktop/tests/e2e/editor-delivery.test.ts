@@ -19,7 +19,6 @@ it('protects and reopens a client revision and exports its exact delivery settin
   try {
     await page.setViewportSize({ width: 1100, height: 700 })
     await answerDialogs(app, [png(join(dir, 'shot.png'), 640, 360, [10, 80, 155])], project)
-    await pick('nav-editor').click()
     await pick('empty-import').click()
     await pick('clip').first().waitFor()
     await pick('clip').first().press('Enter')

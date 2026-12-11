@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { applyZoom, cutPoints, deleteClip, detachAudio, duplicate, insertStill, locate, reorderMain, setSpeed, setSpeedRamp, splitAt, transitionToAll, trimToTime, zoomCenter } from '../../src/renderer/src/engine/edit'
-import { clipEnd, mediaContent, newClip, newProject, projectDuration, type MediaItem } from '../../src/renderer/src/engine/model'
+import { applyZoom, cutPoints, deleteClip, detachAudio, duplicate, insertStill, locate, reorderMain, setSpeed, setSpeedRamp, splitAt, toggleClipMute, transitionToAll, trimToTime, zoomCenter } from '../../src/renderer/src/engine/edit'
+import { clipEnd, mediaContent, newClip, newProject, parseProject, projectDuration, serializeProject, type MediaItem } from '../../src/renderer/src/engine/model'
+import { transformAt } from '@engine/timing'
 import { denoise, normalizeGain, pitchShift, processVoice, timeStretch } from '../../src/renderer/src/engine/voicefx'
 
 /** Three 5-second video clips end to end on the main track. */
@@ -74,6 +75,34 @@ describe('editing', () => {
     // Asked for at the very end of the clip, the punch-in starts early enough to be seen.
     applyZoom(p, 'C2', 'punchIn', 1.5, 99)
     expect(locate(p, 'C2')!.clip.keyframes.length).toBeGreaterThanOrEqual(3)
+  })
+
+  it('holds a close-up and returns to the existing framing even near the end of a clip', () => {
+    const p = three()
+    const clip = p.tracks[0].clips[0]
+    clip.baseTransform = { x: 0.42, y: 0.53, scale: 0.8, rotation: 0.12, opacity: 1, stretchY: 1.2 }
+    const prior = clip.baseTransform
+    applyZoom(p, clip.id, 'punchIn', 2, 1, { x: 0.35, y: 0.45 }, 2)
+    const changed = p.tracks[0].clips[0]
+    expect(transformAt(changed, 1, false)).toEqual(prior)
+    expect(transformAt(changed, 2, false).scale).toBe(1.6)
+    expect(transformAt(changed, 3.25, false).scale).toBe(1.6)
+    expect(transformAt(changed, 4, false)).toEqual(prior)
+    applyZoom(p, 'C1', 'punchIn', 2, 4.9, undefined, 5)
+    const end = p.tracks[0].clips[1]
+    expect(end.keyframes.at(-1)?.time).toBe(5)
+    expect(end.keyframes.at(-1)?.transform.scale).toBe(1)
+    expect(end.keyframes[1].transform.scale).toBe(2)
+  })
+
+  it('restores the same volume after reopening a muted project', () => {
+    const p = three()
+    const clip = p.tracks[0].clips[0]
+    clip.volume = 0.65
+    p.tracks[0].clips[0] = toggleClipMute(clip)
+    const saved = parseProject(serializeProject(p)).tracks[0].clips[0]
+    expect(saved.volume).toBe(0)
+    expect(toggleClipMute(saved).volume).toBe(0.65)
   })
 
   it('detaches a video’s sound and inserts a freeze frame', () => {

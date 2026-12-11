@@ -6,6 +6,7 @@ import { useAI } from '../aiState'
 import { useEditor } from '../store'
 import { Modal } from './AIDialogs'
 import { TokenSaverControl } from './TokenSaverControl'
+import { ModulesPanel } from './ModulesPanel'
 
 const CAPS: Capability[] = ['voice', 'transcription', 'text']
 
@@ -13,6 +14,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const t = useEditor((s) => s.t)
   const ai = useAI((s) => s.state)
   const load = useAI((s) => s.load)
+  const [showModules, setShowModules] = useState(false)
   const [open, setOpen] = useState<ProviderID | null>(null)
   useEffect(() => { void load() }, [])
   if (!ai) return null
@@ -47,6 +49,10 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           </li>
         ))}
       </ul>
+      <details className="export-settings" onToggle={(event) => setShowModules(event.currentTarget.open)}>
+        <summary data-testid="settings-modules">{t('modules.title')}</summary>
+        {showModules && <ModulesPanel />}
+      </details>
       <div className="buttons"><button className="primary" onClick={onClose}>{t('common.close')}</button></div>
     </Modal>
   )

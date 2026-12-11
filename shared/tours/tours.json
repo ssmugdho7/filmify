@@ -26,6 +26,7 @@
     "timeline",
     "add",
     "clientSetup",
+    "templateLibrary",
     "workspace",
     "annotate",
     "aiEditing",
@@ -66,6 +67,8 @@
     "voicePage",
     "myVoices",
     "music",
+    "explainer",
+    "cartoonStudio",
     "brand",
     "settings",
     "tokenSaver",
@@ -74,6 +77,90 @@
   }
  ],
  "features": [
+  {
+   "id": "cartoonStudio",
+   "group": "pages",
+   "page": "cartoon",
+   "title": {
+    "en": "Cartoon Studio",
+    "bn": "কার্টুন স্টুডিও"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=cartoon-tab-story]",
+     "page": "cartoon",
+     "title": {
+      "en": "Start with a script",
+      "bn": "স্ক্রিপ্ট দিয়ে শুরু করুন"
+     },
+     "text": {
+      "en": "Paste a story, import a text file, or try the sample. Separate scenes with a blank line and put a name before each dialogue line.",
+      "bn": "গল্প পেস্ট করুন, টেক্সট ফাইল ইমপোর্ট করুন, অথবা নমুনা দেখুন। সিনের মাঝে একটি লাইন ফাঁকা রাখুন, আর ডায়ালগের আগে নাম লিখুন।"
+     }
+    },
+    {
+     "target": "[data-testid=cartoon-tab-cast]",
+     "page": "cartoon",
+     "title": {
+      "en": "Choose the cast and voices",
+      "bn": "কাস্ট ও ভয়েস বাছুন"
+     },
+     "text": {
+      "en": "Review the detected characters. Adjust their appearance and preview a voice for each character or narrator.",
+      "bn": "শনাক্ত করা ক্যারেক্টারগুলো দেখুন। লুক বদলান এবং প্রতি ক্যারেক্টার বা ন্যারেটরের ভয়েস শুনে বাছুন।"
+     }
+    },
+    {
+     "target": "[data-testid=cartoon-tab-scenes]",
+     "page": "cartoon",
+     "title": {
+      "en": "Review and arrange the scenes",
+      "bn": "সিন দেখুন ও সাজান"
+     },
+     "text": {
+      "en": "Choose settings, actions, framing, and which characters appear. Add a background or a recording to a scene if you have one.",
+      "bn": "সেটিং, অ্যাকশন, ফ্রেমিং আর কোন ক্যারেক্টার দেখাবে তা বাছুন। চাইলে নিজের ব্যাকগ্রাউন্ড বা রেকর্ডিং যোগ করুন।"
+     }
+    },
+    {
+     "target": "[data-testid=cartoon-create]",
+     "page": "cartoon",
+     "title": {
+      "en": "Create an Editor project",
+      "bn": "এডিটর প্রজেক্ট বানান"
+     },
+     "text": {
+      "en": "Create the cartoon to open the rendered scenes, voices, and captions in the Editor. Finish the cut and export an MP4.",
+      "bn": "কার্টুন বানালে রেন্ডার করা সিন, ভয়েস ও ক্যাপশন এডিটরে খুলবে। কাট শেষ করে MP4 এক্সপোর্ট করুন।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "explainer",
+   "group": "pages",
+   "page": "explainer",
+   "title": {
+    "en": "Illustrated explainers",
+    "bn": "অ্যানিমেটেড এক্সপ্লেইনার"
+   },
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=explainer-script]",
+     "page": "explainer",
+     "title": {
+      "en": "Start with a script",
+      "bn": "স্ক্রিপ্ট দিয়ে শুরু করুন"
+     },
+     "text": {
+      "en": "Put each scene on its own line. Preview its illustration, then generate an editable portrait video.",
+      "bn": "প্রতি লাইনে একটি দৃশ্য লিখুন। ইলাস্ট্রেশন দেখে এডিট করা যায় এমন পোর্ট্রেট ভিডিও বানান।"
+     }
+    }
+   ]
+  },
   {
    "id": "preview",
    "group": "editor",
@@ -254,8 +341,8 @@
       "bn": "জুম"
      },
      "text": {
-      "en": "Zoom in, zoom out, Ken Burns, a quick punch-in, or click a spot in the preview to zoom right there.",
-      "bn": "জুম ইন, জুম আউট, কেন বার্নস, দ্রুত পাঞ্চ-ইন, বা প্রিভিউতে ক্লিক করে ঠিক সেখানেই জুম।"
+      "en": "Set the hold time, choose Zoom to a spot, then click the preview. During playback Filmify zooms in, holds the close-up, and returns to the previous framing.",
+      "bn": "ধরে রাখার সময় ঠিক করুন, নির্দিষ্ট জায়গায় জুম বেছে প্রিভিউতে ক্লিক করুন। ভিডিও চলার সময় জুম হবে, কিছুক্ষণ থাকবে, তারপর আগের ফ্রেমে ফিরবে।"
      },
      "prepare": "selectClip",
      "panel": "zoom",
@@ -290,6 +377,69 @@
    ]
   },
   {
+   "id": "templateLibrary",
+   "title": {
+    "en": "Asset Library",
+    "bn": "অ্যাসেট লাইব্রেরি"
+   },
+   "group": "editor",
+   "page": "editor",
+   "tip": null,
+   "steps": [
+    {
+     "target": "[data-testid=tool-templates]",
+     "page": "editor",
+     "title": {
+      "en": "Start with an editable template",
+      "bn": "এডিটযোগ্য টেমপ্লেট দিয়ে শুরু করুন"
+     },
+     "text": {
+      "en": "Filter Projects by format or use case. Preview a template before opening it. Select a named shot in the timeline to replace it with your footage.",
+      "bn": "ফরম্যাট বা ব্যবহার অনুযায়ী প্রজেক্ট বাছুন। খোলার আগে প্রিভিউ দেখুন। টাইমলাইনে নাম দেওয়া শট বেছে নিজের ফুটেজ দিয়ে বদলান।"
+     },
+     "panel": "templates"
+    },
+    {
+     "target": "[data-testid=library-graphics]",
+     "page": "editor",
+     "title": {
+      "en": "Reuse a title or closing card",
+      "bn": "টাইটেল বা ক্লোজিং কার্ড আবার ব্যবহার করুন"
+     },
+     "text": {
+      "en": "Open Graphics to add a speaker card, a chapter title, or a series opening or closing. The layers are editable and Undo removes the whole graphic.",
+      "bn": "গ্রাফিক্স থেকে বক্তার কার্ড, চ্যাপ্টার টাইটেল বা সিরিজের শুরু ও শেষ যোগ করুন। লেয়ারগুলো এডিট করা যায় এবং একবার আনডু করলে পুরো গ্রাফিক সরবে।"
+     },
+     "panel": "templates"
+    },
+    {
+     "target": "[data-testid=library-motion]",
+     "page": "editor",
+     "title": {
+      "en": "Preview a motion preset",
+      "bn": "মোশন প্রিসেট প্রিভিউ করুন"
+     },
+     "text": {
+      "en": "In Motion Kit, choose a preset and change its text, color or data. Add the animation at the playhead. Open Sounds & music to preview and add audio.",
+      "bn": "মোশন কিট থেকে প্রিসেট বেছে টেক্সট, কালার বা ডেটা বদলান। প্লেহেডে অ্যানিমেশন যোগ করুন। সাউন্ড ও মিউজিক থেকে অডিও শুনে যোগ করুন।"
+     },
+     "panel": "templates"
+    },
+    {
+     "target": "[data-testid=media-open-skills]",
+     "page": "editor",
+     "title": {
+      "en": "Find video skills",
+      "bn": "ভিডিও স্কিল খুঁজুন"
+     },
+     "text": {
+      "en": "Install a GitHub collection or a folder. Search for media, work from a creator reference, or add a video file to the timeline.",
+      "bn": "গিটহাব কালেকশন বা ফোল্ডার ইনস্টল করুন। মিডিয়া খুঁজুন, ক্রিয়েটর রেফারেন্স ব্যবহার করুন অথবা ভিডিও ফাইল টাইমলাইনে যোগ করুন।"
+     }
+    }
+   ]
+  },
+  {
    "id": "hooks",
    "group": "editor",
    "page": "editor",
@@ -310,8 +460,8 @@
       "bn": "হুক"
      },
      "text": {
-      "en": "Get five opening lines for your topic (AI if set up, built-in otherwise); one click puts it over the first 3 seconds.",
-      "bn": "বিষয় অনুযায়ী পাঁচটি শুরুর লাইন (এআই থাকলে এআই দিয়ে, না থাকলে অ্যাপের নিজস্ব); এক ক্লিকে প্রথম ৩ সেকেন্ডে বসে যায়।"
+      "en": "Choose a goal, add a detail you can show, and browse opening lines and shot suggestions. You can apply any line to the timeline and edit it there.",
+      "bn": "ভিডিওর লক্ষ্য বাছুন, দেখানোর মতো একটি ডিটেইল দিন, তারপর ওপেনিং লাইন ও শটের সাজেশন দেখুন। যেকোনো লাইন টাইমলাইনে বসিয়ে এডিট করতে পারবেন।"
      },
      "panel": "hooks",
      "tryIt": "hook"
@@ -405,8 +555,8 @@
       "bn": "মোশন গ্রাফিক্স"
      },
      "text": {
-      "en": "Ready animated pieces: subscribe button, lower third, sale badge, countdown and more. All editable.",
-      "bn": "তৈরি অ্যানিমেশন: সাবস্ক্রাইব বাটন, নামের ব্যানার, সেল ব্যাজ, কাউন্টডাউন আরও অনেক। সবই এডিট করা যায়।"
+      "en": "Add an editable arrow, shape, lower third, or animated subscribe button at the playhead.",
+      "bn": "প্লেহেডে সম্পাদনাযোগ্য তীর, শেপ, নামের ব্যানার বা অ্যানিমেটেড সাবস্ক্রাইব বাটন যোগ করুন।"
      },
      "panel": "effects",
      "tryIt": "motion"
@@ -431,8 +581,8 @@
       "bn": "অডিও"
      },
      "text": {
-      "en": "Music and sound effects, clip volume and fades, and auto-duck: music turns down under the voice.",
-      "bn": "মিউজিক ও সাউন্ড ইফেক্ট, ক্লিপের ভলিউম ও ফেড, আর অটো-ডাক: কথা বললে মিউজিক কমে।"
+      "en": "Select a clip to mute or change its volume. Add music, sound effects, and fades, or lower music automatically under narration.",
+      "bn": "মিউট বা ভলিউম বদলাতে ক্লিপ বাছুন। মিউজিক, সাউন্ড ইফেক্ট ও ফেড যোগ করুন অথবা ভয়েসের সময় মিউজিক নিজে থেকে কমান।"
      },
      "panel": "audio"
     }
@@ -459,8 +609,8 @@
       "bn": "ভয়েস"
      },
      "text": {
-      "en": "Record a voice-over at the playhead (3-2-1), clean it, add an effect (deeper, robot, echo…), or turn text into speech.",
-      "bn": "প্লেহেডে ভয়েস-ওভার রেকর্ড (৩-২-১), পরিষ্কার করুন, ইফেক্ট দিন (গভীর, রোবট, ইকো…), বা লেখা থেকে কণ্ঠ।"
+      "en": "Record narration at the playhead or import a recording. Both go on the Voice track. You can also turn text into speech.",
+      "bn": "প্লেহেডে ভয়েস রেকর্ড করুন বা আগের রেকর্ডিং আনুন। দুটোই ভয়েস ট্র্যাকে যাবে। লেখা থেকেও ভয়েস তৈরি করতে পারেন।"
      },
      "panel": "voice"
     },
@@ -650,8 +800,8 @@
       "bn": "অ্যাডভান্সড"
      },
      "text": {
-      "en": "Select a clip and open the Inspector. Set timing, position, crop, color and keyframes precisely. Audio clips show mix controls instead.",
-      "bn": "ক্লিপ বেছে ইন্সপেক্টর খুলুন। টাইমিং, পজিশন, ক্রপ, কালার ও কীফ্রেম নিখুঁতভাবে সেট করুন। অডিও ক্লিপের জন্য মিক্স কন্ট্রোল পাবেন।"
+      "en": "Double-click a clip to see its controls on the right. The Inspector icon at the right edge reopens the panel.",
+      "bn": "ক্লিপে ডাবল-ক্লিক করলে ডান পাশে তার কন্ট্রোল আসবে। ডান প্রান্তের ইন্সপেক্টর আইকন দিয়ে প্যানেল আবার খুলুন।"
      }
     }
    ]

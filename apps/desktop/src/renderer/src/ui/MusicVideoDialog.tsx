@@ -1,14 +1,71 @@
 // Music Video: a photo + a song → a video with a slow zoom and an audio visualizer (replaces the project).
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { musicVideoProject } from '@engine/layers'
-import { probeMedia } from '@engine/media'
-import { ASPECTS, type AspectPreset, type VisualizerLayer } from '@engine/model'
+import { drawVisualizer } from '@engine/effects'
+import { mediaURL, probeMedia } from '@engine/media'
+import { ASPECTS, rgba, type AspectPreset, type VisualizerLayer } from '@engine/model'
 import { openDraft } from '../actions'
 import { useEditor } from '../store'
 import { Modal } from './AIDialogs'
 
 const STYLES: VisualizerLayer['style'][] = ['bars', 'wave', 'circle']
 const name = (p: string | null) => p?.split(/[\\/]/).pop() ?? ''
+
+function MusicPreview({ image, audio, aspect, style }: { image: string | null; audio: string | null; aspect: AspectPreset; style: VisualizerLayer['style'] }) {
+  const t = useEditor((s) => s.t)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const player = useRef<HTMLAudioElement>(null)
+  const graph = useRef<{ context: AudioContext; analyser: AnalyserNode } | null>(null)
+  const { width, height } = ASPECTS[aspect]
+  const ratio = Math.min(520 / width, 440 / height)
+  useEffect(() => () => { const current = graph.current; if (current) void current.context.close().catch(() => undefined); graph.current = null }, [])
+  useEffect(() => {
+    const ctx = canvas.current?.getContext('2d')
+    if (!ctx) return
+    const { width, height } = ctx.canvas
+    let frame = 0
+    const bins = new Uint8Array(256)
+    const bars = new Float32Array(16)
+    const draw = () => {
+      const active = player.current && !player.current.paused && graph.current
+      if (active) active.analyser.getByteFrequencyData(bins)
+      for (let i = 0; i < bars.length; i++) {
+        const n = Math.round((i / bars.length) ** 1.5 * (bins.length - 4))
+        bars[i] = active ? Math.max(bins[n], bins[n + 1], bins[n + 2]) / 255 : .12 + (Math.sin(i * .8) + 1) * .14
+      }
+      ctx.clearRect(0, 0, width, height)
+      drawVisualizer(ctx, { audioID: '', style, color: rgba(1, 1, 1, .91) }, bars, width, height)
+      if (active) frame = requestAnimationFrame(draw)
+    }
+    const element = player.current
+    const play = async () => {
+      if (!element) return
+      if (!graph.current) {
+        const context = new AudioContext()
+        const analyser = context.createAnalyser()
+        analyser.fftSize = 512
+        context.createMediaElementSource(element).connect(analyser).connect(context.destination)
+        graph.current = { context, analyser }
+      }
+      await graph.current.context.resume().catch(() => undefined)
+      cancelAnimationFrame(frame)
+      draw()
+    }
+    element?.addEventListener('play', play)
+    element?.addEventListener('pause', draw)
+    if (element && !element.paused) void play()
+    else draw()
+    return () => { cancelAnimationFrame(frame); element?.removeEventListener('play', play); element?.removeEventListener('pause', draw) }
+  }, [aspect, audio, style])
+  return <section className="music-review" aria-label={t('studio.musicPreview')}>
+    <h2>{t('studio.musicPreview')}</h2>
+    <div className="music-preview" data-testid="music-preview" style={{ aspectRatio: `${width} / ${height}`, maxWidth: `${Math.round(width * ratio)}px` }}>
+      {image && <img src={mediaURL(image)} alt="" />}
+      <canvas ref={canvas} width={Math.round(width * ratio)} height={Math.round(height * ratio)} />
+    </div>
+    <audio ref={player} src={audio ? mediaURL(audio) : undefined} crossOrigin="anonymous" controls hidden={!audio} preload="metadata" />
+  </section>
+}
 
 export function MusicVideoDialog({ onClose }: { onClose: () => void }) {
   const t = useEditor((s) => s.t)
@@ -33,12 +90,14 @@ export function MusicVideoDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal title={t('tool.music')} onClose={onClose}>
+      <div className="music-workbench">
+      <div className="music-controls">
       <p className="hint">{t('desk.musicHelp')}</p>
       <div className="row"><span>{t('music.pickImage')}</span>
-        <span className="pair"><button onClick={() => pick(/\.(png|jpe?g|webp|gif|heic|avif)$/i, setImage)}>{t('music.pickImage')}…</button><span className="hint">{name(image)}</span></span>
+        <span className="pair"><button data-testid="music-image" onClick={() => pick(/\.(png|jpe?g|webp|gif|heic|avif)$/i, setImage)}>{t('music.pickImage')}…</button><span className="hint">{name(image)}</span></span>
       </div>
       <div className="row"><span>{t('music.pickAudio')}</span>
-        <span className="pair"><button onClick={() => pick(/\.(mp3|m4a|wav|aac|ogg|flac|mp4|mov)$/i, setAudio)}>{t('music.pickAudio')}…</button><span className="hint">{name(audio)}</span></span>
+        <span className="pair"><button data-testid="music-audio" onClick={() => pick(/\.(mp3|m4a|wav|aac|ogg|flac|mp4|mov)$/i, setAudio)}>{t('music.pickAudio')}…</button><span className="hint">{name(audio)}</span></span>
       </div>
       <label className="row"><span>{t('common.style')}</span>
         <select value={style} onChange={(e) => setStyle(e.target.value as VisualizerLayer['style'])}>{STYLES.map((s) => <option key={s} value={s}>{t(`viz.${s}`)}</option>)}</select>
@@ -52,7 +111,10 @@ export function MusicVideoDialog({ onClose }: { onClose: () => void }) {
       <p className="hint">{t('desk.replacesProject')}</p>
       <div className="buttons">
         <button onClick={onClose}>{t('common.cancel')}</button>
-        <button className="primary" disabled={busy || !image || !audio} onClick={create}>{t('common.create')}</button>
+        <button className="primary" data-testid="music-create" disabled={busy || !image || !audio} onClick={create}>{t('common.create')}</button>
+      </div>
+      </div>
+      <MusicPreview image={image} audio={audio} aspect={aspect} style={style} />
       </div>
     </Modal>
   )

@@ -1,0 +1,89 @@
+/* ============================================================
+   MotionKit v2 · motion-kit.css
+   设计令牌 + 组件底样式。所有动效在 JS 里由 t 驱动，这里只定版式。
+   ============================================================ */
+:root{
+  --bg:#0B0C0F; --panel:#14161B; --fg:#F4F3EF; --muted:#8B909A; --line:#262A31;
+  --accent:#E8563A; --accent2:#F2C14E; --ok:#4CC38A;
+  --font-cn:"PingFang SC","Hiragino Sans GB","Songti SC",sans-serif;
+  --font-display:"PingFang SC","Hiragino Sans GB","Avenir Next",sans-serif;
+  --font-serif:"Songti SC","Baskerville",serif;
+  --font-num:"Avenir Next","Helvetica Neue",-apple-system,sans-serif;
+  --font-mono:"Menlo","SF Mono",monospace;
+  --pad:112px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:var(--font-cn);-webkit-font-smoothing:antialiased}
+.mk{position:relative;width:100%;height:100%;overflow:hidden}
+.mk-stage{position:absolute;inset:0}
+.mk-pad{position:absolute;left:var(--pad);right:var(--pad);top:var(--pad);bottom:var(--pad)}
+
+/* ---------- 字 ---------- */
+.mk-h1{font-family:var(--font-display);font-weight:700;font-size:132px;line-height:.98;letter-spacing:-.035em;margin:0}
+.mk-h2{font-family:var(--font-display);font-weight:600;font-size:76px;line-height:1.06;letter-spacing:-.028em;margin:0}
+.mk-h3{font-family:var(--font-display);font-weight:600;font-size:46px;line-height:1.16;letter-spacing:-.02em;margin:0}
+.mk-lead{font-size:34px;line-height:1.55;color:var(--muted);letter-spacing:.01em;margin:0;font-weight:400}
+.mk-kicker{display:inline-flex;align-items:center;gap:16px;font-family:var(--font-num);font-size:20px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:var(--accent)}
+.mk-kicker i{display:block;width:56px;height:2px;background:var(--accent);transform-origin:left center}
+.mk-quote{font-family:var(--font-serif);font-size:64px;line-height:1.32;letter-spacing:.01em;margin:0}
+.mk-meta{font-family:var(--font-num);font-size:20px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.mk-num{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;letter-spacing:-.03em;font-weight:600}
+
+/* 逐字/逐词 spans */
+.mk-split{display:block}
+.mk-ch{display:inline-block;will-change:transform,opacity}
+.mk-word{display:inline-block;white-space:pre;will-change:transform,opacity}
+.mk-line{display:block}
+
+/* ---------- 数据组件 ---------- */
+.mk-chart{position:absolute;font-family:var(--font-num);color:var(--fg)}
+.mk-bars{display:flex;align-items:flex-end;gap:var(--gap,34px);height:100%}
+.mk-bar{position:relative;flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
+.mk-bar-fill{width:100%;border-radius:6px 6px 2px 2px;background:var(--bar,#2B3038);transform-origin:bottom center}
+.mk-bar-fill.hot{background:var(--accent)}
+.mk-bar-val{font-size:30px;font-weight:600;margin-bottom:14px;font-variant-numeric:tabular-nums}
+.mk-bar-lab{position:absolute;left:50%;bottom:-42px;transform:translateX(-50%);font-family:var(--font-cn);font-size:22px;color:var(--muted);white-space:nowrap}
+.mk-bars-h{display:flex;flex-direction:column;gap:26px;justify-content:center;height:100%}
+.mk-row{display:grid;grid-template-columns:var(--lw,220px) 1fr var(--vw,120px);align-items:center;gap:24px}
+.mk-row .mk-track{height:14px;background:var(--line);border-radius:7px;position:relative;overflow:hidden}
+.mk-row .mk-track i{position:absolute;left:0;top:0;bottom:0;background:var(--bar,#4A5058);border-radius:7px;display:block}
+.mk-row .mk-track i.hot{background:var(--accent)}
+.mk-row .mk-lab{font-family:var(--font-cn);font-size:24px;color:var(--fg)}
+.mk-row .mk-val{text-align:right;font-size:26px;font-variant-numeric:tabular-nums}
+.mk-axis{position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line)}
+.mk-grid-l{position:absolute;inset:0;pointer-events:none}
+
+/* KPI */
+.mk-kpis{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:var(--g,64px);align-items:start}
+.mk-kpi{border-top:2px solid var(--line);padding-top:26px}
+.mk-kpi.hot{border-top-color:var(--accent)}
+.mk-kpi .v{font-family:var(--font-num);font-size:86px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.04em;white-space:nowrap}
+.mk-bar{position:relative}
+.mk-bar-track{position:relative}
+.mk-bar-val{white-space:nowrap}
+.mk-kpi .v small{font-size:.42em;margin-left:6px;font-weight:500;color:var(--muted)}
+.mk-kpi .k{margin-top:18px;font-size:22px;color:var(--muted);letter-spacing:.02em}
+
+/* 表格 */
+.mk-table{width:100%;border-collapse:collapse;font-family:var(--font-num);font-size:26px}
+.mk-table th{font-family:var(--font-cn);font-weight:500;color:var(--muted);font-size:20px;letter-spacing:.12em;text-transform:uppercase;text-align:left;padding:0 20px 18px;border-bottom:1px solid var(--line)}
+.mk-table td{padding:22px 20px;border-bottom:1px solid var(--line);position:relative;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mk-table td.cn{font-family:var(--font-cn)}
+.mk-table tr.hot td{color:var(--accent)}
+.mk-table .mk-hl{position:absolute;left:0;top:0;bottom:0;background:rgba(232,86,58,.09);border-left:2px solid var(--accent);z-index:-1}
+.mk-table td.cellbar{position:relative}
+.mk-table .cellbar i{position:absolute;left:20px;bottom:6px;height:3px;background:var(--accent);opacity:.55;display:block}
+
+/* 设备框 */
+.mk-phone{position:absolute;border-radius:56px;background:#0F1116;border:1px solid #2A2F38;box-shadow:0 40px 120px rgba(0,0,0,.6);overflow:hidden}
+.mk-browser{position:absolute;border-radius:16px;background:#0F1116;border:1px solid #2A2F38;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.mk-browser .bar{height:46px;display:flex;align-items:center;gap:9px;padding:0 18px;border-bottom:1px solid #23272E}
+.mk-browser .bar i{width:11px;height:11px;border-radius:50%;background:#3A4048;display:block}
+.mk-browser .bar span{margin-left:14px;font-family:var(--font-mono);font-size:17px;color:#666C76}
+
+/* ---------- 质感与转场 ---------- */
+.mk-grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;opacity:var(--grain,.06)}
+.mk-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(72% 72% at 50% 48%,transparent 40%,rgba(0,0,0,.62) 100%)}
+.mk-flash{position:absolute;inset:0;background:#fff;pointer-events:none;opacity:0}
+.mk-wipe{position:absolute;inset:0;background:var(--wipe,#08090C);pointer-events:none}
+.mk-veil{position:absolute;inset:0;pointer-events:none}

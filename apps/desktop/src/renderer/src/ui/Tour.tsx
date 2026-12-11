@@ -1,24 +1,23 @@
 // The guided tour: a spotlight on one control at a time with a one-line explanation, Back / Next, progress dots,
 // "Skip tour" on every step and, where it makes sense, "Try it" on a sample project. Steps come from
-// shared/tours/tours.json; finishing or skipping is remembered. The Learn page replays any single feature.
+// shared/tours/tours.json; finishing or skipping is remembered.
 import { useEffect, useState } from 'react'
 import { applyZoom, setSpeed, transitionToAll } from '@engine/edit'
 import { ruleHooks, insertHook } from '@engine/hooks'
 import { addClips, emojiClip, motionClips } from '@engine/stickers'
 import { MUSIC_BEDS, soundItem } from '@engine/templates'
-import { TOURS, type TourStep, finishTour, localKV, resetAll, sampleProject, searchFeatures, stepsOf, titleOf, type Feature } from '@engine/tour'
+import { type TourStep, finishTour, localKV, sampleProject, stepsOf, titleOf } from '@engine/tour'
 import { isMainTrack } from '@engine/edit'
 import { moduleEnabled, useModules } from '../modules'
-import { useEditor, type ToolPanel } from '../store'
+import { isWorkspacePage, useEditor, type ToolPanel } from '../store'
 import { targetClip } from './EditorPanels'
-import { Icon } from './Icons'
 
 let sharedPath = ''
 void window.api?.info().then((i) => { sharedPath = i.sharedPath }).catch(() => undefined)
 
 /** Starts a tour (or one feature's steps) from anywhere. */
 const availableStep = (step: TourStep, disabled: ReturnType<typeof useModules.getState>['disabled']) =>
-  moduleEnabled(step.page, disabled) && (step.panel !== 'aiEdit' || moduleEnabled('aiEdit', disabled))
+  isWorkspacePage(step.page) && (step.panel !== 'aiEdit' || moduleEnabled('aiEdit', disabled))
 
 export function startTour(id: string): void {
   const total = stepsOf(id).filter((step) => availableStep(step, useModules.getState().disabled)).length
@@ -27,19 +26,19 @@ export function startTour(id: string): void {
 
 /** Editor practice uses a separate project and restores the working session when the tour ends. */
 type PracticeSnapshot = Pick<ReturnType<typeof useEditor.getState>,
-  'project' | 'path' | 'dirty' | 'undoStack' | 'redoStack' | 'selectedId' | 'playhead' | 'panel' | 'pickPoint' | 'pxPerSecond'>
+  'project' | 'path' | 'dirty' | 'undoStack' | 'redoStack' | 'selectedId' | 'selectedCaptionId' | 'playhead' | 'panel' | 'pickPoint' | 'pxPerSecond'>
 let beforeSample: PracticeSnapshot | null = null
 
 function ensureSample(select: boolean): void {
   const s = useEditor.getState()
   if (!beforeSample) {
-    const { project, path, dirty, undoStack, redoStack, selectedId, playhead, panel, pickPoint, pxPerSecond } = s
-    beforeSample = { project, path, dirty, undoStack, redoStack, selectedId, playhead, panel, pickPoint, pxPerSecond }
+    const { project, path, dirty, undoStack, redoStack, selectedId, selectedCaptionId, playhead, panel, pickPoint, pxPerSecond } = s
+    beforeSample = { project, path, dirty, undoStack, redoStack, selectedId, selectedCaptionId, playhead, panel, pickPoint, pxPerSecond }
     const bed = MUSIC_BEDS[0]
     const music = sharedPath && bed ? soundItem(bed, sharedPath, bed.seconds ?? 64) : undefined
     useEditor.setState({
       project: sampleProject(s.lang === 'bn', music), path: null, dirty: false,
-      undoStack: [], redoStack: [], selectedId: null, playhead: 1, playing: false, pxPerSecond: 80
+      undoStack: [], redoStack: [], selectedId: null, selectedCaptionId: null, playhead: 1, playing: false, pxPerSecond: 80
     })
   }
   if (select && !useEditor.getState().selectedId) {
@@ -97,7 +96,6 @@ export function TourOverlay() {
       const el = document.querySelector(step.target)
       if (el) {
         if (el !== previous) {
-          if (step.target === '[data-testid=advanced]') (el as HTMLDetailsElement).open = false
           el.scrollIntoView({ block: 'nearest', inline: 'nearest' })
         }
         const next = el.getBoundingClientRect()
@@ -153,55 +151,5 @@ export function TourOverlay() {
         </div>
       </div>
     </div>
-  )
-}
-
-/** Learn: every feature as its own short tour, searchable in either language. */
-export function LearnPage() {
-  const t = useEditor((s) => s.t), lang = useEditor((s) => s.lang)
-  const [q, setQ] = useState('')
-  const disabled = useModules((s) => s.disabled)
-  const list = searchFeatures(q).filter((feature) => feature.steps.some((step) => availableStep(step, disabled)))
-  const group = (g: Feature['group']) => list.filter((f) => f.group === g)
-  const card = (f: Feature) => (
-    <li key={f.id}>
-      <div>
-        <strong>{f.title[lang]}</strong>
-        <p className="hint">{f.steps[0].text[lang]}</p>
-      </div>
-      <button className="primary" onClick={() => startTour(f.id)} data-testid={`learn-play-${f.id}`} aria-label={`${t('ux.play')}: ${f.title[lang]}`}>▶ {t('ux.play')}</button>
-    </li>
-  )
-  return (
-    <div className="page learn" data-testid="learn">
-      <header className="page-head">
-        <h1><Icon name="help" size={26} /> {t('ux.nav.learn')}</h1>
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('ux.learnSearch')} aria-label={t('ux.learnSearch')} data-testid="learn-search" />
-      </header>
-      <p className="page-intro">{t('ux.learnPaths')}</p>
-      <div className="pair">
-        {TOURS.tours.map((tr) => <button key={tr.id} className="big" onClick={() => startTour(tr.id)} data-testid={`learn-tour-${tr.id}`}>▶ {tr.title[lang]} ({stepsOf(tr.id).filter((step) => availableStep(step, disabled)).length})</button>)}
-      </div>
-      {group('editor').length > 0 && <><h2>{t('ux.nav.editor')}</h2><ul className="learn-list">{group('editor').map(card)}</ul></>}
-      {group('pages').length > 0 && <><h2>{t('ux.otherPages')}</h2><ul className="learn-list">{group('pages').map(card)}</ul></>}
-      {!list.length && <p className="hint">{t('ux.noResults')}</p>}
-    </div>
-  )
-}
-
-export function ResetTips() {
-  const t = useEditor((s) => s.t)
-  const [done, setDone] = useState(false)
-  return (
-    <section className="page-card" aria-label={t('ux.tipsTitle')}>
-      <h1>{t('ux.tipsTitle')}</h1>
-      <p className="hint">{t('ux.resetTipsHint')}</p>
-      <div className="pair">
-        <button onClick={() => { resetAll(localKV()); setDone(true) }} data-testid="reset-tips">{t('ux.resetTips')}</button>
-        <button onClick={() => startTour('quickStart')}>{t('ux.takeQuickTour')}</button>
-        <button onClick={() => startTour('editor')}>{t('ux.featureTour')}</button>
-        {done && <span className="hint">✓ {t('ux.resetDone')}</span>}
-      </div>
-    </section>
   )
 }

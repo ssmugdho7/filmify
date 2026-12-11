@@ -29,6 +29,7 @@ export interface MediaItem {
   id: UUID
   /** file:// URL, as Swift's URL encodes it. */
   url: string
+  label?: string
   kind: MediaKind
   duration: number
   cursor?: CursorTrack
@@ -36,7 +37,7 @@ export interface MediaItem {
   derivedFrom?: UUID
 }
 
-export interface Transform { x: number; y: number; scale: number; rotation: number; opacity: number }
+export interface Transform { x: number; y: number; scale: number; rotation: number; opacity: number; stretchX?: number; stretchY?: number }
 export const identityTransform = (): Transform => ({ x: 0.5, y: 0.5, scale: 1, rotation: 0, opacity: 1 })
 
 export type Easing = 'linear' | 'easeIn' | 'easeOut' | 'easeInOut'
@@ -116,6 +117,7 @@ export interface Clip {
   sourceIn: number
   speed: number
   volume: number
+  volumeBeforeMute?: number
   fadeIn: number
   fadeOut: number
   keyframes: Keyframe[]
@@ -129,11 +131,14 @@ export interface Clip {
   z?: number
   /** The hook title over the first seconds (replaced when a new hook is chosen). */
   isHook?: boolean
+  disabled?: boolean
   annotation?: InkMark
+  /** Label for a replaceable shot in a template. */
+  templateSlot?: string
 }
 
 export type TrackKind = 'visual' | 'audio' | 'caption'
-export interface Track { id: UUID; kind: TrackKind; name: string; clips: Clip[]; isMuted: boolean; isHidden: boolean }
+export interface Track { id: UUID; kind: TrackKind; name: string; clips: Clip[]; isMuted: boolean; isHidden: boolean; isLocked?: boolean }
 
 export interface CaptionWord { text: string; start: number; end: number }
 export interface CaptionCue { id: UUID; words: CaptionWord[] }
@@ -221,7 +226,7 @@ export function pathToFileURL(path: string): string {
   return 'file://' + p.split('/').map(encodeURIComponent).join('/').replace(/^\/([A-Za-z])%3A/, '/$1:')
 }
 
-export const mediaName = (m: MediaItem): string => fileURLToPath(m.url).split(/[\\/]/).pop() ?? ''
+export const mediaName = (m: MediaItem): string => m.label ?? fileURLToPath(m.url).split(/[\\/]/).pop() ?? ''
 
 // MARK: - Reading and writing project files
 
@@ -233,9 +238,14 @@ const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
 const obj = (v: unknown): Json => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Json) : {})
 const color = (v: unknown, d: RGBA): RGBA => { const o = obj(v); return v ? { r: num(o.r, d.r), g: num(o.g, d.g), b: num(o.b, d.b), a: num(o.a, 1) } : { ...d } }
 const optColor = (v: unknown): RGBA | undefined => (v ? color(v, BLACK) : undefined)
+/** Per-axis multipliers on top of the uniform scale. */
+export const clampStretch = (value: number): number => Math.max(0.05, Math.min(8, value))
+
 const transform = (v: unknown): Transform => {
   const o = obj(v), d = identityTransform()
-  return { x: num(o.x, d.x), y: num(o.y, d.y), scale: num(o.scale, d.scale), rotation: num(o.rotation, d.rotation), opacity: num(o.opacity, d.opacity) }
+  return { x: num(o.x, d.x), y: num(o.y, d.y), scale: num(o.scale, d.scale), rotation: num(o.rotation, d.rotation), opacity: num(o.opacity, d.opacity),
+    stretchX: typeof o.stretchX === 'number' ? clampStretch(num(o.stretchX, 1)) : undefined,
+    stretchY: typeof o.stretchY === 'number' ? clampStretch(num(o.stretchY, 1)) : undefined }
 }
 const oneOf = <T extends string>(v: unknown, all: readonly T[], d: T): T => (all.includes(v as T) ? (v as T) : d)
 
@@ -274,6 +284,8 @@ function parseClip(v: unknown): Clip {
   return {
     id: str(o.id, uuid()), content: parseContent(o.content), start: num(o.start, 0), duration: num(o.duration, 1),
     sourceIn: num(o.sourceIn, 0), speed: num(o.speed, 1), volume: num(o.volume, 1), fadeIn: num(o.fadeIn, 0), fadeOut: num(o.fadeOut, 0),
+    volumeBeforeMute: typeof o.volumeBeforeMute === 'number' && o.volumeBeforeMute > 0 && Number.isFinite(o.volumeBeforeMute)
+      ? Math.min(2, o.volumeBeforeMute) : undefined,
     keyframes: arr(o.keyframes).map((k) => { const kk = obj(k); return { id: str(kk.id, uuid()), time: num(kk.time, 0), transform: transform(kk.transform), easing: oneOf(kk.easing, ['linear', 'easeIn', 'easeOut', 'easeInOut'] as const, 'easeInOut') } }),
     baseTransform: transform(o.baseTransform),
     chromaKey: ck ? { keyColor: color(ck.keyColor, rgba(0, 1, 0)), tolerance: num(ck.tolerance, 0.25), softness: num(ck.softness, 0.1) } : undefined,
@@ -285,7 +297,9 @@ function parseClip(v: unknown): Clip {
     speedRamp: Array.isArray(o.speedRamp) ? o.speedRamp.map((x) => num(x, 1)) : undefined,
     z: typeof o.z === 'number' ? o.z : undefined,
     isHook: o.isHook === true ? true : undefined,
-    annotation: parseInk(o.annotation)
+    annotation: parseInk(o.annotation),
+    disabled: o.disabled === true || undefined,
+    templateSlot: typeof o.templateSlot === 'string' ? o.templateSlot.slice(0, 120) : undefined
   }
 }
 
@@ -302,7 +316,7 @@ export function parseProject(text: string): Project {
     media: arr(o.media).map((m) => {
       const mm = obj(m), cur = mm.cursor ? obj(mm.cursor) : undefined
       return {
-        id: str(mm.id, uuid()), url: str(mm.url, ''), kind: oneOf(mm.kind, ['video', 'image', 'audio'] as const, 'image'), duration: num(mm.duration, 5),
+        id: str(mm.id, uuid()), url: str(mm.url, ''), label: typeof mm.label === 'string' ? mm.label.slice(0, 100) : undefined, kind: oneOf(mm.kind, ['video', 'image', 'audio'] as const, 'image'), duration: num(mm.duration, 5),
         cursor: cur ? { samples: arr(cur.samples).map((s) => { const ss = obj(s); return { t: num(ss.t, 0), x: num(ss.x, 0), y: num(ss.y, 0) } }),
           clicks: arr(cur.clicks).map((s) => { const ss = obj(s); return { id: str(ss.id, uuid()), t: num(ss.t, 0), x: num(ss.x, 0), y: num(ss.y, 0), zoomEnabled: bool(ss.zoomEnabled, true) } }) } : undefined,
         derivedFrom: typeof mm.derivedFrom === 'string' ? mm.derivedFrom : undefined
@@ -311,7 +325,8 @@ export function parseProject(text: string): Project {
     tracks: Array.isArray(o.tracks) ? o.tracks.map((t) => {
       const tt = obj(t)
       return { id: str(tt.id, uuid()), kind: oneOf(tt.kind, ['visual', 'audio', 'caption'] as const, 'visual'), name: str(tt.name, 'Track'),
-        clips: arr(tt.clips).map(parseClip), isMuted: bool(tt.isMuted, false), isHidden: bool(tt.isHidden, false) }
+        clips: arr(tt.clips).map(parseClip), isMuted: bool(tt.isMuted, false), isHidden: bool(tt.isHidden, false),
+        isLocked: tt.isLocked === true || undefined }
     }) : d.tracks,
     captions: arr(o.captions).map((c) => {
       const cc = obj(c)

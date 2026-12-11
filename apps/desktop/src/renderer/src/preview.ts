@@ -4,13 +4,14 @@ import type { Clip, MediaItem, Project } from '@engine/model'
 import { clipEnd, contentKind, contentValue } from '@engine/model'
 import type { Drawable, FrameSources } from '@engine/render'
 import { audibleClips, gainAt, mergedSpeech, voiceRanges } from '@engine/audio'
-import { hasSpeedRamp, rampSpeed, sourceSpan, sourceTime } from '@engine/timing'
-import { levelsFor, loadPicture, mediaURL, pictureAt, type Picture } from '@engine/media'
+import { hasSpeedRamp, rampSpeed, sourceSpan, sourceTime, stackedClips } from '@engine/timing'
+import { clipImageIDs, levelsFor, loadPicture, mediaURL, pictureAt, type Picture } from '@engine/media'
 import type { AudioLevels } from '@engine/effects'
 
 export class PreviewSources implements FrameSources {
   private elements = new Map<string, HTMLMediaElement>()
   private images = new Map<string, Picture | 'loading'>()
+  private visibleImages = new Set<string>()
   private spectra = new Map<string, AudioLevels | 'loading'>()
   private disposed = false
   private project: Project | undefined
@@ -35,10 +36,25 @@ export class PreviewSources implements FrameSources {
 
   image(item: MediaItem, time = 0): Drawable | undefined {
     const img = this.images.get(item.id)
-    if (img && img !== 'loading') return pictureAt(img, time)
+    if (img && img !== 'loading') {
+      this.images.delete(item.id)
+      this.images.set(item.id, img)
+      return pictureAt(img, time)
+    }
     if (!img) {
       this.images.set(item.id, 'loading')
-      loadPicture(mediaURL(item)).then((b) => { if (this.disposed) { b.close(); return } this.images.set(item.id, b); this.onReady() }).catch(() => this.images.delete(item.id))
+      loadPicture(mediaURL(item)).then((b) => {
+        if (this.disposed) { b.close(); return }
+        this.images.set(item.id, b)
+        // Do not evict a layer in the current composition, even for a large overlay or carousel.
+        for (const [id, picture] of this.images) {
+          if (this.images.size <= 16) break
+          if (id === item.id || picture === 'loading' || this.visibleImages.has(id)) continue
+          picture.close()
+          this.images.delete(id)
+        }
+        this.onReady()
+      }).catch(() => this.images.delete(item.id))
     }
     return undefined
   }
@@ -61,15 +77,18 @@ export class PreviewSources implements FrameSources {
   /** Puts every media element where the playhead says: playing, paused at the right frame, or stopped. */
   sync(p: Project, time: number, playing: boolean): void {
     this.project = p
+    this.visibleImages = clipImageIDs(stackedClips(p, time))
     const media = new Map(p.media.map((m) => [m.id, m]))
     const live = new Set<string>()
     const speech = p.duckLevel === undefined ? [] : mergedSpeech(voiceRanges(p))
     const audible = new Map(audibleClips(p).map((a) => [a.clip.id, a]))
     const visualVideo = p.tracks.filter((t) => t.kind === 'visual' && !t.isHidden).flatMap((t) => t.clips)
-      .filter((c) => contentKind(c.content) === 'media' && media.get(contentValue(c.content, 'media')!)?.kind === 'video')
+      .filter((c) => !c.disabled && contentKind(c.content) === 'media' && media.get(contentValue(c.content, 'media')!)?.kind === 'video')
     const clips = new Map<string, Clip>([...visualVideo.map((c) => [c.id, c] as const), ...[...audible.values()].map((a) => [a.clip.id, a.clip] as const)])
 
     for (const clip of clips.values()) {
+      // Prime nearby cuts and release media outside the playhead's neighborhood.
+      if (time < clip.start - 1.25 || time >= clipEnd(clip) + .25) continue
       const item = media.get(contentValue(clip.content, 'media')!)
       if (!item) continue
       live.add(clip.id)

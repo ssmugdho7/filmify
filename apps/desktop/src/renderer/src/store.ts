@@ -11,7 +11,13 @@ import { probeMedia } from '@engine/media'
 import type { Lang } from './i18n'
 import { translate } from './i18n'
 
-export type ToolPanel = 'speed' | 'zoom' | 'transitions' | 'text' | 'stickers' | 'effects' | 'audio' | 'voice' | 'captions' | 'filters' | 'canvas' | 'background' | 'hooks' | 'volume' | 'project' | 'aiEdit' | 'annotate'
+export type ToolPanel = 'speed' | 'zoom' | 'transitions' | 'text' | 'stickers' | 'effects' | 'audio' | 'voice' | 'captions' | 'filters' | 'canvas' | 'background' | 'hooks' | 'volume' | 'project' | 'aiEdit' | 'annotate' | 'templates' | 'skills'
+export type WorkspacePage = 'editor' | 'learn'
+
+export function isWorkspacePage(page: Page): page is WorkspacePage {
+  return page === 'editor' || page === 'learn'
+}
+
 export interface RecentProject { path: string; name: string; at: number }
 
 export interface ExportJob { presetId: string; name: string; path: string; progress: number; done: boolean; error?: string }
@@ -22,6 +28,7 @@ interface EditorState {
   path: string | null
   dirty: boolean
   selectedId: string | null
+  selectedCaptionId: string | null
   playhead: number
   playing: boolean
   focusPreview: boolean
@@ -33,6 +40,8 @@ interface EditorState {
   undoStack: Project[]
   redoStack: Project[]
   page: Page
+  aiSettingsOpen: boolean
+  studioBusy: boolean
   /** The start-page choice whose steps show beside the editor ("How to do this"). */
   guide: IntentID | null
   panel: ToolPanel | null
@@ -49,7 +58,7 @@ interface EditorState {
   setPanel: (p: ToolPanel | null) => void
   setPickPoint: (f: ((x: number, y: number) => void) | null) => void
   t: (key: string) => string
-  edit: (change: (p: Project) => Project | void) => void
+  edit: (change: (p: Project) => Project | void) => boolean
   undo: () => void
   redo: () => void
   select: (id: string | null) => void
@@ -65,7 +74,7 @@ interface EditorState {
   saveText: () => string
   markSaved: (path: string, saved: Project) => void
   importFiles: (paths: string[]) => Promise<MediaItem[]>
-  addMediaToTimeline: (item: MediaItem, at?: number, trackIndex?: number) => void
+  addMediaToTimeline: (item: MediaItem, at?: number, trackIndex?: number, range?: { in: number; out: number }) => string | undefined
   addText: (text?: string) => void
   /** Adds a ready-made layer on a free overlay track. */
   addLayer: (clip: Clip) => void
@@ -105,6 +114,7 @@ export const useEditor = create<EditorState>((set, get) => ({
   path: null,
   dirty: false,
   selectedId: null,
+  selectedCaptionId: null,
   playhead: 0,
   playing: false,
   focusPreview: false,
@@ -115,7 +125,9 @@ export const useEditor = create<EditorState>((set, get) => ({
   exportState: null,
   undoStack: [],
   redoStack: [],
-  page: 'home',
+  page: 'editor',
+  aiSettingsOpen: false,
+  studioBusy: false,
   guide: null,
   panel: null,
   pickPoint: null,
@@ -123,7 +135,10 @@ export const useEditor = create<EditorState>((set, get) => ({
   startAction: null,
   tour: null,
 
-  setPage: (page) => set({ page, panel: null, pickPoint: null, playing: false, focusPreview: false }),
+  setPage: (page) => {
+    if (page === 'learn' && get().captureActive) return
+    set({ page: isWorkspacePage(page) ? page : 'editor', panel: null, pickPoint: null, playing: false, focusPreview: false })
+  },
   setGuide: (guide) => set({ guide }),
   setPanel: (panel) => set({ panel, pickPoint: null }),
   setPickPoint: (pickPoint) => set({ pickPoint }),
@@ -134,7 +149,16 @@ export const useEditor = create<EditorState>((set, get) => ({
     const before = get().project
     const draft = clone(before)
     const result = change(draft) ?? draft
+    for (const track of before.tracks) {
+      if (!track.isLocked) continue
+      const next = result.tracks.find((candidate) => candidate.id === track.id)
+      const sameClips = next && JSON.stringify(track.clips) === JSON.stringify(next.clips)
+      const sameCaptions = track.kind !== 'caption' || (before.captionStyle === result.captionStyle &&
+        JSON.stringify(before.captions) === JSON.stringify(result.captions))
+      if (!sameClips || !sameCaptions) { set({ error: get().t('studio.lockedTrack') }); return false }
+    }
     set((s) => ({ project: result, dirty: true, undoStack: [...s.undoStack.slice(-199), before], redoStack: [] }))
+    return true
   },
   undo: () => {
     const { undoStack, project, redoStack } = get()
@@ -146,7 +170,7 @@ export const useEditor = create<EditorState>((set, get) => ({
     const next = redoStack[redoStack.length - 1]
     if (next) set({ project: next, redoStack: redoStack.slice(0, -1), undoStack: [...undoStack, project], dirty: true })
   },
-  select: (id) => set({ selectedId: id }),
+  select: (id) => set({ selectedId: id, selectedCaptionId: null }),
   seek: (t) => set({ playhead: Math.min(Math.max(t, 0), projectDuration(get().project)) }),
   setPlaying: (v) => set({ playing: v }),
   setLang: (l) => { localStorage.setItem('lang', l); set({ lang: l }) },
@@ -154,10 +178,10 @@ export const useEditor = create<EditorState>((set, get) => ({
   setError: (e) => set({ error: e }),
   setExportState: (s) => set({ exportState: s }),
 
-  newProject: () => set({ project: newProject(), path: null, dirty: false, selectedId: null, playhead: 0, playing: false, undoStack: [], redoStack: [] }),
+  newProject: () => set({ project: newProject(), path: null, dirty: false, selectedId: null, selectedCaptionId: null, playhead: 0, playing: false, undoStack: [], redoStack: [] }),
   loadProject: (text, path) => {
     const project = parseProject(text)
-    set({ project, path, dirty: false, selectedId: null, playhead: 0, playing: false, undoStack: [], redoStack: [], ...(path ? { recent: remember(path, project.name) } : {}) })
+    set({ project, path, dirty: false, selectedId: null, selectedCaptionId: null, playhead: 0, playing: false, undoStack: [], redoStack: [], ...(path ? { recent: remember(path, project.name) } : {}) })
   },
   saveText: () => serializeProject(get().project),
   markSaved: (path, saved) => set({ path, dirty: get().project !== saved, recent: remember(path, saved.name) }),
@@ -173,29 +197,35 @@ export const useEditor = create<EditorState>((set, get) => ({
     return items
   },
 
-  addMediaToTimeline: (item, at, trackIndex) => {
-    get().edit((p) => {
+  addMediaToTimeline: (item, at, trackIndex, range) => {
+    const sourceIn = range && item.kind !== 'image' ? Math.max(0, range.in) : 0
+    const duration = (item.kind === 'image' ? 5 : Math.min(item.duration, range?.out ?? item.duration)) - sourceIn
+    if (!Number.isFinite(duration) || duration <= 0) return
+    let clipID: string | undefined
+    const added = get().edit((p) => {
       let ti = trackIndex ?? p.tracks.findIndex((t) => t.kind === (item.kind === 'audio' ? 'audio' : 'visual'))
       if (ti < 0) { p.tracks.push(newTrack(item.kind === 'audio' ? 'audio' : 'visual', item.kind === 'audio' ? 'Music' : 'Video')); ti = p.tracks.length - 1 }
       const end = Math.max(0, ...p.tracks[ti].clips.map(clipEnd))
       let start = at ?? end
-      // The main track is magnetic: a new clip goes in after the clip under `at` (or at the end), never over it.
       if (isMainTrack(p, ti)) {
         const under = p.tracks[ti].clips.find((c) => start > c.start && start < clipEnd(c))
-        start = under ? clipEnd(under) - 0.0001 : Math.min(start, end)
-        for (const c of p.tracks[ti].clips) if (c.start >= start) c.start += item.duration
+        // Source inserts cut at the playhead. A regular media-bin insert goes after the clip under it.
+        if (under && range) splitAt(p, under.id, start)
+        else start = under ? clipEnd(under) - 0.0001 : Math.min(start, end)
+        for (const c of p.tracks[ti].clips) if (c.start >= start) c.start += duration
       }
-      const clip = newClip(mediaContent(item.id), start, item.kind === 'image' ? 5 : item.duration)
+      const clip = newClip(mediaContent(item.id), start, duration, { sourceIn })
       p.tracks[ti].clips.push(clip)
       if (isMainTrack(p, ti)) packMain(p)
-      set({ selectedId: clip.id })
+      clipID = clip.id
     })
+    if (added && clipID) { get().select(clipID); return clipID }
   },
 
   addText: (text) => addOverlay(newClip(textContent(newTextLayer(text ?? (get().lang === 'bn' ? 'আপনার লেখা' : 'Your text'), { fontName: 'Hind Siliguri Bold' })), get().playhead, 4)),
   addLayer: (clip) => addOverlay(clip),
   addSound: (item, music) => get().edit((p) => {
-    p.media.push(item)
+    if (!p.media.some((m) => m.id === item.id)) p.media.push(item)
     const name = music ? 'Music' : 'SFX'
     let t = p.tracks.find((x) => x.kind === 'audio' && x.name === name)
     if (!t) { t = newTrack('audio', name); p.tracks.splice(p.tracks.map((x) => x.kind).lastIndexOf('audio') + 1, 0, t) }
@@ -209,7 +239,7 @@ export const useEditor = create<EditorState>((set, get) => ({
     const content: Content = kind === 'solid' ? solidContent(rgba(0.12, 0.14, 0.22)) : gradientContent({ colors: [rgba(0.98, 0.25, 0.45), rgba(0.35, 0.2, 0.95)], angle: 120, drift: 6 })
     const clip = newClip(content, get().playhead, 5)
     get().edit((p) => { p.tracks[0].clips.push(clip) })
-    set({ selectedId: clip.id })
+    get().select(clip.id)
   },
 
   updateClip: (id, change) => get().edit((p) => {
@@ -244,15 +274,19 @@ export const useEditor = create<EditorState>((set, get) => ({
       : project.tracks.find((_, i) => isMainTrack(project, i))?.clips.find(on) ?? project.tracks.flatMap((t) => t.clips).find(on)
     if (!target) return
     let right: string | null = null
-    get().edit((p) => { right = splitAt(p, target.id, playhead) })
-    if (right) set({ selectedId: right })
+    if (get().edit((p) => { right = splitAt(p, target.id, playhead) }) && right) get().select(right)
   },
 
   deleteSelected: () => {
-    const id = get().selectedId
+    const { selectedCaptionId, selectedId: id } = get()
+    if (selectedCaptionId && !id) {
+      if (get().edit((p) => { p.captions = p.captions.filter((cue) => cue.id !== selectedCaptionId) })) get().select(null)
+      return
+    }
     if (!id) return
-    get().edit((p) => deleteClip(p, id))
-    set({ selectedId: null, playhead: Math.min(get().playhead, projectDuration(get().project)) })
+    if (get().edit((p) => deleteClip(p, id))) {
+      set({ selectedId: null, playhead: Math.min(get().playhead, projectDuration(get().project)) })
+    }
   },
 
   setAspect: (a) => get().edit((p) => { p.aspect = a; p.customSize = undefined })
@@ -261,8 +295,8 @@ export const useEditor = create<EditorState>((set, get) => ({
 /** Puts a new layer on the lowest overlay track that is free for its whole length, adding a track if none is. */
 function addOverlay(clip: Clip): void {
   const s = useEditor.getState()
-  s.edit((p) => addOverlayClip(p, clip))
-  useEditor.setState({ selectedId: clip.id })
+  s.edit((p) => { addOverlayClip(p, clip) })
+  s.select(clip.id)
 }
 
 /** Track names the macOS app creates, translated; anything the user typed stays as it is. */
@@ -274,6 +308,7 @@ export function trackName(name: string, t: (k: string) => string): string {
 }
 
 export const clipLabel = (p: Project, c: Clip, t: (k: string) => string): string => {
+  if (c.templateSlot) return c.templateSlot
   if (c.annotation) return `${t('ink.title')} · ${t(`ink.${c.annotation.kind}`)}`
   switch (contentKind(c.content)) {
     case 'media': { const m = p.media.find((x) => x.id === contentValue(c.content, 'media')); return m ? decodeURIComponent(m.url.split('/').pop() ?? '') : '?' }

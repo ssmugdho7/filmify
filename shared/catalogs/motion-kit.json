@@ -1,0 +1,5666 @@
+{
+ "version": "2.1.0",
+ "counts": {
+  "type": 50,
+  "layout": 50,
+  "chart": 50,
+  "table": 50,
+  "transition": 50,
+  "texture": 50,
+  "scene": 20
+ },
+ "presets": {
+  "type": [
+   {
+    "id": "type.slam.quick",
+    "cat": "type",
+    "name": "砸落·快",
+    "zh": "砸落",
+    "params": {
+     "kind": "slam",
+     "dur": 0.45,
+     "stagger": 0.028
+    },
+    "tags": [
+     "slam",
+     "字效",
+     "快"
+    ]
+   },
+   {
+    "id": "type.slam.steady",
+    "cat": "type",
+    "name": "砸落·稳",
+    "zh": "砸落",
+    "params": {
+     "kind": "slam",
+     "dur": 0.62,
+     "stagger": 0.045
+    },
+    "tags": [
+     "slam",
+     "字效",
+     "稳"
+    ]
+   },
+   {
+    "id": "type.slam.cinema",
+    "cat": "type",
+    "name": "砸落·电影",
+    "zh": "砸落",
+    "params": {
+     "kind": "slam",
+     "dur": 0.9,
+     "stagger": 0.07,
+     "ease": "outQuint"
+    },
+    "tags": [
+     "slam",
+     "字效",
+     "电影"
+    ]
+   },
+   {
+    "id": "type.slam.gentle",
+    "cat": "type",
+    "name": "砸落·轻",
+    "zh": "砸落",
+    "params": {
+     "kind": "slam",
+     "dur": 0.72,
+     "stagger": 0.05,
+     "ease": "outCubic"
+    },
+    "tags": [
+     "slam",
+     "字效",
+     "轻"
+    ]
+   },
+   {
+    "id": "type.maskUp.quick",
+    "cat": "type",
+    "name": "遮罩上推·快",
+    "zh": "遮罩上推",
+    "params": {
+     "kind": "maskUp",
+     "dur": 0.45,
+     "stagger": 0.028
+    },
+    "tags": [
+     "maskUp",
+     "字效",
+     "快"
+    ]
+   },
+   {
+    "id": "type.maskUp.steady",
+    "cat": "type",
+    "name": "遮罩上推·稳",
+    "zh": "遮罩上推",
+    "params": {
+     "kind": "maskUp",
+     "dur": 0.62,
+     "stagger": 0.045
+    },
+    "tags": [
+     "maskUp",
+     "字效",
+     "稳"
+    ]
+   },
+   {
+    "id": "type.maskUp.cinema",
+    "cat": "type",
+    "name": "遮罩上推·电影",
+    "zh": "遮罩上推",
+    "params": {
+     "kind": "maskUp",
+     "dur": 0.9,
+     "stagger": 0.07,
+     "ease": "outQuint"
+    },
+    "tags": [
+     "maskUp",
+     "字效",
+     "电影"
+    ]
+   },
+   {
+    "id": "type.maskUp.gentle",
+    "cat": "type",
+    "name": "遮罩上推·轻",
+    "zh": "遮罩上推",
+    "params": {
+     "kind": "maskUp",
+     "dur": 0.72,
+     "stagger": 0.05,
+     "ease": "outCubic"
+    },
+    "tags": [
+     "maskUp",
+     "字效",
+     "轻"
+    ]
+   },
+   {
+    "id": "type.rise.quick",
+    "cat": "type",
+    "name": "上浮·快",
+    "zh": "上浮",
+    "params": {
+     "kind": "rise",
+     "dur": 0.45,
+     "stagger": 0.028
+    },
+    "tags": [
+     "rise",
+     "字效",
+     "快"
+    ]
+   },
+   {
+    "id": "type.rise.steady",
+    "cat": "type",
+    "name": "上浮·稳",
+    "zh": "上浮",
+    "params": {
+     "kind": "rise",
+     "dur": 0.62,
+     "stagger": 0.045
+    },
+    "tags": [
+     "rise",
+     "字效",
+     "稳"
+    ]
+   },
+   {
+    "id": "type.rise.cinema",
+    "cat": "type",
+    "name": "上浮·电影",
+    "zh": "上浮",
+    "params": {
+     "kind": "rise",
+     "dur": 0.9,
+     "stagger": 0.07,
+     "ease": "outQuint"
+    },
+    "tags": [
+     "rise",
+     "字效",
+     "电影"
+    ]
+   },
+   {
+    "id": "type.rise.gentle",
+    "cat": "type",
+    "name": "上浮·轻",
+    "zh": "上浮",
+    "params": {
+     "kind": "rise",
+     "dur": 0.72,
+     "stagger": 0.05,
+     "ease": "outCubic"
+    },
+    "tags": [
+     "rise",
+     "字效",
+     "轻"
+    ]
+   },
+   {
+    "id": "type.typewriter.quick",
+    "cat": "type",
+    "name": "打字机·快",
+    "zh": "打字机",
+    "params": {
+     "kind": "typewriter",
+     "dur": 0.45,
+     "stagger": 0.028
+    },
+    "tags": [
+     "typewriter",
+     "字效",
+     "快"
+    ]
+   },
+   {
+    "id": "type.typewriter.steady",
+    "cat": "type",
+    "name": "打字机·稳",
+    "zh": "打字机",
+    "params": {
+     "kind": "typewriter",
+     "dur": 0.62,
+     "stagger": 0.045
+    },
+    "tags": [
+     "typewriter",
+     "字效",
+     "稳"
+    ]
+   },
+   {
+    "id": "type.typewriter.cinema",
+    "cat": "type",
+    "name": "打字机·电影",
+    "zh": "打字机",
+    "params": {
+     "kind": "typewriter",
+     "dur": 0.9,
+     "stagger": 0.07,
+     "ease": "outQuint"
+    },
+    "tags": [
+     "typewriter",
+     "字效",
+     "电影"
+    ]
+   },
+   {
+    "id": "type.typewriter.gentle",
+    "cat": "type",
+    "name": "打字机·轻",
+    "zh": "打字机",
+    "params": {
+     "kind": "typewriter",
+     "dur": 0.72,
+     "stagger": 0.05,
+     "ease": "outCubic"
+    },
+    "tags": [
+     "typewriter",
+     "字效",
+     "轻"
+    ]
+   },
+   {
+    "id": "type.tracking.quick",
+    "cat": "type",
+    "name": "字距收紧·快",
+    "zh": "字距收紧",
+    "params": {
+     "kind": "tracking",
+     "dur": 0.45,
+     "stagger": 0.028
+    },
+    "tags": [
+     "tracking",
+     "字效",
+     "快"
+    ]
+   },
+   {
+    "id": "type.tracking.steady",
+    "cat": "type",
+    "name": "字距收紧·稳",
+    "zh": "字距收紧",
+    "params": {
+     "kind": "tracking",
+     "dur": 0.62,
+     "stagger": 0.045
+    },
+    "tags": [
+     "tracking",
+     "字效",
+     "稳"
+    ]
+   },
+   {
+    "id": "type.tracking.cinema",
+    "cat": "type",
+    "name": "字距收紧·电影",
+    "zh": "字距收紧",
+    "params": {
+     "kind": "tracking",
+     "dur": 0.9,
+     "stagger": 0.07,
+     "ease": "outQuint"
+    },
+    "tags": [
+     "tracking",
+     "字效",
+     "电影"
+    ]
+   },
+   {
+    "id": "type.tracking.gentle",
+    "cat": "type",
+    "name": "字距收紧·轻",
+    "zh": "字距收紧",
+    "params": {
+     "kind": "tracking",
+     "dur": 0.72,
+     "stagger": 0.05,
+     "ease": "outCubic"
+    },
+    "tags": [
+     "tracking",
+     "字效",
+     "轻"
+    ]
+   },
+   {
+    "id": "type.wipe.quick",
+    "cat": "type",
+    "name": "整块擦入·快",
+    "zh": "整块擦入",
+    "params": {
+     "kind": "wipe",
+     "dur": 0.45,
+     "stagger": 0.028
+    },
+    "tags": [
+     "wipe",
+     "字效",
+     "快"
+    ]
+   },
+   {
+    "id": "type.wipe.steady",
+    "cat": "type",
+    "name": "整块擦入·稳",
+    "zh": "整块擦入",
+    "params": {
+     "kind": "wipe",
+     "dur": 0.62,
+     "stagger": 0.045
+    },
+    "tags": [
+     "wipe",
+     "字效",
+     "稳"
+    ]
+   },
+   {
+    "id": "type.wipe.cinema",
+    "cat": "type",
+    "name": "整块擦入·电影",
+    "zh": "整块擦入",
+    "params": {
+     "kind": "wipe",
+     "dur": 0.9,
+     "stagger": 0.07,
+     "ease": "outQuint"
+    },
+    "tags": [
+     "wipe",
+     "字效",
+     "电影"
+    ]
+   },
+   {
+    "id": "type.wipe.gentle",
+    "cat": "type",
+    "name": "整块擦入·轻",
+    "zh": "整块擦入",
+    "params": {
+     "kind": "wipe",
+     "dur": 0.72,
+     "stagger": 0.05,
+     "ease": "outCubic"
+    },
+    "tags": [
+     "wipe",
+     "字效",
+     "轻"
+    ]
+   },
+   {
+    "id": "type.blur.quick",
+    "cat": "type",
+    "name": "模糊聚焦·快",
+    "zh": "模糊聚焦",
+    "params": {
+     "kind": "blur",
+     "dur": 0.45,
+     "stagger": 0.028
+    },
+    "tags": [
+     "blur",
+     "字效",
+     "快"
+    ]
+   },
+   {
+    "id": "type.blur.steady",
+    "cat": "type",
+    "name": "模糊聚焦·稳",
+    "zh": "模糊聚焦",
+    "params": {
+     "kind": "blur",
+     "dur": 0.62,
+     "stagger": 0.045
+    },
+    "tags": [
+     "blur",
+     "字效",
+     "稳"
+    ]
+   },
+   {
+    "id": "type.blur.cinema",
+    "cat": "type",
+    "name": "模糊聚焦·电影",
+    "zh": "模糊聚焦",
+    "params": {
+     "kind": "blur",
+     "dur": 0.9,
+     "stagger": 0.07,
+     "ease": "outQuint"
+    },
+    "tags": [
+     "blur",
+     "字效",
+     "电影"
+    ]
+   },
+   {
+    "id": "type.blur.gentle",
+    "cat": "type",
+    "name": "模糊聚焦·轻",
+    "zh": "模糊聚焦",
+    "params": {
+     "kind": "blur",
+     "dur": 0.72,
+     "stagger": 0.05,
+     "ease": "outCubic"
+    },
+    "tags": [
+     "blur",
+     "字效",
+     "轻"
+    ]
+   },
+   {
+    "id": "type.flip.quick",
+    "cat": "type",
+    "name": "3D 翻起·快",
+    "zh": "3D 翻起",
+    "params": {
+     "kind": "flip",
+     "dur": 0.45,
+     "stagger": 0.028
+    },
+    "tags": [
+     "flip",
+     "字效",
+     "快"
+    ]
+   },
+   {
+    "id": "type.flip.steady",
+    "cat": "type",
+    "name": "3D 翻起·稳",
+    "zh": "3D 翻起",
+    "params": {
+     "kind": "flip",
+     "dur": 0.62,
+     "stagger": 0.045
+    },
+    "tags": [
+     "flip",
+     "字效",
+     "稳"
+    ]
+   },
+   {
+    "id": "type.flip.cinema",
+    "cat": "type",
+    "name": "3D 翻起·电影",
+    "zh": "3D 翻起",
+    "params": {
+     "kind": "flip",
+     "dur": 0.9,
+     "stagger": 0.07,
+     "ease": "outQuint"
+    },
+    "tags": [
+     "flip",
+     "字效",
+     "电影"
+    ]
+   },
+   {
+    "id": "type.flip.gentle",
+    "cat": "type",
+    "name": "3D 翻起·轻",
+    "zh": "3D 翻起",
+    "params": {
+     "kind": "flip",
+     "dur": 0.72,
+     "stagger": 0.05,
+     "ease": "outCubic"
+    },
+    "tags": [
+     "flip",
+     "字效",
+     "轻"
+    ]
+   },
+   {
+    "id": "type.cascade.quick",
+    "cat": "type",
+    "name": "层次涌入·快",
+    "zh": "层次涌入",
+    "params": {
+     "kind": "cascade",
+     "dur": 0.45,
+     "stagger": 0.028
+    },
+    "tags": [
+     "cascade",
+     "字效",
+     "快"
+    ]
+   },
+   {
+    "id": "type.cascade.steady",
+    "cat": "type",
+    "name": "层次涌入·稳",
+    "zh": "层次涌入",
+    "params": {
+     "kind": "cascade",
+     "dur": 0.62,
+     "stagger": 0.045
+    },
+    "tags": [
+     "cascade",
+     "字效",
+     "稳"
+    ]
+   },
+   {
+    "id": "type.cascade.cinema",
+    "cat": "type",
+    "name": "层次涌入·电影",
+    "zh": "层次涌入",
+    "params": {
+     "kind": "cascade",
+     "dur": 0.9,
+     "stagger": 0.07,
+     "ease": "outQuint"
+    },
+    "tags": [
+     "cascade",
+     "字效",
+     "电影"
+    ]
+   },
+   {
+    "id": "type.cascade.gentle",
+    "cat": "type",
+    "name": "层次涌入·轻",
+    "zh": "层次涌入",
+    "params": {
+     "kind": "cascade",
+     "dur": 0.72,
+     "stagger": 0.05,
+     "ease": "outCubic"
+    },
+    "tags": [
+     "cascade",
+     "字效",
+     "轻"
+    ]
+   },
+   {
+    "id": "type.wave.quick",
+    "cat": "type",
+    "name": "波浪·快",
+    "zh": "波浪",
+    "params": {
+     "kind": "wave",
+     "dur": 0.45,
+     "stagger": 0.028
+    },
+    "tags": [
+     "wave",
+     "字效",
+     "快"
+    ]
+   },
+   {
+    "id": "type.wave.steady",
+    "cat": "type",
+    "name": "波浪·稳",
+    "zh": "波浪",
+    "params": {
+     "kind": "wave",
+     "dur": 0.62,
+     "stagger": 0.045
+    },
+    "tags": [
+     "wave",
+     "字效",
+     "稳"
+    ]
+   },
+   {
+    "id": "type.wave.cinema",
+    "cat": "type",
+    "name": "波浪·电影",
+    "zh": "波浪",
+    "params": {
+     "kind": "wave",
+     "dur": 0.9,
+     "stagger": 0.07,
+     "ease": "outQuint"
+    },
+    "tags": [
+     "wave",
+     "字效",
+     "电影"
+    ]
+   },
+   {
+    "id": "type.wave.gentle",
+    "cat": "type",
+    "name": "波浪·轻",
+    "zh": "波浪",
+    "params": {
+     "kind": "wave",
+     "dur": 0.72,
+     "stagger": 0.05,
+     "ease": "outCubic"
+    },
+    "tags": [
+     "wave",
+     "字效",
+     "轻"
+    ]
+   },
+   {
+    "id": "type.fade.quick",
+    "cat": "type",
+    "name": "淡入·快",
+    "zh": "淡入",
+    "params": {
+     "kind": "fade",
+     "dur": 0.45,
+     "stagger": 0.028
+    },
+    "tags": [
+     "fade",
+     "字效",
+     "快"
+    ]
+   },
+   {
+    "id": "type.fade.steady",
+    "cat": "type",
+    "name": "淡入·稳",
+    "zh": "淡入",
+    "params": {
+     "kind": "fade",
+     "dur": 0.62,
+     "stagger": 0.045
+    },
+    "tags": [
+     "fade",
+     "字效",
+     "稳"
+    ]
+   },
+   {
+    "id": "type.fade.cinema",
+    "cat": "type",
+    "name": "淡入·电影",
+    "zh": "淡入",
+    "params": {
+     "kind": "fade",
+     "dur": 0.9,
+     "stagger": 0.07,
+     "ease": "outQuint"
+    },
+    "tags": [
+     "fade",
+     "字效",
+     "电影"
+    ]
+   },
+   {
+    "id": "type.fade.gentle",
+    "cat": "type",
+    "name": "淡入·轻",
+    "zh": "淡入",
+    "params": {
+     "kind": "fade",
+     "dur": 0.72,
+     "stagger": 0.05,
+     "ease": "outCubic"
+    },
+    "tags": [
+     "fade",
+     "字效",
+     "轻"
+    ]
+   },
+   {
+    "id": "type.maskBlock.quick",
+    "cat": "type",
+    "name": "遮罩块·快",
+    "zh": "遮罩块",
+    "params": {
+     "kind": "maskBlock",
+     "dur": 0.45,
+     "stagger": 0.028
+    },
+    "tags": [
+     "maskBlock",
+     "字效",
+     "快"
+    ]
+   },
+   {
+    "id": "type.maskBlock.steady",
+    "cat": "type",
+    "name": "遮罩块·稳",
+    "zh": "遮罩块",
+    "params": {
+     "kind": "maskBlock",
+     "dur": 0.62,
+     "stagger": 0.045
+    },
+    "tags": [
+     "maskBlock",
+     "字效",
+     "稳"
+    ]
+   },
+   {
+    "id": "type.maskBlock.cinema",
+    "cat": "type",
+    "name": "遮罩块·电影",
+    "zh": "遮罩块",
+    "params": {
+     "kind": "maskBlock",
+     "dur": 0.9,
+     "stagger": 0.07,
+     "ease": "outQuint"
+    },
+    "tags": [
+     "maskBlock",
+     "字效",
+     "电影"
+    ]
+   },
+   {
+    "id": "type.maskBlock.gentle",
+    "cat": "type",
+    "name": "遮罩块·轻",
+    "zh": "遮罩块",
+    "params": {
+     "kind": "maskBlock",
+     "dur": 0.72,
+     "stagger": 0.05,
+     "ease": "outCubic"
+    },
+    "tags": [
+     "maskBlock",
+     "字效",
+     "轻"
+    ]
+   },
+   {
+    "id": "type.hero",
+    "cat": "type",
+    "name": "大标题·逐字",
+    "zh": "大标题",
+    "params": {
+     "kind": "maskUp",
+     "split": "chars",
+     "stagger": 0.025,
+     "dur": 1
+    },
+    "tags": [
+     "hero",
+     "标题"
+    ]
+   },
+   {
+    "id": "type.heroLines",
+    "cat": "type",
+    "name": "大标题·逐行",
+    "zh": "大标题",
+    "params": {
+     "kind": "maskUp",
+     "split": "lines",
+     "stagger": 0.12,
+     "dur": 0.8
+    },
+    "tags": [
+     "hero",
+     "标题"
+    ]
+   }
+  ],
+  "layout": [
+   {
+    "id": "layout.title.left",
+    "cat": "layout",
+    "name": "标题卡·左对齐",
+    "zh": "标题卡",
+    "params": {
+     "kind": "title",
+     "style": "left"
+    },
+    "tags": [
+     "title",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.title.center",
+    "cat": "layout",
+    "name": "标题卡·居中",
+    "zh": "标题卡",
+    "params": {
+     "kind": "title",
+     "style": "center"
+    },
+    "tags": [
+     "title",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.title.right",
+    "cat": "layout",
+    "name": "标题卡·右对齐",
+    "zh": "标题卡",
+    "params": {
+     "kind": "title",
+     "style": "right"
+    },
+    "tags": [
+     "title",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.title.big",
+    "cat": "layout",
+    "name": "标题卡·大字",
+    "zh": "标题卡",
+    "params": {
+     "kind": "title",
+     "style": "big"
+    },
+    "tags": [
+     "title",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.title.small",
+    "cat": "layout",
+    "name": "标题卡·小字",
+    "zh": "标题卡",
+    "params": {
+     "kind": "title",
+     "style": "small"
+    },
+    "tags": [
+     "title",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.chapter.left",
+    "cat": "layout",
+    "name": "章节卡·左对齐",
+    "zh": "章节卡",
+    "params": {
+     "kind": "chapter",
+     "style": "left"
+    },
+    "tags": [
+     "chapter",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.chapter.center",
+    "cat": "layout",
+    "name": "章节卡·居中",
+    "zh": "章节卡",
+    "params": {
+     "kind": "chapter",
+     "style": "center"
+    },
+    "tags": [
+     "chapter",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.chapter.right",
+    "cat": "layout",
+    "name": "章节卡·右对齐",
+    "zh": "章节卡",
+    "params": {
+     "kind": "chapter",
+     "style": "right"
+    },
+    "tags": [
+     "chapter",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.chapter.big",
+    "cat": "layout",
+    "name": "章节卡·大字",
+    "zh": "章节卡",
+    "params": {
+     "kind": "chapter",
+     "style": "big"
+    },
+    "tags": [
+     "chapter",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.chapter.small",
+    "cat": "layout",
+    "name": "章节卡·小字",
+    "zh": "章节卡",
+    "params": {
+     "kind": "chapter",
+     "style": "small"
+    },
+    "tags": [
+     "chapter",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.quote.left",
+    "cat": "layout",
+    "name": "引言卡·左对齐",
+    "zh": "引言卡",
+    "params": {
+     "kind": "quote",
+     "style": "left"
+    },
+    "tags": [
+     "quote",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.quote.center",
+    "cat": "layout",
+    "name": "引言卡·居中",
+    "zh": "引言卡",
+    "params": {
+     "kind": "quote",
+     "style": "center"
+    },
+    "tags": [
+     "quote",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.quote.right",
+    "cat": "layout",
+    "name": "引言卡·右对齐",
+    "zh": "引言卡",
+    "params": {
+     "kind": "quote",
+     "style": "right"
+    },
+    "tags": [
+     "quote",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.quote.big",
+    "cat": "layout",
+    "name": "引言卡·大字",
+    "zh": "引言卡",
+    "params": {
+     "kind": "quote",
+     "style": "big"
+    },
+    "tags": [
+     "quote",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.quote.small",
+    "cat": "layout",
+    "name": "引言卡·小字",
+    "zh": "引言卡",
+    "params": {
+     "kind": "quote",
+     "style": "small"
+    },
+    "tags": [
+     "quote",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.bigNumber.left",
+    "cat": "layout",
+    "name": "大数字·左对齐",
+    "zh": "大数字",
+    "params": {
+     "kind": "bigNumber",
+     "style": "left"
+    },
+    "tags": [
+     "bigNumber",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.bigNumber.center",
+    "cat": "layout",
+    "name": "大数字·居中",
+    "zh": "大数字",
+    "params": {
+     "kind": "bigNumber",
+     "style": "center"
+    },
+    "tags": [
+     "bigNumber",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.bigNumber.right",
+    "cat": "layout",
+    "name": "大数字·右对齐",
+    "zh": "大数字",
+    "params": {
+     "kind": "bigNumber",
+     "style": "right"
+    },
+    "tags": [
+     "bigNumber",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.bigNumber.big",
+    "cat": "layout",
+    "name": "大数字·大字",
+    "zh": "大数字",
+    "params": {
+     "kind": "bigNumber",
+     "style": "big"
+    },
+    "tags": [
+     "bigNumber",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.bigNumber.small",
+    "cat": "layout",
+    "name": "大数字·小字",
+    "zh": "大数字",
+    "params": {
+     "kind": "bigNumber",
+     "style": "small"
+    },
+    "tags": [
+     "bigNumber",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.kpiWall.left",
+    "cat": "layout",
+    "name": "KPI 墙·左对齐",
+    "zh": "KPI 墙",
+    "params": {
+     "kind": "kpiWall",
+     "style": "left"
+    },
+    "tags": [
+     "kpiWall",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.kpiWall.center",
+    "cat": "layout",
+    "name": "KPI 墙·居中",
+    "zh": "KPI 墙",
+    "params": {
+     "kind": "kpiWall",
+     "style": "center"
+    },
+    "tags": [
+     "kpiWall",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.kpiWall.right",
+    "cat": "layout",
+    "name": "KPI 墙·右对齐",
+    "zh": "KPI 墙",
+    "params": {
+     "kind": "kpiWall",
+     "style": "right"
+    },
+    "tags": [
+     "kpiWall",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.kpiWall.big",
+    "cat": "layout",
+    "name": "KPI 墙·大字",
+    "zh": "KPI 墙",
+    "params": {
+     "kind": "kpiWall",
+     "style": "big"
+    },
+    "tags": [
+     "kpiWall",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.kpiWall.small",
+    "cat": "layout",
+    "name": "KPI 墙·小字",
+    "zh": "KPI 墙",
+    "params": {
+     "kind": "kpiWall",
+     "style": "small"
+    },
+    "tags": [
+     "kpiWall",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.list.left",
+    "cat": "layout",
+    "name": "清单·左对齐",
+    "zh": "清单",
+    "params": {
+     "kind": "list",
+     "style": "left"
+    },
+    "tags": [
+     "list",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.list.center",
+    "cat": "layout",
+    "name": "清单·居中",
+    "zh": "清单",
+    "params": {
+     "kind": "list",
+     "style": "center"
+    },
+    "tags": [
+     "list",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.list.right",
+    "cat": "layout",
+    "name": "清单·右对齐",
+    "zh": "清单",
+    "params": {
+     "kind": "list",
+     "style": "right"
+    },
+    "tags": [
+     "list",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.list.big",
+    "cat": "layout",
+    "name": "清单·大字",
+    "zh": "清单",
+    "params": {
+     "kind": "list",
+     "style": "big"
+    },
+    "tags": [
+     "list",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.list.small",
+    "cat": "layout",
+    "name": "清单·小字",
+    "zh": "清单",
+    "params": {
+     "kind": "list",
+     "style": "small"
+    },
+    "tags": [
+     "list",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.timeline.left",
+    "cat": "layout",
+    "name": "年份轴·左对齐",
+    "zh": "年份轴",
+    "params": {
+     "kind": "timeline",
+     "style": "left"
+    },
+    "tags": [
+     "timeline",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.timeline.center",
+    "cat": "layout",
+    "name": "年份轴·居中",
+    "zh": "年份轴",
+    "params": {
+     "kind": "timeline",
+     "style": "center"
+    },
+    "tags": [
+     "timeline",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.timeline.right",
+    "cat": "layout",
+    "name": "年份轴·右对齐",
+    "zh": "年份轴",
+    "params": {
+     "kind": "timeline",
+     "style": "right"
+    },
+    "tags": [
+     "timeline",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.timeline.big",
+    "cat": "layout",
+    "name": "年份轴·大字",
+    "zh": "年份轴",
+    "params": {
+     "kind": "timeline",
+     "style": "big"
+    },
+    "tags": [
+     "timeline",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.timeline.small",
+    "cat": "layout",
+    "name": "年份轴·小字",
+    "zh": "年份轴",
+    "params": {
+     "kind": "timeline",
+     "style": "small"
+    },
+    "tags": [
+     "timeline",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.compare.left",
+    "cat": "layout",
+    "name": "对比·左对齐",
+    "zh": "对比",
+    "params": {
+     "kind": "compare",
+     "style": "left"
+    },
+    "tags": [
+     "compare",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.compare.center",
+    "cat": "layout",
+    "name": "对比·居中",
+    "zh": "对比",
+    "params": {
+     "kind": "compare",
+     "style": "center"
+    },
+    "tags": [
+     "compare",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.compare.right",
+    "cat": "layout",
+    "name": "对比·右对齐",
+    "zh": "对比",
+    "params": {
+     "kind": "compare",
+     "style": "right"
+    },
+    "tags": [
+     "compare",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.compare.big",
+    "cat": "layout",
+    "name": "对比·大字",
+    "zh": "对比",
+    "params": {
+     "kind": "compare",
+     "style": "big"
+    },
+    "tags": [
+     "compare",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.compare.small",
+    "cat": "layout",
+    "name": "对比·小字",
+    "zh": "对比",
+    "params": {
+     "kind": "compare",
+     "style": "small"
+    },
+    "tags": [
+     "compare",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.endcard.left",
+    "cat": "layout",
+    "name": "片尾卡·左对齐",
+    "zh": "片尾卡",
+    "params": {
+     "kind": "endcard",
+     "style": "left"
+    },
+    "tags": [
+     "endcard",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.endcard.center",
+    "cat": "layout",
+    "name": "片尾卡·居中",
+    "zh": "片尾卡",
+    "params": {
+     "kind": "endcard",
+     "style": "center"
+    },
+    "tags": [
+     "endcard",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.endcard.right",
+    "cat": "layout",
+    "name": "片尾卡·右对齐",
+    "zh": "片尾卡",
+    "params": {
+     "kind": "endcard",
+     "style": "right"
+    },
+    "tags": [
+     "endcard",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.endcard.big",
+    "cat": "layout",
+    "name": "片尾卡·大字",
+    "zh": "片尾卡",
+    "params": {
+     "kind": "endcard",
+     "style": "big"
+    },
+    "tags": [
+     "endcard",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.endcard.small",
+    "cat": "layout",
+    "name": "片尾卡·小字",
+    "zh": "片尾卡",
+    "params": {
+     "kind": "endcard",
+     "style": "small"
+    },
+    "tags": [
+     "endcard",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.lowerThird.left",
+    "cat": "layout",
+    "name": "下三分之一·左对齐",
+    "zh": "下三分之一",
+    "params": {
+     "kind": "lowerThird",
+     "style": "left"
+    },
+    "tags": [
+     "lowerThird",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.lowerThird.center",
+    "cat": "layout",
+    "name": "下三分之一·居中",
+    "zh": "下三分之一",
+    "params": {
+     "kind": "lowerThird",
+     "style": "center"
+    },
+    "tags": [
+     "lowerThird",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.lowerThird.right",
+    "cat": "layout",
+    "name": "下三分之一·右对齐",
+    "zh": "下三分之一",
+    "params": {
+     "kind": "lowerThird",
+     "style": "right"
+    },
+    "tags": [
+     "lowerThird",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.lowerThird.big",
+    "cat": "layout",
+    "name": "下三分之一·大字",
+    "zh": "下三分之一",
+    "params": {
+     "kind": "lowerThird",
+     "style": "big"
+    },
+    "tags": [
+     "lowerThird",
+     "版面"
+    ]
+   },
+   {
+    "id": "layout.lowerThird.small",
+    "cat": "layout",
+    "name": "下三分之一·小字",
+    "zh": "下三分之一",
+    "params": {
+     "kind": "lowerThird",
+     "style": "small"
+    },
+    "tags": [
+     "lowerThird",
+     "版面"
+    ]
+   }
+  ],
+  "chart": [
+   {
+    "id": "chart.barsV.accent",
+    "cat": "chart",
+    "name": "柱状·强调",
+    "zh": "柱状",
+    "params": {
+     "kind": "barsV",
+     "style": "accent"
+    },
+    "tags": [
+     "barsV",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.barsV.mono",
+    "cat": "chart",
+    "name": "柱状·单色",
+    "zh": "柱状",
+    "params": {
+     "kind": "barsV",
+     "style": "mono"
+    },
+    "tags": [
+     "barsV",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.barsV.outline",
+    "cat": "chart",
+    "name": "柱状·描边",
+    "zh": "柱状",
+    "params": {
+     "kind": "barsV",
+     "style": "outline"
+    },
+    "tags": [
+     "barsV",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.barsV.dual",
+    "cat": "chart",
+    "name": "柱状·双色",
+    "zh": "柱状",
+    "params": {
+     "kind": "barsV",
+     "style": "dual"
+    },
+    "tags": [
+     "barsV",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.barsV.bold",
+    "cat": "chart",
+    "name": "柱状·粗重",
+    "zh": "柱状",
+    "params": {
+     "kind": "barsV",
+     "style": "bold"
+    },
+    "tags": [
+     "barsV",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.barsH.accent",
+    "cat": "chart",
+    "name": "横条·强调",
+    "zh": "横条",
+    "params": {
+     "kind": "barsH",
+     "style": "accent"
+    },
+    "tags": [
+     "barsH",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.barsH.mono",
+    "cat": "chart",
+    "name": "横条·单色",
+    "zh": "横条",
+    "params": {
+     "kind": "barsH",
+     "style": "mono"
+    },
+    "tags": [
+     "barsH",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.barsH.outline",
+    "cat": "chart",
+    "name": "横条·描边",
+    "zh": "横条",
+    "params": {
+     "kind": "barsH",
+     "style": "outline"
+    },
+    "tags": [
+     "barsH",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.barsH.dual",
+    "cat": "chart",
+    "name": "横条·双色",
+    "zh": "横条",
+    "params": {
+     "kind": "barsH",
+     "style": "dual"
+    },
+    "tags": [
+     "barsH",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.barsH.bold",
+    "cat": "chart",
+    "name": "横条·粗重",
+    "zh": "横条",
+    "params": {
+     "kind": "barsH",
+     "style": "bold"
+    },
+    "tags": [
+     "barsH",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.line.accent",
+    "cat": "chart",
+    "name": "折线·强调",
+    "zh": "折线",
+    "params": {
+     "kind": "line",
+     "style": "accent"
+    },
+    "tags": [
+     "line",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.line.mono",
+    "cat": "chart",
+    "name": "折线·单色",
+    "zh": "折线",
+    "params": {
+     "kind": "line",
+     "style": "mono"
+    },
+    "tags": [
+     "line",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.line.outline",
+    "cat": "chart",
+    "name": "折线·描边",
+    "zh": "折线",
+    "params": {
+     "kind": "line",
+     "style": "outline"
+    },
+    "tags": [
+     "line",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.line.dual",
+    "cat": "chart",
+    "name": "折线·双色",
+    "zh": "折线",
+    "params": {
+     "kind": "line",
+     "style": "dual"
+    },
+    "tags": [
+     "line",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.line.bold",
+    "cat": "chart",
+    "name": "折线·粗重",
+    "zh": "折线",
+    "params": {
+     "kind": "line",
+     "style": "bold"
+    },
+    "tags": [
+     "line",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.area.accent",
+    "cat": "chart",
+    "name": "面积·强调",
+    "zh": "面积",
+    "params": {
+     "kind": "area",
+     "style": "accent"
+    },
+    "tags": [
+     "area",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.area.mono",
+    "cat": "chart",
+    "name": "面积·单色",
+    "zh": "面积",
+    "params": {
+     "kind": "area",
+     "style": "mono"
+    },
+    "tags": [
+     "area",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.area.outline",
+    "cat": "chart",
+    "name": "面积·描边",
+    "zh": "面积",
+    "params": {
+     "kind": "area",
+     "style": "outline"
+    },
+    "tags": [
+     "area",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.area.dual",
+    "cat": "chart",
+    "name": "面积·双色",
+    "zh": "面积",
+    "params": {
+     "kind": "area",
+     "style": "dual"
+    },
+    "tags": [
+     "area",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.area.bold",
+    "cat": "chart",
+    "name": "面积·粗重",
+    "zh": "面积",
+    "params": {
+     "kind": "area",
+     "style": "bold"
+    },
+    "tags": [
+     "area",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.donut.accent",
+    "cat": "chart",
+    "name": "环形·强调",
+    "zh": "环形",
+    "params": {
+     "kind": "donut",
+     "style": "accent"
+    },
+    "tags": [
+     "donut",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.donut.mono",
+    "cat": "chart",
+    "name": "环形·单色",
+    "zh": "环形",
+    "params": {
+     "kind": "donut",
+     "style": "mono"
+    },
+    "tags": [
+     "donut",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.donut.outline",
+    "cat": "chart",
+    "name": "环形·描边",
+    "zh": "环形",
+    "params": {
+     "kind": "donut",
+     "style": "outline"
+    },
+    "tags": [
+     "donut",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.donut.dual",
+    "cat": "chart",
+    "name": "环形·双色",
+    "zh": "环形",
+    "params": {
+     "kind": "donut",
+     "style": "dual"
+    },
+    "tags": [
+     "donut",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.donut.bold",
+    "cat": "chart",
+    "name": "环形·粗重",
+    "zh": "环形",
+    "params": {
+     "kind": "donut",
+     "style": "bold"
+    },
+    "tags": [
+     "donut",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.gauge.accent",
+    "cat": "chart",
+    "name": "表盘·强调",
+    "zh": "表盘",
+    "params": {
+     "kind": "gauge",
+     "style": "accent"
+    },
+    "tags": [
+     "gauge",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.gauge.mono",
+    "cat": "chart",
+    "name": "表盘·单色",
+    "zh": "表盘",
+    "params": {
+     "kind": "gauge",
+     "style": "mono"
+    },
+    "tags": [
+     "gauge",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.gauge.outline",
+    "cat": "chart",
+    "name": "表盘·描边",
+    "zh": "表盘",
+    "params": {
+     "kind": "gauge",
+     "style": "outline"
+    },
+    "tags": [
+     "gauge",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.gauge.dual",
+    "cat": "chart",
+    "name": "表盘·双色",
+    "zh": "表盘",
+    "params": {
+     "kind": "gauge",
+     "style": "dual"
+    },
+    "tags": [
+     "gauge",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.gauge.bold",
+    "cat": "chart",
+    "name": "表盘·粗重",
+    "zh": "表盘",
+    "params": {
+     "kind": "gauge",
+     "style": "bold"
+    },
+    "tags": [
+     "gauge",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.stacked.accent",
+    "cat": "chart",
+    "name": "堆叠·强调",
+    "zh": "堆叠",
+    "params": {
+     "kind": "stacked",
+     "style": "accent"
+    },
+    "tags": [
+     "stacked",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.stacked.mono",
+    "cat": "chart",
+    "name": "堆叠·单色",
+    "zh": "堆叠",
+    "params": {
+     "kind": "stacked",
+     "style": "mono"
+    },
+    "tags": [
+     "stacked",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.stacked.outline",
+    "cat": "chart",
+    "name": "堆叠·描边",
+    "zh": "堆叠",
+    "params": {
+     "kind": "stacked",
+     "style": "outline"
+    },
+    "tags": [
+     "stacked",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.stacked.dual",
+    "cat": "chart",
+    "name": "堆叠·双色",
+    "zh": "堆叠",
+    "params": {
+     "kind": "stacked",
+     "style": "dual"
+    },
+    "tags": [
+     "stacked",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.stacked.bold",
+    "cat": "chart",
+    "name": "堆叠·粗重",
+    "zh": "堆叠",
+    "params": {
+     "kind": "stacked",
+     "style": "bold"
+    },
+    "tags": [
+     "stacked",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.funnel.accent",
+    "cat": "chart",
+    "name": "漏斗·强调",
+    "zh": "漏斗",
+    "params": {
+     "kind": "funnel",
+     "style": "accent"
+    },
+    "tags": [
+     "funnel",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.funnel.mono",
+    "cat": "chart",
+    "name": "漏斗·单色",
+    "zh": "漏斗",
+    "params": {
+     "kind": "funnel",
+     "style": "mono"
+    },
+    "tags": [
+     "funnel",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.funnel.outline",
+    "cat": "chart",
+    "name": "漏斗·描边",
+    "zh": "漏斗",
+    "params": {
+     "kind": "funnel",
+     "style": "outline"
+    },
+    "tags": [
+     "funnel",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.funnel.dual",
+    "cat": "chart",
+    "name": "漏斗·双色",
+    "zh": "漏斗",
+    "params": {
+     "kind": "funnel",
+     "style": "dual"
+    },
+    "tags": [
+     "funnel",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.funnel.bold",
+    "cat": "chart",
+    "name": "漏斗·粗重",
+    "zh": "漏斗",
+    "params": {
+     "kind": "funnel",
+     "style": "bold"
+    },
+    "tags": [
+     "funnel",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.heat.accent",
+    "cat": "chart",
+    "name": "热力·强调",
+    "zh": "热力",
+    "params": {
+     "kind": "heat",
+     "style": "accent"
+    },
+    "tags": [
+     "heat",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.heat.mono",
+    "cat": "chart",
+    "name": "热力·单色",
+    "zh": "热力",
+    "params": {
+     "kind": "heat",
+     "style": "mono"
+    },
+    "tags": [
+     "heat",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.heat.outline",
+    "cat": "chart",
+    "name": "热力·描边",
+    "zh": "热力",
+    "params": {
+     "kind": "heat",
+     "style": "outline"
+    },
+    "tags": [
+     "heat",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.heat.dual",
+    "cat": "chart",
+    "name": "热力·双色",
+    "zh": "热力",
+    "params": {
+     "kind": "heat",
+     "style": "dual"
+    },
+    "tags": [
+     "heat",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.heat.bold",
+    "cat": "chart",
+    "name": "热力·粗重",
+    "zh": "热力",
+    "params": {
+     "kind": "heat",
+     "style": "bold"
+    },
+    "tags": [
+     "heat",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.spark.accent",
+    "cat": "chart",
+    "name": "迷你走势·强调",
+    "zh": "迷你走势",
+    "params": {
+     "kind": "spark",
+     "style": "accent"
+    },
+    "tags": [
+     "spark",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.spark.mono",
+    "cat": "chart",
+    "name": "迷你走势·单色",
+    "zh": "迷你走势",
+    "params": {
+     "kind": "spark",
+     "style": "mono"
+    },
+    "tags": [
+     "spark",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.spark.outline",
+    "cat": "chart",
+    "name": "迷你走势·描边",
+    "zh": "迷你走势",
+    "params": {
+     "kind": "spark",
+     "style": "outline"
+    },
+    "tags": [
+     "spark",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.spark.dual",
+    "cat": "chart",
+    "name": "迷你走势·双色",
+    "zh": "迷你走势",
+    "params": {
+     "kind": "spark",
+     "style": "dual"
+    },
+    "tags": [
+     "spark",
+     "图表"
+    ]
+   },
+   {
+    "id": "chart.spark.bold",
+    "cat": "chart",
+    "name": "迷你走势·粗重",
+    "zh": "迷你走势",
+    "params": {
+     "kind": "spark",
+     "style": "bold"
+    },
+    "tags": [
+     "spark",
+     "图表"
+    ]
+   }
+  ],
+  "table": [
+   {
+    "id": "table.plain.compact",
+    "cat": "table",
+    "name": "基础·紧凑",
+    "zh": "基础",
+    "params": {
+     "kind": "plain",
+     "density": "compact"
+    },
+    "tags": [
+     "plain",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.plain.normal",
+    "cat": "table",
+    "name": "基础·常规",
+    "zh": "基础",
+    "params": {
+     "kind": "plain",
+     "density": "normal"
+    },
+    "tags": [
+     "plain",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.plain.airy",
+    "cat": "table",
+    "name": "基础·疏朗",
+    "zh": "基础",
+    "params": {
+     "kind": "plain",
+     "density": "airy"
+    },
+    "tags": [
+     "plain",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.plain.hot",
+    "cat": "table",
+    "name": "基础·高亮行",
+    "zh": "基础",
+    "params": {
+     "kind": "plain",
+     "density": "compact",
+     "hot": 1
+    },
+    "tags": [
+     "plain",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.plain.head",
+    "cat": "table",
+    "name": "基础·无表头",
+    "zh": "基础",
+    "params": {
+     "kind": "plain",
+     "density": "normal",
+     "noHead": true
+    },
+    "tags": [
+     "plain",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.zebra.compact",
+    "cat": "table",
+    "name": "斑马·紧凑",
+    "zh": "斑马",
+    "params": {
+     "kind": "zebra",
+     "density": "compact"
+    },
+    "tags": [
+     "zebra",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.zebra.normal",
+    "cat": "table",
+    "name": "斑马·常规",
+    "zh": "斑马",
+    "params": {
+     "kind": "zebra",
+     "density": "normal"
+    },
+    "tags": [
+     "zebra",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.zebra.airy",
+    "cat": "table",
+    "name": "斑马·疏朗",
+    "zh": "斑马",
+    "params": {
+     "kind": "zebra",
+     "density": "airy"
+    },
+    "tags": [
+     "zebra",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.zebra.hot",
+    "cat": "table",
+    "name": "斑马·高亮行",
+    "zh": "斑马",
+    "params": {
+     "kind": "zebra",
+     "density": "compact",
+     "hot": 1
+    },
+    "tags": [
+     "zebra",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.zebra.head",
+    "cat": "table",
+    "name": "斑马·无表头",
+    "zh": "斑马",
+    "params": {
+     "kind": "zebra",
+     "density": "normal",
+     "noHead": true
+    },
+    "tags": [
+     "zebra",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.ruled.compact",
+    "cat": "table",
+    "name": "网格线·紧凑",
+    "zh": "网格线",
+    "params": {
+     "kind": "ruled",
+     "density": "compact"
+    },
+    "tags": [
+     "ruled",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.ruled.normal",
+    "cat": "table",
+    "name": "网格线·常规",
+    "zh": "网格线",
+    "params": {
+     "kind": "ruled",
+     "density": "normal"
+    },
+    "tags": [
+     "ruled",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.ruled.airy",
+    "cat": "table",
+    "name": "网格线·疏朗",
+    "zh": "网格线",
+    "params": {
+     "kind": "ruled",
+     "density": "airy"
+    },
+    "tags": [
+     "ruled",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.ruled.hot",
+    "cat": "table",
+    "name": "网格线·高亮行",
+    "zh": "网格线",
+    "params": {
+     "kind": "ruled",
+     "density": "compact",
+     "hot": 1
+    },
+    "tags": [
+     "ruled",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.ruled.head",
+    "cat": "table",
+    "name": "网格线·无表头",
+    "zh": "网格线",
+    "params": {
+     "kind": "ruled",
+     "density": "normal",
+     "noHead": true
+    },
+    "tags": [
+     "ruled",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.card.compact",
+    "cat": "table",
+    "name": "卡片·紧凑",
+    "zh": "卡片",
+    "params": {
+     "kind": "card",
+     "density": "compact"
+    },
+    "tags": [
+     "card",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.card.normal",
+    "cat": "table",
+    "name": "卡片·常规",
+    "zh": "卡片",
+    "params": {
+     "kind": "card",
+     "density": "normal"
+    },
+    "tags": [
+     "card",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.card.airy",
+    "cat": "table",
+    "name": "卡片·疏朗",
+    "zh": "卡片",
+    "params": {
+     "kind": "card",
+     "density": "airy"
+    },
+    "tags": [
+     "card",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.card.hot",
+    "cat": "table",
+    "name": "卡片·高亮行",
+    "zh": "卡片",
+    "params": {
+     "kind": "card",
+     "density": "compact",
+     "hot": 1
+    },
+    "tags": [
+     "card",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.card.head",
+    "cat": "table",
+    "name": "卡片·无表头",
+    "zh": "卡片",
+    "params": {
+     "kind": "card",
+     "density": "normal",
+     "noHead": true
+    },
+    "tags": [
+     "card",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.pill.compact",
+    "cat": "table",
+    "name": "胶囊高亮·紧凑",
+    "zh": "胶囊高亮",
+    "params": {
+     "kind": "pill",
+     "density": "compact"
+    },
+    "tags": [
+     "pill",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.pill.normal",
+    "cat": "table",
+    "name": "胶囊高亮·常规",
+    "zh": "胶囊高亮",
+    "params": {
+     "kind": "pill",
+     "density": "normal"
+    },
+    "tags": [
+     "pill",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.pill.airy",
+    "cat": "table",
+    "name": "胶囊高亮·疏朗",
+    "zh": "胶囊高亮",
+    "params": {
+     "kind": "pill",
+     "density": "airy"
+    },
+    "tags": [
+     "pill",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.pill.hot",
+    "cat": "table",
+    "name": "胶囊高亮·高亮行",
+    "zh": "胶囊高亮",
+    "params": {
+     "kind": "pill",
+     "density": "compact",
+     "hot": 1
+    },
+    "tags": [
+     "pill",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.pill.head",
+    "cat": "table",
+    "name": "胶囊高亮·无表头",
+    "zh": "胶囊高亮",
+    "params": {
+     "kind": "pill",
+     "density": "normal",
+     "noHead": true
+    },
+    "tags": [
+     "pill",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.heat.compact",
+    "cat": "table",
+    "name": "热力底色·紧凑",
+    "zh": "热力底色",
+    "params": {
+     "kind": "heat",
+     "density": "compact"
+    },
+    "tags": [
+     "heat",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.heat.normal",
+    "cat": "table",
+    "name": "热力底色·常规",
+    "zh": "热力底色",
+    "params": {
+     "kind": "heat",
+     "density": "normal"
+    },
+    "tags": [
+     "heat",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.heat.airy",
+    "cat": "table",
+    "name": "热力底色·疏朗",
+    "zh": "热力底色",
+    "params": {
+     "kind": "heat",
+     "density": "airy"
+    },
+    "tags": [
+     "heat",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.heat.hot",
+    "cat": "table",
+    "name": "热力底色·高亮行",
+    "zh": "热力底色",
+    "params": {
+     "kind": "heat",
+     "density": "compact",
+     "hot": 1
+    },
+    "tags": [
+     "heat",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.heat.head",
+    "cat": "table",
+    "name": "热力底色·无表头",
+    "zh": "热力底色",
+    "params": {
+     "kind": "heat",
+     "density": "normal",
+     "noHead": true
+    },
+    "tags": [
+     "heat",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.barcell.compact",
+    "cat": "table",
+    "name": "格内条·紧凑",
+    "zh": "格内条",
+    "params": {
+     "kind": "barcell",
+     "density": "compact"
+    },
+    "tags": [
+     "barcell",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.barcell.normal",
+    "cat": "table",
+    "name": "格内条·常规",
+    "zh": "格内条",
+    "params": {
+     "kind": "barcell",
+     "density": "normal"
+    },
+    "tags": [
+     "barcell",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.barcell.airy",
+    "cat": "table",
+    "name": "格内条·疏朗",
+    "zh": "格内条",
+    "params": {
+     "kind": "barcell",
+     "density": "airy"
+    },
+    "tags": [
+     "barcell",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.barcell.hot",
+    "cat": "table",
+    "name": "格内条·高亮行",
+    "zh": "格内条",
+    "params": {
+     "kind": "barcell",
+     "density": "compact",
+     "hot": 1
+    },
+    "tags": [
+     "barcell",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.barcell.head",
+    "cat": "table",
+    "name": "格内条·无表头",
+    "zh": "格内条",
+    "params": {
+     "kind": "barcell",
+     "density": "normal",
+     "noHead": true
+    },
+    "tags": [
+     "barcell",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.rank.compact",
+    "cat": "table",
+    "name": "排名·紧凑",
+    "zh": "排名",
+    "params": {
+     "kind": "rank",
+     "density": "compact"
+    },
+    "tags": [
+     "rank",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.rank.normal",
+    "cat": "table",
+    "name": "排名·常规",
+    "zh": "排名",
+    "params": {
+     "kind": "rank",
+     "density": "normal"
+    },
+    "tags": [
+     "rank",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.rank.airy",
+    "cat": "table",
+    "name": "排名·疏朗",
+    "zh": "排名",
+    "params": {
+     "kind": "rank",
+     "density": "airy"
+    },
+    "tags": [
+     "rank",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.rank.hot",
+    "cat": "table",
+    "name": "排名·高亮行",
+    "zh": "排名",
+    "params": {
+     "kind": "rank",
+     "density": "compact",
+     "hot": 1
+    },
+    "tags": [
+     "rank",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.rank.head",
+    "cat": "table",
+    "name": "排名·无表头",
+    "zh": "排名",
+    "params": {
+     "kind": "rank",
+     "density": "normal",
+     "noHead": true
+    },
+    "tags": [
+     "rank",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.delta.compact",
+    "cat": "table",
+    "name": "涨跌·紧凑",
+    "zh": "涨跌",
+    "params": {
+     "kind": "delta",
+     "density": "compact"
+    },
+    "tags": [
+     "delta",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.delta.normal",
+    "cat": "table",
+    "name": "涨跌·常规",
+    "zh": "涨跌",
+    "params": {
+     "kind": "delta",
+     "density": "normal"
+    },
+    "tags": [
+     "delta",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.delta.airy",
+    "cat": "table",
+    "name": "涨跌·疏朗",
+    "zh": "涨跌",
+    "params": {
+     "kind": "delta",
+     "density": "airy"
+    },
+    "tags": [
+     "delta",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.delta.hot",
+    "cat": "table",
+    "name": "涨跌·高亮行",
+    "zh": "涨跌",
+    "params": {
+     "kind": "delta",
+     "density": "compact",
+     "hot": 1
+    },
+    "tags": [
+     "delta",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.delta.head",
+    "cat": "table",
+    "name": "涨跌·无表头",
+    "zh": "涨跌",
+    "params": {
+     "kind": "delta",
+     "density": "normal",
+     "noHead": true
+    },
+    "tags": [
+     "delta",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.matrix.compact",
+    "cat": "table",
+    "name": "矩阵·紧凑",
+    "zh": "矩阵",
+    "params": {
+     "kind": "matrix",
+     "density": "compact"
+    },
+    "tags": [
+     "matrix",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.matrix.normal",
+    "cat": "table",
+    "name": "矩阵·常规",
+    "zh": "矩阵",
+    "params": {
+     "kind": "matrix",
+     "density": "normal"
+    },
+    "tags": [
+     "matrix",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.matrix.airy",
+    "cat": "table",
+    "name": "矩阵·疏朗",
+    "zh": "矩阵",
+    "params": {
+     "kind": "matrix",
+     "density": "airy"
+    },
+    "tags": [
+     "matrix",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.matrix.hot",
+    "cat": "table",
+    "name": "矩阵·高亮行",
+    "zh": "矩阵",
+    "params": {
+     "kind": "matrix",
+     "density": "compact",
+     "hot": 1
+    },
+    "tags": [
+     "matrix",
+     "表格"
+    ]
+   },
+   {
+    "id": "table.matrix.head",
+    "cat": "table",
+    "name": "矩阵·无表头",
+    "zh": "矩阵",
+    "params": {
+     "kind": "matrix",
+     "density": "normal",
+     "noHead": true
+    },
+    "tags": [
+     "matrix",
+     "表格"
+    ]
+   }
+  ],
+  "transition": [
+   {
+    "id": "transition.wipe.dark",
+    "cat": "transition",
+    "name": "擦除·暗场",
+    "zh": "擦除",
+    "params": {
+     "kind": "wipe",
+     "color": "#08090C",
+     "dir": "right"
+    },
+    "tags": [
+     "wipe",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.wipe.up",
+    "cat": "transition",
+    "name": "擦除·上行",
+    "zh": "擦除",
+    "params": {
+     "kind": "wipe",
+     "color": "#08090C",
+     "dir": "up"
+    },
+    "tags": [
+     "wipe",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.wipe.accent",
+    "cat": "transition",
+    "name": "擦除·强调色",
+    "zh": "擦除",
+    "params": {
+     "kind": "wipe",
+     "color": "#E8563A",
+     "dir": "right"
+    },
+    "tags": [
+     "wipe",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.wipe.white",
+    "cat": "transition",
+    "name": "擦除·白场",
+    "zh": "擦除",
+    "params": {
+     "kind": "wipe",
+     "color": "#F4F3EF",
+     "dir": "right"
+    },
+    "tags": [
+     "wipe",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.wipe.panel",
+    "cat": "transition",
+    "name": "擦除·深灰",
+    "zh": "擦除",
+    "params": {
+     "kind": "wipe",
+     "color": "#14161B",
+     "dir": "left"
+    },
+    "tags": [
+     "wipe",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.iris.dark",
+    "cat": "transition",
+    "name": "光圈·暗场",
+    "zh": "光圈",
+    "params": {
+     "kind": "iris",
+     "color": "#08090C",
+     "dir": "right"
+    },
+    "tags": [
+     "iris",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.iris.up",
+    "cat": "transition",
+    "name": "光圈·上行",
+    "zh": "光圈",
+    "params": {
+     "kind": "iris",
+     "color": "#08090C",
+     "dir": "up"
+    },
+    "tags": [
+     "iris",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.iris.accent",
+    "cat": "transition",
+    "name": "光圈·强调色",
+    "zh": "光圈",
+    "params": {
+     "kind": "iris",
+     "color": "#E8563A",
+     "dir": "right"
+    },
+    "tags": [
+     "iris",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.iris.white",
+    "cat": "transition",
+    "name": "光圈·白场",
+    "zh": "光圈",
+    "params": {
+     "kind": "iris",
+     "color": "#F4F3EF",
+     "dir": "right"
+    },
+    "tags": [
+     "iris",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.iris.panel",
+    "cat": "transition",
+    "name": "光圈·深灰",
+    "zh": "光圈",
+    "params": {
+     "kind": "iris",
+     "color": "#14161B",
+     "dir": "left"
+    },
+    "tags": [
+     "iris",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.blinds.dark",
+    "cat": "transition",
+    "name": "百叶·暗场",
+    "zh": "百叶",
+    "params": {
+     "kind": "blinds",
+     "color": "#08090C",
+     "dir": "right"
+    },
+    "tags": [
+     "blinds",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.blinds.up",
+    "cat": "transition",
+    "name": "百叶·上行",
+    "zh": "百叶",
+    "params": {
+     "kind": "blinds",
+     "color": "#08090C",
+     "dir": "up"
+    },
+    "tags": [
+     "blinds",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.blinds.accent",
+    "cat": "transition",
+    "name": "百叶·强调色",
+    "zh": "百叶",
+    "params": {
+     "kind": "blinds",
+     "color": "#E8563A",
+     "dir": "right"
+    },
+    "tags": [
+     "blinds",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.blinds.white",
+    "cat": "transition",
+    "name": "百叶·白场",
+    "zh": "百叶",
+    "params": {
+     "kind": "blinds",
+     "color": "#F4F3EF",
+     "dir": "right"
+    },
+    "tags": [
+     "blinds",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.blinds.panel",
+    "cat": "transition",
+    "name": "百叶·深灰",
+    "zh": "百叶",
+    "params": {
+     "kind": "blinds",
+     "color": "#14161B",
+     "dir": "left"
+    },
+    "tags": [
+     "blinds",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.flash.dark",
+    "cat": "transition",
+    "name": "闪白·暗场",
+    "zh": "闪白",
+    "params": {
+     "kind": "flash",
+     "color": "#08090C",
+     "dir": "right"
+    },
+    "tags": [
+     "flash",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.flash.up",
+    "cat": "transition",
+    "name": "闪白·上行",
+    "zh": "闪白",
+    "params": {
+     "kind": "flash",
+     "color": "#08090C",
+     "dir": "up"
+    },
+    "tags": [
+     "flash",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.flash.accent",
+    "cat": "transition",
+    "name": "闪白·强调色",
+    "zh": "闪白",
+    "params": {
+     "kind": "flash",
+     "color": "#E8563A",
+     "dir": "right"
+    },
+    "tags": [
+     "flash",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.flash.white",
+    "cat": "transition",
+    "name": "闪白·白场",
+    "zh": "闪白",
+    "params": {
+     "kind": "flash",
+     "color": "#F4F3EF",
+     "dir": "right"
+    },
+    "tags": [
+     "flash",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.flash.panel",
+    "cat": "transition",
+    "name": "闪白·深灰",
+    "zh": "闪白",
+    "params": {
+     "kind": "flash",
+     "color": "#14161B",
+     "dir": "left"
+    },
+    "tags": [
+     "flash",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.push.dark",
+    "cat": "transition",
+    "name": "上推·暗场",
+    "zh": "上推",
+    "params": {
+     "kind": "push",
+     "color": "#08090C",
+     "dir": "right"
+    },
+    "tags": [
+     "push",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.push.up",
+    "cat": "transition",
+    "name": "上推·上行",
+    "zh": "上推",
+    "params": {
+     "kind": "push",
+     "color": "#08090C",
+     "dir": "up"
+    },
+    "tags": [
+     "push",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.push.accent",
+    "cat": "transition",
+    "name": "上推·强调色",
+    "zh": "上推",
+    "params": {
+     "kind": "push",
+     "color": "#E8563A",
+     "dir": "right"
+    },
+    "tags": [
+     "push",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.push.white",
+    "cat": "transition",
+    "name": "上推·白场",
+    "zh": "上推",
+    "params": {
+     "kind": "push",
+     "color": "#F4F3EF",
+     "dir": "right"
+    },
+    "tags": [
+     "push",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.push.panel",
+    "cat": "transition",
+    "name": "上推·深灰",
+    "zh": "上推",
+    "params": {
+     "kind": "push",
+     "color": "#14161B",
+     "dir": "left"
+    },
+    "tags": [
+     "push",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.zoom.dark",
+    "cat": "transition",
+    "name": "缩放·暗场",
+    "zh": "缩放",
+    "params": {
+     "kind": "zoom",
+     "color": "#08090C",
+     "dir": "right"
+    },
+    "tags": [
+     "zoom",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.zoom.up",
+    "cat": "transition",
+    "name": "缩放·上行",
+    "zh": "缩放",
+    "params": {
+     "kind": "zoom",
+     "color": "#08090C",
+     "dir": "up"
+    },
+    "tags": [
+     "zoom",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.zoom.accent",
+    "cat": "transition",
+    "name": "缩放·强调色",
+    "zh": "缩放",
+    "params": {
+     "kind": "zoom",
+     "color": "#E8563A",
+     "dir": "right"
+    },
+    "tags": [
+     "zoom",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.zoom.white",
+    "cat": "transition",
+    "name": "缩放·白场",
+    "zh": "缩放",
+    "params": {
+     "kind": "zoom",
+     "color": "#F4F3EF",
+     "dir": "right"
+    },
+    "tags": [
+     "zoom",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.zoom.panel",
+    "cat": "transition",
+    "name": "缩放·深灰",
+    "zh": "缩放",
+    "params": {
+     "kind": "zoom",
+     "color": "#14161B",
+     "dir": "left"
+    },
+    "tags": [
+     "zoom",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.curtain.dark",
+    "cat": "transition",
+    "name": "上下合·暗场",
+    "zh": "上下合",
+    "params": {
+     "kind": "curtain",
+     "color": "#08090C",
+     "dir": "right"
+    },
+    "tags": [
+     "curtain",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.curtain.up",
+    "cat": "transition",
+    "name": "上下合·上行",
+    "zh": "上下合",
+    "params": {
+     "kind": "curtain",
+     "color": "#08090C",
+     "dir": "up"
+    },
+    "tags": [
+     "curtain",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.curtain.accent",
+    "cat": "transition",
+    "name": "上下合·强调色",
+    "zh": "上下合",
+    "params": {
+     "kind": "curtain",
+     "color": "#E8563A",
+     "dir": "right"
+    },
+    "tags": [
+     "curtain",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.curtain.white",
+    "cat": "transition",
+    "name": "上下合·白场",
+    "zh": "上下合",
+    "params": {
+     "kind": "curtain",
+     "color": "#F4F3EF",
+     "dir": "right"
+    },
+    "tags": [
+     "curtain",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.curtain.panel",
+    "cat": "transition",
+    "name": "上下合·深灰",
+    "zh": "上下合",
+    "params": {
+     "kind": "curtain",
+     "color": "#14161B",
+     "dir": "left"
+    },
+    "tags": [
+     "curtain",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.grid.dark",
+    "cat": "transition",
+    "name": "网格·暗场",
+    "zh": "网格",
+    "params": {
+     "kind": "grid",
+     "color": "#08090C",
+     "dir": "right"
+    },
+    "tags": [
+     "grid",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.grid.up",
+    "cat": "transition",
+    "name": "网格·上行",
+    "zh": "网格",
+    "params": {
+     "kind": "grid",
+     "color": "#08090C",
+     "dir": "up"
+    },
+    "tags": [
+     "grid",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.grid.accent",
+    "cat": "transition",
+    "name": "网格·强调色",
+    "zh": "网格",
+    "params": {
+     "kind": "grid",
+     "color": "#E8563A",
+     "dir": "right"
+    },
+    "tags": [
+     "grid",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.grid.white",
+    "cat": "transition",
+    "name": "网格·白场",
+    "zh": "网格",
+    "params": {
+     "kind": "grid",
+     "color": "#F4F3EF",
+     "dir": "right"
+    },
+    "tags": [
+     "grid",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.grid.panel",
+    "cat": "transition",
+    "name": "网格·深灰",
+    "zh": "网格",
+    "params": {
+     "kind": "grid",
+     "color": "#14161B",
+     "dir": "left"
+    },
+    "tags": [
+     "grid",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.pixel.dark",
+    "cat": "transition",
+    "name": "像素块·暗场",
+    "zh": "像素块",
+    "params": {
+     "kind": "pixel",
+     "color": "#08090C",
+     "dir": "right"
+    },
+    "tags": [
+     "pixel",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.pixel.up",
+    "cat": "transition",
+    "name": "像素块·上行",
+    "zh": "像素块",
+    "params": {
+     "kind": "pixel",
+     "color": "#08090C",
+     "dir": "up"
+    },
+    "tags": [
+     "pixel",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.pixel.accent",
+    "cat": "transition",
+    "name": "像素块·强调色",
+    "zh": "像素块",
+    "params": {
+     "kind": "pixel",
+     "color": "#E8563A",
+     "dir": "right"
+    },
+    "tags": [
+     "pixel",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.pixel.white",
+    "cat": "transition",
+    "name": "像素块·白场",
+    "zh": "像素块",
+    "params": {
+     "kind": "pixel",
+     "color": "#F4F3EF",
+     "dir": "right"
+    },
+    "tags": [
+     "pixel",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.pixel.panel",
+    "cat": "transition",
+    "name": "像素块·深灰",
+    "zh": "像素块",
+    "params": {
+     "kind": "pixel",
+     "color": "#14161B",
+     "dir": "left"
+    },
+    "tags": [
+     "pixel",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.dissolve.dark",
+    "cat": "transition",
+    "name": "溶解·暗场",
+    "zh": "溶解",
+    "params": {
+     "kind": "dissolve",
+     "color": "#08090C",
+     "dir": "right"
+    },
+    "tags": [
+     "dissolve",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.dissolve.up",
+    "cat": "transition",
+    "name": "溶解·上行",
+    "zh": "溶解",
+    "params": {
+     "kind": "dissolve",
+     "color": "#08090C",
+     "dir": "up"
+    },
+    "tags": [
+     "dissolve",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.dissolve.accent",
+    "cat": "transition",
+    "name": "溶解·强调色",
+    "zh": "溶解",
+    "params": {
+     "kind": "dissolve",
+     "color": "#E8563A",
+     "dir": "right"
+    },
+    "tags": [
+     "dissolve",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.dissolve.white",
+    "cat": "transition",
+    "name": "溶解·白场",
+    "zh": "溶解",
+    "params": {
+     "kind": "dissolve",
+     "color": "#F4F3EF",
+     "dir": "right"
+    },
+    "tags": [
+     "dissolve",
+     "转场"
+    ]
+   },
+   {
+    "id": "transition.dissolve.panel",
+    "cat": "transition",
+    "name": "溶解·深灰",
+    "zh": "溶解",
+    "params": {
+     "kind": "dissolve",
+     "color": "#14161B",
+     "dir": "left"
+    },
+    "tags": [
+     "dissolve",
+     "转场"
+    ]
+   }
+  ],
+  "texture": [
+   {
+    "id": "texture.grain.subtle",
+    "cat": "texture",
+    "name": "噪点·轻",
+    "zh": "噪点",
+    "params": {
+     "kind": "grain",
+     "opacity": 0.04,
+     "size": 72
+    },
+    "tags": [
+     "grain",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.grain.normal",
+    "cat": "texture",
+    "name": "噪点·中",
+    "zh": "噪点",
+    "params": {
+     "kind": "grain",
+     "opacity": 0.07,
+     "size": 56
+    },
+    "tags": [
+     "grain",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.grain.strong",
+    "cat": "texture",
+    "name": "噪点·重",
+    "zh": "噪点",
+    "params": {
+     "kind": "grain",
+     "opacity": 0.12,
+     "size": 44
+    },
+    "tags": [
+     "grain",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.grain.dense",
+    "cat": "texture",
+    "name": "噪点·密",
+    "zh": "噪点",
+    "params": {
+     "kind": "grain",
+     "opacity": 0.08,
+     "size": 28
+    },
+    "tags": [
+     "grain",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.grain.wide",
+    "cat": "texture",
+    "name": "噪点·疏",
+    "zh": "噪点",
+    "params": {
+     "kind": "grain",
+     "opacity": 0.06,
+     "size": 96
+    },
+    "tags": [
+     "grain",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.vignette.subtle",
+    "cat": "texture",
+    "name": "暗角·轻",
+    "zh": "暗角",
+    "params": {
+     "kind": "vignette",
+     "opacity": 0.04,
+     "size": 72
+    },
+    "tags": [
+     "vignette",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.vignette.normal",
+    "cat": "texture",
+    "name": "暗角·中",
+    "zh": "暗角",
+    "params": {
+     "kind": "vignette",
+     "opacity": 0.07,
+     "size": 56
+    },
+    "tags": [
+     "vignette",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.vignette.strong",
+    "cat": "texture",
+    "name": "暗角·重",
+    "zh": "暗角",
+    "params": {
+     "kind": "vignette",
+     "opacity": 0.12,
+     "size": 44
+    },
+    "tags": [
+     "vignette",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.vignette.dense",
+    "cat": "texture",
+    "name": "暗角·密",
+    "zh": "暗角",
+    "params": {
+     "kind": "vignette",
+     "opacity": 0.08,
+     "size": 28
+    },
+    "tags": [
+     "vignette",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.vignette.wide",
+    "cat": "texture",
+    "name": "暗角·疏",
+    "zh": "暗角",
+    "params": {
+     "kind": "vignette",
+     "opacity": 0.06,
+     "size": 96
+    },
+    "tags": [
+     "vignette",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.grid.subtle",
+    "cat": "texture",
+    "name": "网格·轻",
+    "zh": "网格",
+    "params": {
+     "kind": "grid",
+     "opacity": 0.04,
+     "size": 72
+    },
+    "tags": [
+     "grid",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.grid.normal",
+    "cat": "texture",
+    "name": "网格·中",
+    "zh": "网格",
+    "params": {
+     "kind": "grid",
+     "opacity": 0.07,
+     "size": 56
+    },
+    "tags": [
+     "grid",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.grid.strong",
+    "cat": "texture",
+    "name": "网格·重",
+    "zh": "网格",
+    "params": {
+     "kind": "grid",
+     "opacity": 0.12,
+     "size": 44
+    },
+    "tags": [
+     "grid",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.grid.dense",
+    "cat": "texture",
+    "name": "网格·密",
+    "zh": "网格",
+    "params": {
+     "kind": "grid",
+     "opacity": 0.08,
+     "size": 28
+    },
+    "tags": [
+     "grid",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.grid.wide",
+    "cat": "texture",
+    "name": "网格·疏",
+    "zh": "网格",
+    "params": {
+     "kind": "grid",
+     "opacity": 0.06,
+     "size": 96
+    },
+    "tags": [
+     "grid",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.dots.subtle",
+    "cat": "texture",
+    "name": "点阵·轻",
+    "zh": "点阵",
+    "params": {
+     "kind": "dots",
+     "opacity": 0.04,
+     "size": 72
+    },
+    "tags": [
+     "dots",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.dots.normal",
+    "cat": "texture",
+    "name": "点阵·中",
+    "zh": "点阵",
+    "params": {
+     "kind": "dots",
+     "opacity": 0.07,
+     "size": 56
+    },
+    "tags": [
+     "dots",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.dots.strong",
+    "cat": "texture",
+    "name": "点阵·重",
+    "zh": "点阵",
+    "params": {
+     "kind": "dots",
+     "opacity": 0.12,
+     "size": 44
+    },
+    "tags": [
+     "dots",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.dots.dense",
+    "cat": "texture",
+    "name": "点阵·密",
+    "zh": "点阵",
+    "params": {
+     "kind": "dots",
+     "opacity": 0.08,
+     "size": 28
+    },
+    "tags": [
+     "dots",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.dots.wide",
+    "cat": "texture",
+    "name": "点阵·疏",
+    "zh": "点阵",
+    "params": {
+     "kind": "dots",
+     "opacity": 0.06,
+     "size": 96
+    },
+    "tags": [
+     "dots",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.scanlines.subtle",
+    "cat": "texture",
+    "name": "扫描线·轻",
+    "zh": "扫描线",
+    "params": {
+     "kind": "scanlines",
+     "opacity": 0.04,
+     "size": 72
+    },
+    "tags": [
+     "scanlines",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.scanlines.normal",
+    "cat": "texture",
+    "name": "扫描线·中",
+    "zh": "扫描线",
+    "params": {
+     "kind": "scanlines",
+     "opacity": 0.07,
+     "size": 56
+    },
+    "tags": [
+     "scanlines",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.scanlines.strong",
+    "cat": "texture",
+    "name": "扫描线·重",
+    "zh": "扫描线",
+    "params": {
+     "kind": "scanlines",
+     "opacity": 0.12,
+     "size": 44
+    },
+    "tags": [
+     "scanlines",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.scanlines.dense",
+    "cat": "texture",
+    "name": "扫描线·密",
+    "zh": "扫描线",
+    "params": {
+     "kind": "scanlines",
+     "opacity": 0.08,
+     "size": 28
+    },
+    "tags": [
+     "scanlines",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.scanlines.wide",
+    "cat": "texture",
+    "name": "扫描线·疏",
+    "zh": "扫描线",
+    "params": {
+     "kind": "scanlines",
+     "opacity": 0.06,
+     "size": 96
+    },
+    "tags": [
+     "scanlines",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.gradient.subtle",
+    "cat": "texture",
+    "name": "斜向光·轻",
+    "zh": "斜向光",
+    "params": {
+     "kind": "gradient",
+     "opacity": 0.04,
+     "size": 72
+    },
+    "tags": [
+     "gradient",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.gradient.normal",
+    "cat": "texture",
+    "name": "斜向光·中",
+    "zh": "斜向光",
+    "params": {
+     "kind": "gradient",
+     "opacity": 0.07,
+     "size": 56
+    },
+    "tags": [
+     "gradient",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.gradient.strong",
+    "cat": "texture",
+    "name": "斜向光·重",
+    "zh": "斜向光",
+    "params": {
+     "kind": "gradient",
+     "opacity": 0.12,
+     "size": 44
+    },
+    "tags": [
+     "gradient",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.gradient.dense",
+    "cat": "texture",
+    "name": "斜向光·密",
+    "zh": "斜向光",
+    "params": {
+     "kind": "gradient",
+     "opacity": 0.08,
+     "size": 28
+    },
+    "tags": [
+     "gradient",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.gradient.wide",
+    "cat": "texture",
+    "name": "斜向光·疏",
+    "zh": "斜向光",
+    "params": {
+     "kind": "gradient",
+     "opacity": 0.06,
+     "size": 96
+    },
+    "tags": [
+     "gradient",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.paper.subtle",
+    "cat": "texture",
+    "name": "纸纹·轻",
+    "zh": "纸纹",
+    "params": {
+     "kind": "paper",
+     "opacity": 0.04,
+     "size": 72
+    },
+    "tags": [
+     "paper",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.paper.normal",
+    "cat": "texture",
+    "name": "纸纹·中",
+    "zh": "纸纹",
+    "params": {
+     "kind": "paper",
+     "opacity": 0.07,
+     "size": 56
+    },
+    "tags": [
+     "paper",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.paper.strong",
+    "cat": "texture",
+    "name": "纸纹·重",
+    "zh": "纸纹",
+    "params": {
+     "kind": "paper",
+     "opacity": 0.12,
+     "size": 44
+    },
+    "tags": [
+     "paper",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.paper.dense",
+    "cat": "texture",
+    "name": "纸纹·密",
+    "zh": "纸纹",
+    "params": {
+     "kind": "paper",
+     "opacity": 0.08,
+     "size": 28
+    },
+    "tags": [
+     "paper",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.paper.wide",
+    "cat": "texture",
+    "name": "纸纹·疏",
+    "zh": "纸纹",
+    "params": {
+     "kind": "paper",
+     "opacity": 0.06,
+     "size": 96
+    },
+    "tags": [
+     "paper",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.halation.subtle",
+    "cat": "texture",
+    "name": "光晕·轻",
+    "zh": "光晕",
+    "params": {
+     "kind": "halation",
+     "opacity": 0.04,
+     "size": 72
+    },
+    "tags": [
+     "halation",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.halation.normal",
+    "cat": "texture",
+    "name": "光晕·中",
+    "zh": "光晕",
+    "params": {
+     "kind": "halation",
+     "opacity": 0.07,
+     "size": 56
+    },
+    "tags": [
+     "halation",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.halation.strong",
+    "cat": "texture",
+    "name": "光晕·重",
+    "zh": "光晕",
+    "params": {
+     "kind": "halation",
+     "opacity": 0.12,
+     "size": 44
+    },
+    "tags": [
+     "halation",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.halation.dense",
+    "cat": "texture",
+    "name": "光晕·密",
+    "zh": "光晕",
+    "params": {
+     "kind": "halation",
+     "opacity": 0.08,
+     "size": 28
+    },
+    "tags": [
+     "halation",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.halation.wide",
+    "cat": "texture",
+    "name": "光晕·疏",
+    "zh": "光晕",
+    "params": {
+     "kind": "halation",
+     "opacity": 0.06,
+     "size": 96
+    },
+    "tags": [
+     "halation",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.chromatic.subtle",
+    "cat": "texture",
+    "name": "色散·轻",
+    "zh": "色散",
+    "params": {
+     "kind": "chromatic",
+     "opacity": 0.04,
+     "size": 72
+    },
+    "tags": [
+     "chromatic",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.chromatic.normal",
+    "cat": "texture",
+    "name": "色散·中",
+    "zh": "色散",
+    "params": {
+     "kind": "chromatic",
+     "opacity": 0.07,
+     "size": 56
+    },
+    "tags": [
+     "chromatic",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.chromatic.strong",
+    "cat": "texture",
+    "name": "色散·重",
+    "zh": "色散",
+    "params": {
+     "kind": "chromatic",
+     "opacity": 0.12,
+     "size": 44
+    },
+    "tags": [
+     "chromatic",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.chromatic.dense",
+    "cat": "texture",
+    "name": "色散·密",
+    "zh": "色散",
+    "params": {
+     "kind": "chromatic",
+     "opacity": 0.08,
+     "size": 28
+    },
+    "tags": [
+     "chromatic",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.chromatic.wide",
+    "cat": "texture",
+    "name": "色散·疏",
+    "zh": "色散",
+    "params": {
+     "kind": "chromatic",
+     "opacity": 0.06,
+     "size": 96
+    },
+    "tags": [
+     "chromatic",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.wash.subtle",
+    "cat": "texture",
+    "name": "上下压暗·轻",
+    "zh": "上下压暗",
+    "params": {
+     "kind": "wash",
+     "opacity": 0.04,
+     "size": 72
+    },
+    "tags": [
+     "wash",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.wash.normal",
+    "cat": "texture",
+    "name": "上下压暗·中",
+    "zh": "上下压暗",
+    "params": {
+     "kind": "wash",
+     "opacity": 0.07,
+     "size": 56
+    },
+    "tags": [
+     "wash",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.wash.strong",
+    "cat": "texture",
+    "name": "上下压暗·重",
+    "zh": "上下压暗",
+    "params": {
+     "kind": "wash",
+     "opacity": 0.12,
+     "size": 44
+    },
+    "tags": [
+     "wash",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.wash.dense",
+    "cat": "texture",
+    "name": "上下压暗·密",
+    "zh": "上下压暗",
+    "params": {
+     "kind": "wash",
+     "opacity": 0.08,
+     "size": 28
+    },
+    "tags": [
+     "wash",
+     "质感"
+    ]
+   },
+   {
+    "id": "texture.wash.wide",
+    "cat": "texture",
+    "name": "上下压暗·疏",
+    "zh": "上下压暗",
+    "params": {
+     "kind": "wash",
+     "opacity": 0.06,
+     "size": 96
+    },
+    "tags": [
+     "wash",
+     "质感"
+    ]
+   }
+  ],
+  "scene": [
+   {
+    "id": "scene.open.chapterChart",
+    "cat": "scene",
+    "name": "章节→柱状·快",
+    "zh": "章节转图表",
+    "tags": [
+     "场景",
+     "开场",
+     "章节",
+     "图表"
+    ],
+    "fields": [
+     "n",
+     "title",
+     "sub",
+     "series",
+     "caption"
+    ],
+    "dur": 6.6,
+    "sample": {
+     "n": "01",
+     "title": "注意力去了哪",
+     "sub": "一年里真正被看见的，只有三件事。",
+     "series": [
+      {
+       "label": "短视频",
+       "value": 78,
+       "hot": true
+      },
+      {
+       "label": "直播",
+       "value": 54
+      },
+      {
+       "label": "搜索",
+       "value": 41
+      },
+      {
+       "label": "私域",
+       "value": 23
+      }
+     ],
+     "caption": "数据来源：平台公开榜单，2026 年 11 月。"
+    },
+    "beats": [
+     {
+      "type": "card",
+      "kind": "chapter",
+      "at": 0,
+      "dur": 2.2,
+      "box": "full",
+      "data": {
+       "n": "$n",
+       "title": "$title",
+       "sub": "$sub"
+      }
+     },
+     {
+      "type": "chart",
+      "kind": "barsV",
+      "at": 2,
+      "dur": 3.3,
+      "box": "chart",
+      "data": "$series"
+     },
+     {
+      "type": "note",
+      "at": 5.1,
+      "dur": 1.5,
+      "text": "$caption"
+     }
+    ]
+   },
+   {
+    "id": "scene.open.titleLead",
+    "cat": "scene",
+    "name": "大标题·开场",
+    "zh": "标题开场",
+    "tags": [
+     "场景",
+     "开场",
+     "标题"
+    ],
+    "fields": [
+     "kicker",
+     "title",
+     "lead"
+    ],
+    "dur": 4.2,
+    "sample": {
+     "kicker": "2026 · 年度复盘",
+     "title": "先把账算清楚",
+     "lead": "不是总结做过什么，而是判断哪些事值得继续做。"
+    },
+    "beats": [
+     {
+      "type": "head",
+      "at": 0,
+      "dur": 4,
+      "box": "head",
+      "data": {
+       "kicker": "$kicker",
+       "title": "$title",
+       "lead": "$lead"
+      }
+     }
+    ]
+   },
+   {
+    "id": "scene.open.question",
+    "cat": "scene",
+    "name": "提问→回答",
+    "zh": "提问开场",
+    "tags": [
+     "场景",
+     "开场",
+     "提问"
+    ],
+    "fields": [
+     "question",
+     "answer",
+     "by"
+    ],
+    "dur": 4.9,
+    "sample": {
+     "question": "为什么越努力，越看不清重点？",
+     "answer": "因为你在用产量，掩盖判断的缺失。",
+     "by": "MOTION KIT"
+    },
+    "beats": [
+     {
+      "type": "card",
+      "kind": "quote",
+      "at": 0,
+      "dur": 2.7,
+      "box": "full",
+      "data": {
+       "text": "$question",
+       "by": "$by"
+      }
+     },
+     {
+      "type": "note",
+      "at": 2.4,
+      "dur": 2.3,
+      "text": "$answer"
+     }
+    ]
+   },
+   {
+    "id": "scene.stats.kpiTrio",
+    "cat": "scene",
+    "name": "KPI 三连·开篇",
+    "zh": "KPI 三连",
+    "tags": [
+     "场景",
+     "数据",
+     "KPI"
+    ],
+    "fields": [
+     "kicker",
+     "title",
+     "items",
+     "cap"
+    ],
+    "dur": 6.1,
+    "sample": {
+     "kicker": "2026 · 结构",
+     "title": "三个数字，说明一切",
+     "items": [
+      {
+       "value": "68.4%",
+       "label": "Top 10 拿走的声量"
+      },
+      {
+       "value": "3.2×",
+       "label": "产出增速"
+      },
+      {
+       "value": "11s",
+       "label": "平均决策时长"
+      }
+     ],
+     "cap": "数据来源：平台公开榜单。"
+    },
+    "beats": [
+     {
+      "type": "head",
+      "at": 0,
+      "dur": 1.9,
+      "box": "head",
+      "data": {
+       "kicker": "$kicker",
+       "title": "$title"
+      }
+     },
+     {
+      "type": "card",
+      "kind": "kpiWall",
+      "at": 1.6,
+      "dur": 4.1,
+      "box": "full",
+      "data": {
+       "items": "$items",
+       "cap": "$cap"
+      }
+     }
+    ]
+   },
+   {
+    "id": "scene.stats.bigNumber",
+    "cat": "scene",
+    "name": "大数字·砸落",
+    "zh": "大数字",
+    "tags": [
+     "场景",
+     "数据",
+     "数字"
+    ],
+    "fields": [
+     "value",
+     "label",
+     "note"
+    ],
+    "dur": 4.6,
+    "sample": {
+     "value": "68.4%",
+     "label": "Top 10 拿走的声量",
+     "note": "集中度比去年又高了 6 个百分点。"
+    },
+    "beats": [
+     {
+      "type": "card",
+      "kind": "bigNumber",
+      "at": 0,
+      "dur": 3.3,
+      "box": "full",
+      "data": {
+       "value": "$value",
+       "label": "$label"
+      }
+     },
+     {
+      "type": "note",
+      "at": 3,
+      "dur": 1.5,
+      "text": "$note"
+     }
+    ]
+   },
+   {
+    "id": "scene.stats.gauge",
+    "cat": "scene",
+    "name": "表盘·完成度",
+    "zh": "表盘",
+    "tags": [
+     "场景",
+     "数据",
+     "表盘"
+    ],
+    "fields": [
+     "kicker",
+     "title",
+     "value",
+     "label",
+     "note"
+    ],
+    "dur": 5.9,
+    "sample": {
+     "kicker": "2026 · 目标",
+     "title": "完成度 68%",
+     "value": 68,
+     "label": "年度目标完成度",
+     "note": "剩下的 32%，要在 Q4 补上。"
+    },
+    "beats": [
+     {
+      "type": "head",
+      "at": 0,
+      "dur": 1.7,
+      "box": "head",
+      "data": {
+       "kicker": "$kicker",
+       "title": "$title"
+      }
+     },
+     {
+      "type": "chart",
+      "kind": "gauge",
+      "at": 1.4,
+      "dur": 3.3,
+      "box": "chart",
+      "data": "$value",
+      "opts": {
+       "max": 100,
+       "suffix": "%",
+       "label": "$label"
+      }
+     },
+     {
+      "type": "note",
+      "at": 4.4,
+      "dur": 1.5,
+      "text": "$note"
+     }
+    ]
+   },
+   {
+    "id": "scene.chart.line",
+    "cat": "scene",
+    "name": "折线故事·稳",
+    "zh": "折线故事",
+    "tags": [
+     "场景",
+     "图表",
+     "折线"
+    ],
+    "fields": [
+     "kicker",
+     "title",
+     "series",
+     "takeaway"
+    ],
+    "dur": 6.2,
+    "sample": {
+     "kicker": "2026 · 增长复盘",
+     "title": "增长不是线性的",
+     "series": [
+      {
+       "label": "1月",
+       "value": 120
+      },
+      {
+       "label": "3月",
+       "value": 190
+      },
+      {
+       "label": "5月",
+       "value": 260
+      },
+      {
+       "label": "7月",
+       "value": 310
+      },
+      {
+       "label": "9月",
+       "value": 520
+      },
+      {
+       "label": "11月",
+       "value": 760
+      }
+     ],
+     "takeaway": "真正的拐点发生在 9 月。"
+    },
+    "beats": [
+     {
+      "type": "head",
+      "at": 0,
+      "dur": 1.8,
+      "box": "head",
+      "data": {
+       "kicker": "$kicker",
+       "title": "$title"
+      }
+     },
+     {
+      "type": "chart",
+      "kind": "line",
+      "at": 1.4,
+      "dur": 3.5,
+      "box": "chart",
+      "data": "$series"
+     },
+     {
+      "type": "note",
+      "at": 4.7,
+      "dur": 1.5,
+      "text": "$takeaway"
+     }
+    ]
+   },
+   {
+    "id": "scene.chart.bars",
+    "cat": "scene",
+    "name": "横条·排名",
+    "zh": "横条排名",
+    "tags": [
+     "场景",
+     "图表",
+     "排名"
+    ],
+    "fields": [
+     "kicker",
+     "title",
+     "series",
+     "takeaway"
+    ],
+    "dur": 6.2,
+    "sample": {
+     "kicker": "2026 · 渠道",
+     "title": "谁在贡献声量",
+     "series": [
+      {
+       "label": "短视频",
+       "value": 78,
+       "hot": true
+      },
+      {
+       "label": "直播",
+       "value": 54
+      },
+      {
+       "label": "搜索",
+       "value": 41
+      },
+      {
+       "label": "私域",
+       "value": 23
+      }
+     ],
+     "takeaway": "第一名的声量，是后三名之和。"
+    },
+    "beats": [
+     {
+      "type": "head",
+      "at": 0,
+      "dur": 1.8,
+      "box": "head",
+      "data": {
+       "kicker": "$kicker",
+       "title": "$title"
+      }
+     },
+     {
+      "type": "chart",
+      "kind": "barsH",
+      "at": 1.4,
+      "dur": 3.5,
+      "box": "chart",
+      "data": "$series"
+     },
+     {
+      "type": "note",
+      "at": 4.7,
+      "dur": 1.5,
+      "text": "$takeaway"
+     }
+    ]
+   },
+   {
+    "id": "scene.chart.area",
+    "cat": "scene",
+    "name": "面积·累积",
+    "zh": "面积累积",
+    "tags": [
+     "场景",
+     "图表",
+     "面积"
+    ],
+    "fields": [
+     "kicker",
+     "title",
+     "series",
+     "takeaway"
+    ],
+    "dur": 6.2,
+    "sample": {
+     "kicker": "2026 · 累积",
+     "title": "一年的量，集中在两个月",
+     "series": [
+      {
+       "label": "1月",
+       "value": 120
+      },
+      {
+       "label": "3月",
+       "value": 190
+      },
+      {
+       "label": "5月",
+       "value": 260
+      },
+      {
+       "label": "7月",
+       "value": 310
+      },
+      {
+       "label": "9月",
+       "value": 520
+      },
+      {
+       "label": "11月",
+       "value": 760
+      }
+     ],
+     "takeaway": "最后两个月贡献了全年 41%。"
+    },
+    "beats": [
+     {
+      "type": "head",
+      "at": 0,
+      "dur": 1.8,
+      "box": "head",
+      "data": {
+       "kicker": "$kicker",
+       "title": "$title"
+      }
+     },
+     {
+      "type": "chart",
+      "kind": "area",
+      "at": 1.4,
+      "dur": 3.5,
+      "box": "chart",
+      "data": "$series"
+     },
+     {
+      "type": "note",
+      "at": 4.7,
+      "dur": 1.5,
+      "text": "$takeaway"
+     }
+    ]
+   },
+   {
+    "id": "scene.chart.donut",
+    "cat": "scene",
+    "name": "环形·占比",
+    "zh": "环形占比",
+    "tags": [
+     "场景",
+     "图表",
+     "环形"
+    ],
+    "fields": [
+     "kicker",
+     "title",
+     "value",
+     "label",
+     "note"
+    ],
+    "dur": 5.9,
+    "sample": {
+     "kicker": "2026 · 集中度",
+     "title": "近七成声量来自头部",
+     "value": 68,
+     "label": "Top 10 占比",
+     "note": "剩下 90% 的账号，分不到三分之一。"
+    },
+    "beats": [
+     {
+      "type": "head",
+      "at": 0,
+      "dur": 1.7,
+      "box": "head",
+      "data": {
+       "kicker": "$kicker",
+       "title": "$title"
+      }
+     },
+     {
+      "type": "chart",
+      "kind": "donut",
+      "at": 1.4,
+      "dur": 3.3,
+      "box": "chart",
+      "data": "$value",
+      "opts": {
+       "max": 100,
+       "suffix": "%",
+       "label": "$label"
+      }
+     },
+     {
+      "type": "note",
+      "at": 4.4,
+      "dur": 1.5,
+      "text": "$note"
+     }
+    ]
+   },
+   {
+    "id": "scene.chart.funnel",
+    "cat": "scene",
+    "name": "漏斗·转化",
+    "zh": "漏斗转化",
+    "tags": [
+     "场景",
+     "图表",
+     "漏斗"
+    ],
+    "fields": [
+     "kicker",
+     "title",
+     "funnel",
+     "takeaway"
+    ],
+    "dur": 6.2,
+    "sample": {
+     "kicker": "2026 · 转化",
+     "title": "每一层都在漏",
+     "funnel": [
+      {
+       "label": "曝光",
+       "value": 1000
+      },
+      {
+       "label": "点击",
+       "value": 420
+      },
+      {
+       "label": "留资",
+       "value": 130
+      },
+      {
+       "label": "成交",
+       "value": 38
+      }
+     ],
+     "takeaway": "从曝光到成交，只剩 3.8%。"
+    },
+    "beats": [
+     {
+      "type": "head",
+      "at": 0,
+      "dur": 1.8,
+      "box": "head",
+      "data": {
+       "kicker": "$kicker",
+       "title": "$title"
+      }
+     },
+     {
+      "type": "chart",
+      "kind": "funnel",
+      "at": 1.4,
+      "dur": 3.5,
+      "box": "chart",
+      "data": "$funnel"
+     },
+     {
+      "type": "note",
+      "at": 4.7,
+      "dur": 1.5,
+      "text": "$takeaway"
+     }
+    ]
+   },
+   {
+    "id": "scene.chart.heat",
+    "cat": "scene",
+    "name": "热力·时段",
+    "zh": "热力时段",
+    "tags": [
+     "场景",
+     "图表",
+     "热力"
+    ],
+    "fields": [
+     "kicker",
+     "title",
+     "heat",
+     "takeaway"
+    ],
+    "dur": 6.2,
+    "sample": {
+     "kicker": "2026 · 时段",
+     "title": "晚上九点才是高峰",
+     "heat": {
+      "rows": [
+       "周一",
+       "周二",
+       "周三"
+      ],
+      "cols": [
+       "早",
+       "中",
+       "晚"
+      ],
+      "data": [
+       [
+        2,
+        6,
+        9
+       ],
+       [
+        3,
+        4,
+        7
+       ],
+       [
+        1,
+        8,
+        5
+       ]
+      ]
+     },
+     "takeaway": "把发布挪到晚八点，播放量涨了 22%。"
+    },
+    "beats": [
+     {
+      "type": "head",
+      "at": 0,
+      "dur": 1.8,
+      "box": "head",
+      "data": {
+       "kicker": "$kicker",
+       "title": "$title"
+      }
+     },
+     {
+      "type": "chart",
+      "kind": "heat",
+      "at": 1.4,
+      "dur": 3.5,
+      "box": "chart",
+      "data": "$heat"
+     },
+     {
+      "type": "note",
+      "at": 4.7,
+      "dur": 1.5,
+      "text": "$takeaway"
+     }
+    ]
+   },
+   {
+    "id": "scene.table.rank",
+    "cat": "scene",
+    "name": "榜单表·排名",
+    "zh": "榜单表",
+    "tags": [
+     "场景",
+     "表格",
+     "排名"
+    ],
+    "fields": [
+     "kicker",
+     "title",
+     "table",
+     "note"
+    ],
+    "dur": 6.1,
+    "sample": {
+     "kicker": "2026 · 榜单",
+     "title": "渠道产出排序",
+     "table": {
+      "head": [
+       "对象",
+       "占比",
+       "产出",
+       "转化"
+      ],
+      "rows": [
+       [
+        "短视频",
+        "38%",
+        "420 条",
+        "2.1%"
+       ],
+       [
+        "直播",
+        "31%",
+        "180 场",
+        "3.4%"
+       ],
+       [
+        "搜索",
+        "18%",
+        "60 篇",
+        "1.2%"
+       ],
+       [
+        "私域",
+        "13%",
+        "—",
+        "5.6%"
+       ]
+      ]
+     },
+     "note": "短视频仍是唯一正增长的渠道。"
+    },
+    "beats": [
+     {
+      "type": "head",
+      "at": 0,
+      "dur": 1.7,
+      "box": "head",
+      "data": {
+       "kicker": "$kicker",
+       "title": "$title"
+      }
+     },
+     {
+      "type": "table",
+      "style": "rank",
+      "at": 1.4,
+      "dur": 3.4,
+      "box": "chart",
+      "data": "$table"
+     },
+     {
+      "type": "note",
+      "at": 4.6,
+      "dur": 1.4,
+      "text": "$note"
+     }
+    ]
+   },
+   {
+    "id": "scene.table.matrix",
+    "cat": "scene",
+    "name": "矩阵表·对照",
+    "zh": "矩阵表",
+    "tags": [
+     "场景",
+     "表格",
+     "矩阵"
+    ],
+    "fields": [
+     "kicker",
+     "title",
+     "table",
+     "note"
+    ],
+    "dur": 6.1,
+    "sample": {
+     "kicker": "2026 · 对照",
+     "title": "四个渠道的底牌",
+     "table": {
+      "head": [
+       "对象",
+       "占比",
+       "产出",
+       "转化"
+      ],
+      "rows": [
+       [
+        "短视频",
+        "38%",
+        "420 条",
+        "2.1%"
+       ],
+       [
+        "直播",
+        "31%",
+        "180 场",
+        "3.4%"
+       ],
+       [
+        "搜索",
+        "18%",
+        "60 篇",
+        "1.2%"
+       ],
+       [
+        "私域",
+        "13%",
+        "—",
+        "5.6%"
+       ]
+      ]
+     },
+     "note": "转化高的，产出都不高。"
+    },
+    "beats": [
+     {
+      "type": "head",
+      "at": 0,
+      "dur": 1.7,
+      "box": "head",
+      "data": {
+       "kicker": "$kicker",
+       "title": "$title"
+      }
+     },
+     {
+      "type": "table",
+      "style": "matrix",
+      "at": 1.4,
+      "dur": 3.4,
+      "box": "chart",
+      "data": "$table"
+     },
+     {
+      "type": "note",
+      "at": 4.6,
+      "dur": 1.4,
+      "text": "$note"
+     }
+    ]
+   },
+   {
+    "id": "scene.compare.two",
+    "cat": "scene",
+    "name": "前后对比·双栏",
+    "zh": "前后对比",
+    "tags": [
+     "场景",
+     "对比",
+     "版面"
+    ],
+    "fields": [
+     "kicker",
+     "title",
+     "left",
+     "right",
+     "note"
+    ],
+    "dur": 6.1,
+    "sample": {
+     "kicker": "2026 · 转向",
+     "title": "同一件事，两种做法",
+     "left": {
+      "label": "过去",
+      "text": "追热点，拼产量"
+     },
+     "right": {
+      "label": "现在",
+      "text": "压数量，攒判断"
+     },
+     "note": "产量减半，完播率翻倍。"
+    },
+    "beats": [
+     {
+      "type": "head",
+      "at": 0,
+      "dur": 1.7,
+      "box": "head",
+      "data": {
+       "kicker": "$kicker",
+       "title": "$title"
+      }
+     },
+     {
+      "type": "card",
+      "kind": "compare",
+      "at": 1.4,
+      "dur": 3.4,
+      "box": "full",
+      "data": {
+       "left": "$left",
+       "right": "$right"
+      }
+     },
+     {
+      "type": "note",
+      "at": 4.6,
+      "dur": 1.4,
+      "text": "$note"
+     }
+    ]
+   },
+   {
+    "id": "scene.list.takeaways",
+    "cat": "scene",
+    "name": "三件事·清单",
+    "zh": "三件事",
+    "tags": [
+     "场景",
+     "清单",
+     "收束"
+    ],
+    "fields": [
+     "kicker",
+     "title",
+     "items"
+    ],
+    "dur": 5.9,
+    "sample": {
+     "kicker": "2026 · 收束",
+     "title": "三件值得继续做的事",
+     "items": [
+      {
+       "title": "把判断写下来",
+       "body": "每周一次，不超过三百字。"
+      },
+      {
+       "title": "只做能被复用的内容",
+       "body": "一次生产，三次分发。"
+      },
+      {
+       "title": "给每支片子留一个钩子",
+       "body": "前三秒不解释，只发问。"
+      }
+     ]
+    },
+    "beats": [
+     {
+      "type": "head",
+      "at": 0,
+      "dur": 1.7,
+      "box": "head",
+      "data": {
+       "kicker": "$kicker",
+       "title": "$title"
+      }
+     },
+     {
+      "type": "card",
+      "kind": "list",
+      "at": 1.4,
+      "dur": 4.2,
+      "box": "full",
+      "data": {
+       "items": "$items"
+      }
+     }
+    ]
+   },
+   {
+    "id": "scene.quote.full",
+    "cat": "scene",
+    "name": "引言·整屏",
+    "zh": "整屏引言",
+    "tags": [
+     "场景",
+     "引言",
+     "金句"
+    ],
+    "fields": [
+     "text",
+     "by",
+     "source"
+    ],
+    "dur": 5.2,
+    "sample": {
+     "text": "视频不是素材的集合，是时间的一串决定。",
+     "by": "MOTION KIT",
+     "source": "2026 年剪辑笔记"
+    },
+    "beats": [
+     {
+      "type": "card",
+      "kind": "quote",
+      "at": 0,
+      "dur": 4,
+      "box": "full",
+      "data": {
+       "text": "$text",
+       "by": "$by"
+      }
+     },
+     {
+      "type": "note",
+      "at": 3.7,
+      "dur": 1.4,
+      "text": "$source"
+     }
+    ]
+   },
+   {
+    "id": "scene.timeline.story",
+    "cat": "scene",
+    "name": "年份轴·三节点",
+    "zh": "年份轴",
+    "tags": [
+     "场景",
+     "时间轴",
+     "沿革"
+    ],
+    "fields": [
+     "kicker",
+     "title",
+     "items"
+    ],
+    "dur": 6,
+    "sample": {
+     "kicker": "2023 → 2026",
+     "title": "三次转向",
+     "items": [
+      {
+       "year": "2023",
+       "title": "起步",
+       "body": "先有量"
+      },
+      {
+       "year": "2025",
+       "title": "转向",
+       "body": "开始减量"
+      },
+      {
+       "year": "2026",
+       "title": "定形",
+       "body": "只做判断"
+      }
+     ]
+    },
+    "beats": [
+     {
+      "type": "head",
+      "at": 0,
+      "dur": 1.7,
+      "box": "head",
+      "data": {
+       "kicker": "$kicker",
+       "title": "$title"
+      }
+     },
+     {
+      "type": "card",
+      "kind": "timeline",
+      "at": 1.4,
+      "dur": 4.2,
+      "box": "full",
+      "data": {
+       "items": "$items"
+      }
+     }
+    ]
+   },
+   {
+    "id": "scene.lowerThird",
+    "cat": "scene",
+    "name": "下三分之一·人物",
+    "zh": "下三分之一",
+    "tags": [
+     "场景",
+     "字幕条",
+     "人物"
+    ],
+    "fields": [
+     "name",
+     "role",
+     "note"
+    ],
+    "dur": 4.4,
+    "sample": {
+     "name": "羽灵同学",
+     "role": "剪辑 / 动效",
+     "note": "出镜：2026 年度复盘"
+    },
+    "beats": [
+     {
+      "type": "card",
+      "kind": "lowerThird",
+      "at": 0,
+      "dur": 3.4,
+      "box": "lower",
+      "data": {
+       "name": "$name",
+       "role": "$role"
+      }
+     },
+     {
+      "type": "note",
+      "at": 3,
+      "dur": 1.2,
+      "text": "$note"
+     }
+    ]
+   },
+   {
+    "id": "scene.endcard.cta",
+    "cat": "scene",
+    "name": "片尾·行动",
+    "zh": "片尾行动",
+    "tags": [
+     "场景",
+     "片尾",
+     "收束"
+    ],
+    "fields": [
+     "mark",
+     "meta",
+     "line"
+    ],
+    "dur": 5,
+    "sample": {
+     "mark": "OPENFILM",
+     "meta": "MADE WITH MOTIONKIT",
+     "line": "下一支片子，从一句判断开始。"
+    },
+    "beats": [
+     {
+      "type": "card",
+      "kind": "endcard",
+      "at": 0,
+      "dur": 3.8,
+      "box": "full",
+      "data": {
+       "mark": "$mark",
+       "meta": "$meta"
+      }
+     },
+     {
+      "type": "note",
+      "at": 3.5,
+      "dur": 1.4,
+      "text": "$line"
+     }
+    ]
+   }
+  ]
+ }
+}

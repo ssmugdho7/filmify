@@ -1,4 +1,4 @@
-import { useEffect, useRef, type PointerEvent } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { drawInk, INK_COLORS, INK_SIZES, INK_TOOLS, MAX_INK_POINTS, unit, type InkMark, type InkPoint, type InkStyle } from '@engine/ink'
 import { useEditor } from '../store'
 
@@ -48,11 +48,12 @@ export function InkSurface({ width, height, style, commit }: { width: number; he
       ctx.stroke()
     }
   }
-  useEffect(() => { stroke.current = null; pointer.current = null; paint() }, [width, height, style])
-  const point = (e: PointerEvent<HTMLCanvasElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect()
-    return { x: unit((e.clientX - rect.left) / rect.width), y: unit((e.clientY - rect.top) / rect.height) }
-  }
+  const cleanupDrag = useRef<() => void>(null)
+  useLayoutEffect(() => {
+    stroke.current = null
+    paint()
+    return () => cleanupDrag.current?.()
+  }, [width, height, style])
   const extend = (p: InkPoint) => {
     const mark = stroke.current
     if (!mark) return
@@ -71,19 +72,44 @@ export function InkSurface({ width, height, style, commit }: { width: number; he
     aria-label={t('ink.surface')} data-testid="ink-surface"
     onPointerDown={(e) => {
       if (e.button !== 0 || pointer.current !== null) return
-      e.currentTarget.focus({ preventScroll: true })
-      pointer.current = e.pointerId
-      e.currentTarget.setPointerCapture(e.pointerId)
+      e.preventDefault()
+      const surface = e.currentTarget
+      surface.focus({ preventScroll: true })
+      const id = e.pointerId
+      const point = (event: { clientX: number; clientY: number }) => {
+        const rect = surface.getBoundingClientRect()
+        return { x: unit((event.clientX - rect.left) / rect.width), y: unit((event.clientY - rect.top) / rect.height) }
+      }
+      pointer.current = id
       stroke.current = { ...style, points: [point(e)] }
+      const cleanup = () => {
+        window.removeEventListener('pointermove', move)
+        window.removeEventListener('pointerup', complete)
+        window.removeEventListener('pointercancel', cancel)
+        window.removeEventListener('blur', abort)
+        cleanupDrag.current = null
+        pointer.current = null
+      }
+      const move = (event: PointerEvent) => {
+        if (event.pointerId === id) { extend(point(event)); paint() }
+      }
+      const complete = (event: PointerEvent) => {
+        if (event.pointerId !== id) return
+        cleanup()
+        extend(point(event))
+        finish()
+        paint()
+      }
+      const abort = () => { cleanup(); stroke.current = null; paint() }
+      const cancel = (event: PointerEvent) => { if (event.pointerId === id) abort() }
+      cleanupDrag.current = abort
+      window.addEventListener('pointermove', move)
+      window.addEventListener('pointerup', complete)
+      window.addEventListener('pointercancel', cancel)
+      window.addEventListener('blur', abort)
       paint()
     }}
-    onPointerMove={(e) => { if (pointer.current === e.pointerId) { extend(point(e)); paint() } }}
-    onPointerUp={(e) => {
-      if (pointer.current !== e.pointerId) return
-      pointer.current = null; extend(point(e)); finish(); paint()
-    }}
-    onLostPointerCapture={() => { pointer.current = null; stroke.current = null; paint() }}
-    onBlur={() => { stroke.current = null; paint() }}
+    onBlur={() => { if (pointer.current === null) { stroke.current = null; paint() } }}
     onKeyDown={(e) => {
       if (pointer.current !== null) return
       const delta = e.shiftKey ? 0.005 : 0.025

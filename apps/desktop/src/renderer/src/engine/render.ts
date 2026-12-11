@@ -59,6 +59,15 @@ export function colorFilter(c: ColorAdjust): string {
   return parts.join(' ') || 'none'
 }
 
+/** Selection geometry in layer coordinates, mapped to the preview by its draw transform. */
+export interface PreviewRegion {
+  id: string
+  kind: 'clip' | 'caption'
+  width: number
+  height: number
+  matrix: DOMMatrix
+}
+
 export class FrameRenderer {
   readonly width: number
   readonly height: number
@@ -73,7 +82,7 @@ export class FrameRenderer {
   }
 
   /** Draws the frame at `time` (timeline seconds) into `ctx`, which must be width × height. */
-  render(ctx: Ctx, time: number, sources: FrameSources = noSources): void {
+  render(ctx: Ctx, time: number, sources: FrameSources = noSources, regions?: PreviewRegion[]): void {
     const { width: W, height: H } = this
     ctx.save()
     ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -81,16 +90,20 @@ export class FrameRenderer {
     ctx.fillStyle = css(this.project.background)
     ctx.fillRect(0, 0, W, H)
     for (const clip of stackedClips(this.project, time)) {
-      try { this.drawClip(ctx, clip, time - clip.start, sources) } catch (e) { console.warn('layer failed', clip.id, e) }
+      try { this.drawClip(ctx, clip, time - clip.start, sources, regions) } catch (e) { console.warn('layer failed', clip.id, e) }
     }
     const captionTrack = this.project.tracks.find((t) => t.kind === 'caption')
     const cue = captionTrack && !captionTrack.isHidden ? activeCue(this.project.captions, time) : undefined
-    if (cue) drawCaption(ctx, cue, time, captionStyle(this.project.captionStyle), W, H)
+    if (cue) drawCaption(ctx, cue, time, captionStyle(this.project.captionStyle), W, H,
+      regions && ((width, height) => regions.push({ id: cue.id, kind: 'caption', width, height, matrix: ctx.getTransform() })))
     ctx.restore()
   }
 
-  private drawClip(ctx: Ctx, clip: Clip, t: number, sources: FrameSources): void {
+  private drawClip(ctx: Ctx, clip: Clip, t: number, sources: FrameSources, regions?: PreviewRegion[]): void {
     const { width: W, height: H } = this
+    const capture = (width: number, height: number) => {
+      if (ctx.globalAlpha > 0.005) regions?.push({ id: clip.id, kind: 'clip', width, height, matrix: ctx.getTransform() })
+    }
     if (clip.annotation) {
       const tr = transformAt(clip, t)
       ctx.save()
@@ -98,6 +111,16 @@ export class FrameRenderer {
       ctx.translate(tr.x * W, tr.y * H)
       ctx.rotate(tr.rotation * Math.PI / 180)
       ctx.scale(tr.scale, tr.scale)
+      if (regions && clip.annotation.points.length) {
+        const xs = clip.annotation.points.map((p) => p.x * W)
+        const ys = clip.annotation.points.map((p) => p.y * H)
+        const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys)
+        const padding = Math.max(20, Math.min(W, H) * clip.annotation.width * 4)
+        ctx.save()
+        ctx.translate((minX + maxX - W) / 2, (minY + maxY - H) / 2)
+        capture(maxX - minX + padding, maxY - minY + padding)
+        ctx.restore()
+      }
       ctx.translate(-W / 2, -H / 2)
       drawInk(ctx, clip.annotation, W, H)
       ctx.restore()
@@ -152,7 +175,7 @@ export class FrameRenderer {
         const l = contentValue(clip.content, 'logo')!
         const m = this.media.get(l.mediaID)
         const d = m && sources.image(m)
-        if (d) drawLogo(ctx, l, d, t, clip.duration, W, H)
+        if (d) drawLogo(ctx, l, d, t, clip.duration, W, H, regions && capture)
         return
       }
       default: return
@@ -172,8 +195,14 @@ export class FrameRenderer {
     ctx.save()
     placeLayer(ctx, tr, W, H)
     ctx.filter = colorFilter(clip.color)
+    let sawLayer = false
     drawWithTransition(ctx, clip.transitionIn, t / Math.max(transitionLength(clip), 0.05), w, h, W, H,
-      (c) => applyTextAnimation(c, anim, t, w, h, () => c.drawImage(img!, -w / 2, -h / 2, w, h)))
+      (c) => applyTextAnimation(c, anim, t, w, h, () => {
+        if (regions && c === ctx && !sawLayer) { capture(w, h); sawLayer = true }
+        c.drawImage(img!, -w / 2, -h / 2, w, h)
+      }))
+    // Pixel-based transitions composite an offscreen image in this layer's space.
+    if (regions && !sawLayer) capture(w, h)
     ctx.restore()
   }
 
@@ -205,7 +234,7 @@ export function placeLayer(ctx: Ctx, tr: Transform, W: number, H: number): void 
   ctx.translate(tr.x * W, tr.y * H)
   // Rotation is stored for a y-up space (Core Image); the canvas is y-down, so the sign flips.
   ctx.rotate(-tr.rotation)
-  ctx.scale(tr.scale, tr.scale)
+  ctx.scale(tr.scale * (tr.stretchX ?? 1), tr.scale * (tr.stretchY ?? 1))
   ctx.globalAlpha *= Math.min(Math.max(tr.opacity, 0), 1)
 }
 

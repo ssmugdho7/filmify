@@ -1,0 +1,116 @@
+[
+  ["workspace", "Start", "Set up your workspace", "এডিটিং ওয়ার্কস্পেস", [
+    ["empty", "Meet the editor", "We are making a short coffee tutorial for YouTube. Start with a project name. The media library is on the left, the preview is in the middle, and the timeline runs along the bottom."],
+    ["import", "Bring in footage", "Choose Add Media to import and place footage on the timeline. Choose Import Media at the top left to keep files in the library until you need them."],
+    ["view", "Make room for your edit", "Open View to hide the library, toggle clip tools, or change the timeline height. You can also drag the pane dividers. Open the inspector with the icon on the right edge."],
+    ["help", "Get help as you work", "Click the question mark or press the question mark key. Ask a question to get editing steps and open the relevant tool. The help window also has a feature tour and keyboard shortcuts."]
+  ]],
+  ["source", "Start", "Import and pre-trim footage", "মিডিয়া ইমপোর্ট ও প্রি-ট্রিম", [
+    ["library", "Find a shot", "Search the media library by name or filter by media type. Click a card to add the entire file, or drag a card to position it on the timeline."],
+    ["source", "Open the source monitor", "For a longer recording, use the small scissors on the media card. The source monitor lets you choose just the section you need."],
+    ["mark", "Mark in and out", "Scrub to the beginning and click Mark In. Scrub forward to the end, click Mark Out, then insert the marked range. The original media stays intact."]
+  ]],
+  ["rough-cut", "Start", "Assemble and trim the rough cut", "রাফ কাট সাজানো ও ট্রিম", [
+    ["rough", "Place the playhead", "Build the coffee sequence with a wide shot, a close-up, then the final cup. Click in the timeline ruler to move the playhead. Space plays or pauses the preview."],
+    ["split", "Split and remove a section", "Select a clip, place the playhead, and press S or click Split. Select the unwanted segment and press Delete. Filmify closes the gap on the main video track."],
+    ["trim", "Fine-tune the cut", "Drag the left or right edge of a clip to trim it. Drag the body to change its order. Snap helps align with edges, and Fit Timeline shows the full edit."],
+    ["undo", "Recover an edit", "Undo takes you back one edit. Redo restores it. Use these while experimenting, or duplicate a clip to make another version without losing the original."]
+  ]],
+  ["tracks", "Start", "Organize tracks and layers", "ট্র্যাক ও লেয়ার সাজানো", [
+    ["linked", "Keep layers separate", "Keep your main shots on Video One and place titles, overlays, and graphics above the picture. Music and captions have their own tracks. The timeline can scroll as more tracks are added."],
+    ["lock", "Lock, hide, or mute a track", "The lock prevents accidental changes. The visibility control hides a visual track or mutes an audio track. This is useful when you need to isolate a layer to see or hear it."],
+    ["order", "Change what sits on top", "Double-click a visual clip to open its inspector. Use the layer order controls to move it in front of or behind overlapping items. Disable a single clip in the clip tools to compare the result."]
+  ]],
+  ["transform", "Build", "Resize, place, and replace media", "মিডিয়ার আকার, অবস্থান ও প্রতিস্থাপন", [
+    ["handles", "Edit on the canvas", "Double-click the video or its timeline clip. Drag it to place it. Pull a corner to scale the whole layer, or use the side or top handle to resize one axis."],
+    ["inspector", "Enter exact values", "In the inspector, set position, scale, stretch, rotation, and opacity. Width and height can be adjusted separately when an image or graphic needs to occupy a specific space."],
+    ["replace", "Swap a shot", "Select a media clip and use Replace to choose another source. For a template placeholder, use Replace Shot. A replacement video for a placeholder needs to be long enough for the slot."]
+  ]],
+  ["titles", "Build", "Style and animate titles", "টাইটেল স্টাইল ও অ্যানিমেশন", [
+    ["add", "Add a title", "Put the playhead over the first shot. Open Text and choose Add Text, then type the title in the inspector or the text field in the clip toolbar."],
+    ["style", "Make the text readable", "Pick a font, size and color. Use outline or a background box when the footage is busy. Adjust alignment and wrapping for longer lines, and trim the title to its intended screen time."],
+    ["animate", "Give the title motion", "Choose a text animation such as slide or typewriter. Play from before the title to see it enter. You can select another animation or set it to None."]
+  ]],
+  ["graphics", "Build", "Add graphics, stickers, and motion", "গ্রাফিক, স্টিকার ও মোশন", [
+    ["motion", "Point to the detail", "Open More Tools, then Motion. Choose an arrow, circle, rectangle, or line to create an editable graphic. An arrow helps show where the water should land."],
+    ["shape", "Style and place the graphic", "Drag it into position in the preview. Select the graphic in the timeline for its size, color, and layer order. Trim its edges so it disappears when the shot changes."],
+    ["sticker", "Use a sticker or animated overlay", "The Stickers panel inserts emoji or imports a GIF. Motion also offers animated presets. Add these on overlay tracks so the video underneath remains editable."]
+  ]],
+  ["assets", "Build", "Use templates, hooks, and skills", "টেমপ্লেট, হুক ও স্কিলস", [
+    ["templates", "Browse ready-made projects", "Open the Asset Library and choose Project Templates. Filter by format or purpose. Preview a card before opening it as a draft. Save your existing edit before replacing the timeline with a draft."],
+    ["motion", "Browse editable assets", "Use the Motion tab to preview a graphic and add it to the current timeline. Check whether an item opens a full project or inserts a layer before you click its primary button."],
+    ["hooks", "Give the opening a job", "Open Hooks to browse opening lines and visuals. Choose an opener that promises the result clearly, then edit its copy for your own footage."],
+    ["skills", "Find additional material", "Open Skills from the media area. Search the available examples or install a skill from a trusted folder or repository. Preview the result and check its license before publishing."]
+  ]],
+  ["annotations", "Build", "Draw callouts and freeze a frame", "অ্যানোটেশন ও ফ্রিজ ফ্রেম", [
+    ["tools", "Turn on annotation", "Pause where you want the viewer to look, then choose Annotate. Pick a pen, highlighter, or arrow and set the color, thickness, and on-screen hold."],
+    ["draw", "Mark the image", "Draw on the preview. The annotation appears on its own layer and plays for the selected duration. Select or trim it on the timeline like other overlays."],
+    ["freeze", "Hold a frame for longer", "To pause the footage itself, select a video clip and move the playhead to the frame. Choose Freeze Frame in the clip tools. Use the new still as an extra beat in the edit."]
+  ]],
+  ["sound", "Build", "Mix clip audio, music, and effects", "ক্লিপের অডিও, মিউজিক ও ইফেক্ট মিক্স", [
+    ["volume", "Mute or level a clip", "Select a video or audio clip and open Audio. Mute silences only that clip and remembers its previous level. The volume control lets you bring noisy footage down without muting it completely."],
+    ["detach", "Edit sound on its own", "Detach Audio puts the sound on a separate track, where you can split, trim, or fade it independently. Use fade in and fade out to soften the ends."],
+    ["library", "Add music and sound effects", "Audition the music and sound effects in the Audio panel. Insert a bed beneath the narration and use short effects for specific edit points. Keep them quieter than the spoken track."],
+    ["duck", "Make room for speech", "Turn on automatic ducking with narration on the Voice track. That lowers the background bed during speech. Listen across the beginning and end of each voice segment to verify the mix."]
+  ]],
+  ["voice", "Build", "Record, import, and clean narration", "ভয়েস রেকর্ড, ইমপোর্ট ও পরিষ্কার", [
+    ["voice", "Choose a narration starting point", "Put the playhead where the voice line should start and open Voice. Use Import to place an existing audio file on the Voice track."],
+    ["record", "Record with a microphone", "Choose Record and allow microphone access if prompted. Read while the edit plays, then stop. Trim the recorded clip or move it to line it up with the action."],
+    ["clean", "Polish the voice", "Select the voice clip. Try Reduce Noise, normalization, or a voice preset in the Voice panel. Apply the settings, listen to the result, and use Original if you need to reset the effects."]
+  ]],
+  ["captions", "Build", "Generate, style, and correct captions", "ক্যাপশন তৈরি, স্টাইল ও সংশোধন", [
+    ["auto", "Choose a transcription source", "Open Captions, then Auto Caption. Select the audio source and language. The on-device model may need a download on first use. You can also add a caption by hand."],
+    ["edit", "Correct the yellow caption cue", "Double-click a yellow cue on the timeline, or its caption in the preview. Edit the text on the right, and correct start and end times. Split or merge cues when a line is too long."],
+    ["style", "Choose a style and check the timing", "Preview a caption style from the Captions panel. Play the segment to catch late words or awkward breaks. Use Export Subtitles to make an S R T file for platforms that support separate captions."]
+  ]],
+  ["zoom", "Advanced", "Zoom in, hold, and return", "জুম ইন, হোল্ড ও আগের ফ্রেমে ফেরা", [
+    ["zoom", "Choose the exact moment", "Select the close-up shot and set the playhead a little before the detail. Open Zoom with Z or More Tools. Set a hold of two seconds for the demonstration."],
+    ["target", "Pick the spot to emphasize", "Choose Zoom Here and click the detail in the preview. The camera moves toward the point and holds. Use a quick punch for emphasis, or a slower push for a more deliberate reveal."],
+    ["return", "Watch the framing return", "Play past the hold to see the layer return to its prior framing. Leave enough time on both sides of the detail. Open the inspector if you want to refine the keyframes manually."]
+  ]],
+  ["keyframes", "Advanced", "Animate layers with keyframes", "কিফ্রেম দিয়ে লেয়ার অ্যানিমেট", [
+    ["first", "Set the starting state", "Select an overlay or video clip and open the inspector. At the first point in time, set its placement and scale, then add a keyframe in the Keyframes section."],
+    ["second", "Set an ending state", "Move the playhead forward, change the transform, and add another keyframe. You can animate position, scale, rotation, or opacity. The editor interpolates between the saved states."],
+    ["play", "Check the motion in context", "Play from before the first keyframe. Leave time for the viewer to recognize the movement. Jump to or remove keyframes using the inspector if the motion is too early or abrupt."]
+  ]],
+  ["speed", "Advanced", "Retime video and audio", "ভিডিও ও অডিওর গতি বদলানো", [
+    ["speed", "Change constant speed", "Select a video or audio clip and open Speed. Half speed slows the moment. Two times speed shortens it. Watch the timeline after each change because the clip duration changes."],
+    ["ramp", "Speed up and slow down within a shot", "For video, try a speed ramp preset in the Speed panel to vary the speed within a single clip. Use a slower part for the pour and faster sections on either side."],
+    ["audio", "Check the sound and timing", "Select an audio recording and try its own speed setting. Listen after retiming. Realign narration and captions if a preceding edit changes the timing."]
+  ]],
+  ["transitions", "Advanced", "Shape a cut with a transition", "ট্রানজিশন দিয়ে কাট তৈরি", [
+    ["cut", "Choose a cut", "Click the plus sign at the cut between two video clips. Open Transitions to see the available effects. Start with Crossfade and use more stylized transitions when the story calls for one."],
+    ["duration", "Control how long the effect takes", "Adjust the duration slider and preview the cut. A shorter transition keeps the pace moving. Apply to all cuts only when the same effect fits the full sequence."],
+    ["preview", "Preview the join", "Play from before the cut. Check that the next shot arrives at the right moment and the effect does not hide information. Choose None to restore a straight cut."]
+  ]],
+  ["color", "Advanced", "Correct color and apply filters", "রং ঠিক করা ও ফিল্টার", [
+    ["filter", "Try a filter on one shot", "Select the shot, then open Filters. Compare a few looks and pick one that suits the footage. Keep the coffee and skin tones natural if the goal is a practical tutorial."],
+    ["correct", "Match neighbouring shots", "In the inspector, use the color sliders to make small corrections. Compare the shots on both sides of the cut so exposure and color do not jump."],
+    ["reset", "Compare with the source", "Use the neutral filter or reset the color controls to compare. A good starting point is to correct exposure and contrast first, then add a look."]
+  ]],
+  ["background", "Advanced", "Composite a background or green screen", "ব্যাকগ্রাউন্ড ও গ্রিন স্ক্রিন কম্পোজিট", [
+    ["canvas", "Add a backdrop", "Open Background and insert a solid or gradient. Keep the backdrop behind the subject by adjusting layer order. Fit can leave room to see this background around the source."],
+    ["key", "Remove a green background", "Select the green screen layer and double-click to open its inspector. Enable chroma key, then choose the color to remove."],
+    ["clean", "Clean the edges", "Adjust tolerance until the green disappears. Use softness for cleaner edges. For an image, the Background panel also offers subject cutout when you need a separate foreground."]
+  ]],
+  ["assist", "Advanced", "Plan edits with AI assistance", "এআই দিয়ে সম্পাদনার পরিকল্পনা", [
+    ["ai", "Give the editor a specific task", "Open AI Edit and describe one concrete change, such as adding a title or shortening the introduction. You can attach reference media or dictate the request using the microphone."],
+    ["settings", "Choose the provider", "If no text model is available, open AI Settings from the panel. Set up and route a compatible provider using your own credentials. Paid operations depend on the provider and your plan."],
+    ["review", "Review before applying", "Ask for a plan, inspect the proposed edits and preview when offered. Apply only if the changes fit. Use Undo if the result is not what you intended."]
+  ]],
+  ["script", "Advanced", "Start a project from a script", "স্ক্রিপ্ট থেকে প্রজেক্ট শুরু", [
+    ["new", "Open Script to Video", "From an empty editor, choose Script to Video. Paste a script with short paragraphs and put each idea in its own scene."],
+    ["script", "Choose a voice and format", "Set the output ratio and choose an available voice. Available system voices depend on your operating system. Optional AI voices may need a model download or a provider key."],
+    ["timeline", "Edit the generated scenes", "Create the project, then adjust the generated scenes, narration, and captions on the timeline. Replace placeholders with your footage and check that each scene fits the voice line."]
+  ]],
+  ["format", "Finish", "Reframe for YouTube and Shorts", "ইউটিউব ও শর্টসের জন্য রিফ্রেম", [
+    ["project", "Set the main project canvas", "In Project Settings, choose a frame rate or set a custom width and height. Use the aspect picker for a standard shape. For this YouTube tutorial, begin with sixteen by nine."],
+    ["vertical", "Build a vertical version", "Choose nine by sixteen for Shorts and scrub the important shots. Use the Canvas panel to adjust the scale and reposition the subject as needed. Fit and fill are also available as options when reframing to a different export preset."],
+    ["safe", "Keep text away from the edges", "Keep text away from where platform buttons will cover the picture. Check titles and captions at the new size and review the opening and ending in Preview mode."]
+  ]],
+  ["delivery", "Finish", "Save, export MP4, and verify", "সেভ, এমপি৪ এক্সপোর্ট ও যাচাই", [
+    ["save", "Save an editable project", "Save the project before exporting. The project file keeps edit decisions. Keep the source footage available in its original location and use Save As when you need a separate version."],
+    ["export", "Pick one or more export sizes", "Choose Export and select the main video and any additional platform presets. Open Encoding to adjust frame rate or bitrate when you need a specific delivery setting."],
+    ["check", "Watch the encoded video", "Pick an output location and start export. Open the finished M P Four to check the first and last frames, captions, audio, and crop. Use Export Frame for a still and export subtitles separately if needed."]
+  ]]
+]

@@ -237,5 +237,6 @@ export function registerAI(): void {
   ipcMain.handle('ai:request', (_e, req: AIRequest) => aiRequest(req))
   ipcMain.handle('voice:systemList', () => systemVoices())
   ipcMain.handle('voice:systemSpeak', (_e, text: string, voice: string, rate: number) => systemSpeak(text, voice, rate))
-  ipcMain.handle('media:generatedPath', (_e, ext: string) => newGeneratedPath(ext.replace(/[^a-z0-9]/gi, '').slice(0, 5) || 'bin'))
+  ipcMain.handle('media:generatedPath', (_e, ext: string, kind?: string) =>
+    newGeneratedPath(ext.replace(/[^a-z0-9]/gi, '').slice(0, 5) || 'bin', kind === 'cartoon' ? 'Cartoon' : 'Voice'))
 }
