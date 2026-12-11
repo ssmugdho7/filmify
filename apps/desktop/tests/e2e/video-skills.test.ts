@@ -12,27 +12,9 @@ it('installs a pinned GitHub collection and a local folder, then inserts a verif
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   try {
-    const clip = await page.evaluate(async () => {
-      const canvas = document.createElement('canvas')
-      canvas.width = 128
-      canvas.height = 72
-      const ctx = canvas.getContext('2d')!
-      const stream = canvas.captureStream(15)
-      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp8' })
-      const done = new Promise<Blob>((resolve) => { recorder.ondataavailable = (event) => resolve(event.data) })
-      recorder.start()
-      let frame = 0
-      const timer = setInterval(() => {
-        ctx.fillStyle = frame++ % 2 ? 'navy' : 'green'
-        ctx.fillRect(0, 0, 128, 72)
-      }, 60)
-      await new Promise((resolve) => setTimeout(resolve, 750))
-      recorder.stop()
-      clearInterval(timer)
-      stream.getTracks().forEach((track) => track.stop())
-      return Array.from(new Uint8Array(await (await done).arrayBuffer()))
-    })
-    const bytes = Buffer.from(clip)
+    // A fixed VP8 fixture keeps this download-and-preview test independent of the runner's capture clock.
+    const bytes = readFileSync(join(__dirname, '../fixtures/skill-sample.webm'))
+    const clip = Array.from(bytes)
     const blob = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex')
     await app.evaluate(({ net }, fixture) => {
       const original = net.fetch
